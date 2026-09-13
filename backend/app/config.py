@@ -1,0 +1,68 @@
+from functools import lru_cache
+import os
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_database_url() -> str:
+    # Amvera persistent volume
+    if os.getenv("AMVERA"):
+        return "sqlite:////data/miogames.db"
+    # Vercel filesystem is read-only except /tmp
+    if os.getenv("VERCEL"):
+        return "sqlite:////tmp/miogames.db"
+    return "sqlite:///./miogames.db"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # Default marketplace source adapter: mock | avito | wildberries | ozon
+    source_adapter: str = "mock"
+    database_url: str = _default_database_url()
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "https://miogames.vercel.app"
+    )
+
+    # Process role: api (HTTP only) | worker (scraping/queues) | all (dev/single container)
+    app_role: str = "all"
+
+    # Credits: 1 game entry = N credits; new wallet starts with initial balance
+    credits_per_check: int = 1
+    credits_initial_balance: int = 10
+
+    # Local auth session lifetime (days)
+    auth_session_days: int = 30
+
+    # Telegram notifications
+    tg_bot_token: str = ""
+    tg_chat_ids: str = ""
+    # Optional proxy only for Bot API (api.telegram.org)
+    # Formats: host:port | login:pass@host:port | http://… | socks5://…
+    tg_proxy: str = ""
+    tg_bot_username: str = ""
+    # Public site URL for webhook, e.g. https://miogames.ru
+    public_base_url: str = "https://miogames.ru"
+    tg_webhook_secret: str = ""
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        raw = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        if raw == ["*"]:
+            return ["*"]
+        return raw
+
+    @property
+    def tg_chat_id_list(self) -> list[str]:
+        return [cid.strip() for cid in self.tg_chat_ids.split(",") if cid.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

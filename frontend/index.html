@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Miogames — игровые турниры с лягушатами</title>
+    <meta
+      name="description"
+      content="Miogames — игровые турниры с лягушатами. Соревнуйся, зарабатывай, веселись!"
+    />
+    <meta property="og:site_name" content="Miogames" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Miogames — игровые турниры с лягушатами" />
+    <meta
+      property="og:description"
+      content="Игровые турниры с лягушатами. Соревнуйся, зарабатывай, веселись!"
+    />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:image" content="/frog/frame-001.webp" />
+    <meta property="og:image:secure_url" content="/frog/frame-001.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Miogames — игровые турниры с лягушатами" />
+    <meta
+      name="twitter:description"
+      content="Игровые турниры с лягушатами. Соревнуйся, зарабатывай, веселись!"
+    />
+    <meta name="twitter:image" content="/frog/frame-001.webp" />
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+      (function (m, e, t, r, i, k, a) {
+        m[i] =
+          m[i] ||
+          function () {
+            (m[i].a = m[i].a || []).push(arguments);
+          };
+        m[i].l = 1 * new Date();
+        for (var j = 0; j < document.scripts.length; j++) {
+          if (document.scripts[j].src === r) {
+            return;
+          }
+        }
+        (k = e.createElement(t)),
+          (a = e.getElementsByTagName(t)[0]),
+          (k.async = 1),
+          (k.src = r),
+          a.parentNode.insertBefore(k, a);
+      })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js?id=112284679", "ym");
+
+      ym(112284679, "init", {
+        ssr: true,
+        webvisor: true,
+        clickmap: true,
+        ecommerce: "dataLayer",
+        referrer: document.referrer,
+        url: location.href,
+        accurateTrackBounce: true,
+        trackLinks: true,
+      });
+    </script>
+    <!-- /Yandex.Metrika counter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Nunito:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Telegram Mini App: official script must load early for initData / Haptic / fullscreen -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+      (function () {
+        function maximize() {
+          var wa = window.Telegram && window.Telegram.WebApp;
+          if (!wa) return false;
+          try {
+            wa.ready();
+          } catch (e) {}
+          try {
+            if (wa.setHeaderColor) wa.setHeaderColor("bg_color");
+            if (wa.setBackgroundColor) wa.setBackgroundColor("bg_color");
+          } catch (e) {}
+          try {
+            if (wa.expand) wa.expand();
+          } catch (e) {}
+          try {
+            var okFs =
+              typeof wa.requestFullscreen === "function" &&
+              (!wa.isVersionAtLeast || wa.isVersionAtLeast("8.0"));
+            if (okFs && !wa.isFullscreen) wa.requestFullscreen();
+          } catch (e) {}
+          return Boolean(wa.initData);
+        }
+        maximize();
+        setTimeout(maximize, 50);
+        setTimeout(maximize, 250);
+        setTimeout(maximize, 800);
+        function onFirstGesture() {
+          maximize();
+        }
+        window.addEventListener("pointerdown", onFirstGesture, {
+          capture: true,
+          passive: true,
+          once: true,
+        });
+        window.addEventListener("touchstart", onFirstGesture, {
+          capture: true,
+          passive: true,
+          once: true,
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript
+      ><div>
+        <img
+          src="https://mc.yandex.ru/watch/112284679"
+          style="position: absolute; left: -9999px"
+          alt=""
+        /></div
+    ></noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

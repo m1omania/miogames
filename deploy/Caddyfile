@@ -1,0 +1,29 @@
+{
+	auto_https off
+}
+
+:80 {
+	# SSE must not go through gzip — proxies buffer compressed streams.
+	@sse path_regexp ^/api/widgets/public/.+/compare/stream$
+	handle @sse {
+		reverse_proxy app:80 {
+			flush_interval -1
+			transport http {
+				read_timeout 4m
+				write_timeout 4m
+				response_header_timeout 4m
+			}
+		}
+	}
+
+	handle {
+		encode gzip
+		reverse_proxy app:80 {
+			transport http {
+				read_timeout 4m
+				write_timeout 4m
+				response_header_timeout 4m
+			}
+		}
+	}
+}

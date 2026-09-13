@@ -1,0 +1,5909 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type AnimationEvent,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import {
+  FrogCursorCanvas,
+  type FrogCursorCanvasHandle,
+} from "../components/FrogCursorCanvas";
+import {
+  listFrogPartners,
+  fetchFrogChat,
+  fetchFrogFriends,
+  fetchFrogGifts,
+  fetchFrogLeaderboard,
+  fetchFrogPartner,
+  fetchFrogPartnerChat,
+  fetchFrogPartnerLeaderboard,
+  fetchFrogPartnerPlayers,
+  fetchFrogWeekLeaderboard,
+  fetchMyFrogScore,
+  getCredits,
+  getCreditsHistory,
+  purchaseCredits,
+  donateCredits,
+  requestCreditsWithdraw,
+  likeFrogChat,
+  likeFrogPartnerChat,
+  postFrogChat,
+  postFrogPartnerChat,
+  pulseFrog,
+  pulseFrogPartner,
+  syncFrogScore,
+  updateFrogPartner,
+  enterFrogPartner,
+  setFrogPartnerNotify,
+  postFrogPartnerSos,
+  ApiError,
+  type FrogChatMessage,
+  type FrogFriends,
+  type FrogGift,
+  type FrogLeaderboard,
+  type FrogLive,
+  type FrogPartner,
+  type FrogPartnerPlayer,
+  type FrogPartnerPlayers,
+  type CreditPack,
+  type CreditTransaction,
+  type FrogParticipant,
+  type FrogPartnerLive,
+  type FrogPartnerPayout,
+  type FrogPresser,
+} from "../api/client";
+import { PartnerRichText } from "../components/PartnerRichText";
+import { FrogContestTerms } from "../components/FrogContestTerms";
+import { FrogCoinFountain } from "../components/FrogCoinFountain";
+import { FrogFloatPops } from "../components/FrogFloatPops";
+import { FrogRewardFlyToChip } from "../components/FrogRewardFlyToChip";
+import { FrogTelegramDebug } from "../components/FrogTelegramDebug";
+import { FrogStatusSticker } from "../components/FrogStatusSticker";
+import { FrogMoneyOdometer } from "../components/FrogMoneyOdometer";
+import { FrogWalletCoinBurst } from "../components/FrogWalletCoinBurst";
+import { UserAvatar } from "../components/UserAvatar";
+import type { AuthUser } from "../lib/auth";
+import { useAuthGate } from "../lib/authGate";
+import { formatLocalDateTime } from "../lib/datetime";
+import { resetMobileViewport } from "../lib/mobileViewport";
+import {
+  playFrogCompress,
+  playFrogRelease,
+  stopFrogRelease,
+  unlockFrogAudio,
+} from "../lib/frogAudio";
+import {
+  frogHapticCombo,
+  frogHapticPress,
+  frogHapticRelease,
+  frogHapticSuccess,
+  frogHapticTap,
+} from "../lib/frogHaptics";
+import {
+  FROG_CREDIT_EVERY_MS,
+  FROG_GIFT_EVERY_MS,
+  FROG_SIGNIFICANT_HOLD_MS,
+  FROG_CHAT_QUICK_REPLIES,
+  FROG_SQUEEZE_THEME_PACKS,
+  computeFrogScore,
+  formatCampaignDuration,
+  formatCreditsAmount,
+  formatCreditsExact,
+  formatDrainFlowHourly,
+  formatHold,
+  frogEffectiveGuaranteed,
+  isEarlyScoreAccrual,
+  parseServerDateMs,
+  tugBarFundLayout,
+  formatWalletDelta,
+  frogCreditRemainMs,
+  frogCreditsFromHold,
+  frogGameShareUrl,
+  frogShareUrl,
+  frogSqueezeFrameUrl,
+  getFrogSessionKey,
+  hasSeenFrogEntry,
+  loadFrogLifetime,
+  loadFrogRewards,
+  markFrogEntrySeen,
+  normalizeFrogSqueezeTheme,
+  readFrogRef,
+  rememberFrogRef,
+  resolveFrogStatus,
+  rollFrogGift,
+  saveFrogLifetime,
+  saveFrogRewards,
+  walletHistoryTitle,
+  type FrogSqueezeTheme,
+} from "../lib/frog";
+import {
+  frogResultShareText,
+  shareFrogResultCard,
+  snapshotFrogResultCard,
+} from "../lib/frogResultShare";
+
+gsap.registerPlugin(useGSAP);
+
+/** Must match backend `SOS_COOLDOWN` (5 minutes). */
+const FROG_SOS_COOLDOWN_SEC = 300;
+/** Ring for the large center SOS button (~64px). */
+const FROG_SOS_RING_R = 26;
+const FROG_SOS_RING_C = 2 * Math.PI * FROG_SOS_RING_R;
+
+function formatSosWait(sec: number): string {
+  if (sec >= 60) {
+    const m = Math.ceil(sec / 60);
+    return `${m} мин.`;
+  }
+  return `${sec} сек.`;
+}
+
+type LiveView = {
+  pool_value: number;
+  pressers_count: number;
+  pressers: FrogPresser[];
+  participants_count?: number;
+  participants?: FrogParticipant[];
+  grow_per_presser_per_sec: number;
+  deflate_per_sec: number;
+  ends_label: string;
+  my_hold_ms: number;
+  total_hold_ms?: number;
+  total_estimated_share?: number;
+  eligible_for_payout: boolean;
+  title: string;
+  subtitle: string;
+  description?: string;
+  logo_url?: string | null;
+  pool_cap?: number;
+  guaranteed?: number;
+  guaranteed_unlocked?: boolean;
+  estimated_share?: number | null;
+  contribution_pct?: number | null;
+  drain_per_hold_sec?: number;
+  min_hold_ms_for_payout?: number;
+  ends_at?: string | null;
+  status?: string;
+  payouts?: FrogPartnerPayout[];
+  entry_fee?: number;
+  my_entered?: boolean;
+  notify_enabled?: boolean;
+  sos_available_in_sec?: number;
+};
+
+function fromGlobalLive(data: FrogLive): LiveView {
+  return {
+    pool_value: data.pool_value,
+    pressers_count: data.pressers_count,
+    pressers: data.pressers,
+    grow_per_presser_per_sec: data.grow_per_presser_per_sec,
+    deflate_per_sec: data.deflate_per_sec,
+    ends_label: data.week_key,
+    my_hold_ms: data.my_week_hold_ms,
+    eligible_for_payout: data.eligible_for_payout,
+    min_hold_ms_for_payout: data.min_hold_ms_for_payout,
+    title: "Общий счёт",
+    subtitle: "Кредиты набираются, пока кто-то жмёт лягушку",
+  };
+}
+
+function fromPartnerLive(data: FrogPartnerLive): LiveView {
+  const guaranteed = frogEffectiveGuaranteed(data.guaranteed_amount);
+  return {
+    pool_value: data.pool_value,
+    pressers_count: data.pressers_count,
+    pressers: data.pressers,
+    participants_count: Math.max(
+      0,
+      Number(data.participants_count) || (data.participants?.length ?? 0),
+    ),
+    participants: data.participants ?? [],
+    grow_per_presser_per_sec: data.grow_per_presser_per_sec,
+    deflate_per_sec: data.deflate_per_sec,
+    ends_label: data.partner.name,
+    my_hold_ms: data.my_hold_ms,
+    total_hold_ms: Math.max(0, Number(data.total_hold_ms) || 0),
+    total_estimated_share: Math.max(0, Number(data.total_estimated_share) || 0),
+    eligible_for_payout: data.eligible_for_payout,
+    title: data.partner.name,
+    subtitle:
+      guaranteed > 0
+        ? `Жмите — фонд тает до несгораемой ${guaranteed} кр., общий вклад растёт`
+        : `Жмите — фонд тает, общий вклад растёт`,
+    description: data.partner.description || "",
+    logo_url: data.partner.logo_url || null,
+    pool_cap: data.pool_size,
+    guaranteed,
+    guaranteed_unlocked: Boolean(data.guaranteed_unlocked),
+    estimated_share: data.estimated_share ?? null,
+    contribution_pct:
+      typeof data.contribution_pct === "number" ? data.contribution_pct : null,
+    drain_per_hold_sec:
+      typeof data.drain_per_hold_sec === "number" ? data.drain_per_hold_sec : undefined,
+    min_hold_ms_for_payout: data.min_hold_ms_for_payout,
+    ends_at: data.ends_at,
+    status: data.status,
+    payouts: data.payouts ?? [],
+    entry_fee: data.entry_fee ?? data.partner.entry_fee ?? 0,
+    my_entered: Boolean(data.my_entered),
+    notify_enabled: Boolean(data.notify_enabled),
+    sos_available_in_sec: Math.max(0, Number(data.sos_available_in_sec) || 0),
+  };
+}
+
+/** Short remaining time for the in-chip timer. */
+function formatRemainSeconds(ms: number): string {
+  const sec = Math.max(0, Math.ceil(ms / 1000));
+  return `${sec}\u00a0с`;
+}
+
+type HoldCoachPhase = "early" | "half" | "last10" | "unlocked";
+
+function holdCoachPhase(remainMs: number, thresholdMs: number): HoldCoachPhase {
+  if (thresholdMs <= 0 || remainMs <= 0) return "unlocked";
+  if (remainMs <= 10_000) return "last10";
+  if (remainMs <= thresholdMs / 2) return "half";
+  return "early";
+}
+
+function peopleCountLabel(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${n} человек`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} человека`;
+  return `${n} человек`;
+}
+
+/** Countdown as MM:SS for the last hour. */
+function formatUrgentCountdown(leftSec: number): string {
+  const sec = Math.max(0, Math.floor(leftSec));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+/** Campaign timer label with full Russian units: «2 дня», «5 часов 20 минут». */
+function formatCountdownClock(endsAt: string | null | undefined, nowMs: number): string | null {
+  if (!endsAt) return null;
+  const end = parseServerDateMs(endsAt);
+  if (!Number.isFinite(end)) return null;
+  const leftMs = Math.max(0, end - nowMs);
+  if (leftMs <= 0) return "готово";
+  return formatCampaignDuration(leftMs);
+}
+
+const FROG_TIMER_URGENT_SEC = 3600;
+
+type FrogCampaignTimer = {
+  mode: "active" | "urgent" | "over";
+  label: string;
+};
+
+function resolveCampaignTimer(
+  live: { status?: string; ends_at?: string | null } | null | undefined,
+  nowMs: number,
+): FrogCampaignTimer | null {
+  if (!live) return null;
+  if (live.status === "settled") {
+    return { mode: "over", label: "Стоп" };
+  }
+  if (!live.ends_at) return null;
+  const end = parseServerDateMs(live.ends_at);
+  if (!Number.isFinite(end)) return null;
+  const leftSec = Math.floor((end - nowMs) / 1000);
+  if (leftSec <= 0) {
+    return { mode: "over", label: "Стоп" };
+  }
+  if (leftSec < FROG_TIMER_URGENT_SEC) {
+    return { mode: "urgent", label: formatUrgentCountdown(leftSec) };
+  }
+  const label = formatCountdownClock(live.ends_at, nowMs);
+  if (!label) return null;
+  return { mode: "active", label };
+}
+
+function partnerInitial(name: string | null | undefined): string {
+  const ch = (name || "?").trim().charAt(0);
+  return ch ? ch.toUpperCase() : "?";
+}
+
+/** Nudge nearby scene props toward the finger while holding. */
+function updateSceneMagnet(
+  scene: HTMLElement,
+  finger: { x: number; y: number } | null,
+): void {
+  const nodes = scene.querySelectorAll<HTMLElement>("[data-frog-magnet]");
+  if (!finger) {
+    nodes.forEach((el) => {
+      el.style.setProperty("--frog-magnet-x", "0px");
+      el.style.setProperty("--frog-magnet-y", "0px");
+    });
+    return;
+  }
+  if (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+  const sceneRect = scene.getBoundingClientRect();
+  if (sceneRect.width < 8 || sceneRect.height < 8) return;
+  const maxPull = 14;
+  const radius = 0.55;
+  const fx = finger.x * sceneRect.width;
+  const fy = finger.y * sceneRect.height;
+  const norm = Math.min(sceneRect.width, sceneRect.height);
+
+  nodes.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    const curMx = parseFloat(el.style.getPropertyValue("--frog-magnet-x")) || 0;
+    const curMy = parseFloat(el.style.getPropertyValue("--frog-magnet-y")) || 0;
+    const restX = r.left + r.width / 2 - sceneRect.left - curMx;
+    const restY = r.top + r.height / 2 - sceneRect.top - curMy;
+    const dx = fx - restX;
+    const dy = fy - restY;
+    const distPx = Math.hypot(dx, dy);
+    const distN = distPx / norm;
+    if (distN < 0.035 || distN > radius || distPx < 1) {
+      el.style.setProperty("--frog-magnet-x", "0px");
+      el.style.setProperty("--frog-magnet-y", "0px");
+      return;
+    }
+    const t = 1 - distN / radius;
+    const ease = t * t * (3 - 2 * t);
+    const pull = maxPull * ease;
+    el.style.setProperty("--frog-magnet-x", `${((dx / distPx) * pull).toFixed(2)}px`);
+    el.style.setProperty("--frog-magnet-y", `${((dy / distPx) * pull).toFixed(2)}px`);
+  });
+}
+
+function FrogPartnerPeek({ partner }: { partner: FrogPartner }) {
+  const settled = partner.status === "settled";
+  return (
+    <div className="frog-swipe-peek" aria-hidden>
+      <div className="frog-swipe-peek-inner">
+        <div className={`frog-campaign-logo${partner.logo_url ? " has-image" : ""}`}>
+          {partner.logo_url ? <img src={partner.logo_url} alt="" /> : <span>{partnerInitial(partner.name)}</span>}
+        </div>
+        <div className="frog-swipe-peek-text">
+          <div className="frog-swipe-peek-name">{partner.name}</div>
+          <p className="frog-swipe-peek-desc">
+            {partner.description?.trim() || (settled ? "Завершено" : "Состязание")}
+          </p>
+          {settled ? <span className="frog-swipe-peek-badge">Прошлое</span> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+function cursorColor(key: string): string {
+  let h = 0;
+  for (let i = 0; i < key.length; i += 1) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return `hsl(${h % 360} 72% 46%)`;
+}
+
+/** Matches `--sticker-color` tones in styles.css for canvas stickers. */
+function stickerToneColor(tone: string | undefined): string {
+  switch (tone) {
+    case "up":
+    case "you":
+      return "#5fe08a";
+    case "down":
+      return "#ff8a96";
+    case "floor":
+      return "#7eb6ff";
+    case "full":
+    case "credit":
+      return "#ff6b1a";
+    case "gift":
+      return "#ffa3d4";
+    case "chat":
+    case "join":
+    case "system":
+      return "#ffffff";
+    case "sos":
+      return "#ff7b7b";
+    case "idle":
+    case "empty":
+    case "settled":
+      return "#ffffff";
+    default:
+      return "#ffffff";
+  }
+}
+
+function frogAvatarInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
+}
+
+function FrogUserFace({
+  name,
+  photoUrl,
+  userId,
+  className,
+}: {
+  name: string;
+  photoUrl?: string | null;
+  userId: number | string;
+  className?: string;
+}) {
+  const [broken, setBroken] = useState(false);
+  const showImg = Boolean(photoUrl) && !broken;
+  return (
+    <span
+      className={className}
+      style={showImg ? undefined : { background: cursorColor(String(userId)) }}
+      aria-hidden
+    >
+      {showImg ? (
+        <img
+          src={photoUrl!}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={() => setBroken(true)}
+        />
+      ) : (
+        frogAvatarInitials(name)
+      )}
+    </span>
+  );
+}
+
+function frogPresserPoint(p: FrogPresser): { x: number; y: number } | null {
+  if (typeof p.pointer_x !== "number" || typeof p.pointer_y !== "number") return null;
+  return { x: clamp01(p.pointer_x), y: clamp01(p.pointer_y) };
+}
+
+/** Peers for the canvas cursor layer (excludes me). */
+function liveCursorPeers(
+  view: LiveView,
+): Array<{
+  key: string;
+  name: string;
+  photoUrl?: string | null;
+  share: number;
+  holdMs: number;
+  x: number;
+  y: number;
+}> {
+  return view.pressers
+    .filter((p) => !p.is_me && Boolean(p.session_key))
+    .map((p) => {
+      const pt = frogPresserPoint(p);
+      return {
+        key: p.session_key,
+        name: (p.display_name || "Игрок").trim() || "Игрок",
+        photoUrl: p.photo_url,
+        share: Math.max(0, Number(p.estimated_share) || 0),
+        holdMs: Math.max(0, p.hold_ms ?? 0),
+        x: pt?.x ?? 0.5,
+        y: pt?.y ?? 0.52,
+      };
+    });
+}
+
+function FrogBoardAvatar({
+  name,
+  photoUrl,
+  userId,
+}: {
+  name: string;
+  photoUrl?: string | null;
+  userId: number;
+}) {
+  return (
+    <FrogUserFace
+      className="frog-board-avatar"
+      name={name}
+      photoUrl={photoUrl}
+      userId={userId}
+    />
+  );
+}
+
+/** Draft tone-of-voice lines — swap later without touching layout. */
+type LiveStatusTone =
+  | "you"
+  | "up"
+  | "down"
+  | "floor"
+  | "empty"
+  | "full"
+  | "settled"
+  | "idle"
+  | "credit"
+  | "gift"
+  | "chat"
+  | "join"
+  | "sos"
+  | "system";
+
+type LiveStatusPayload = {
+  emoji?: string;
+  text: string;
+  tone: LiveStatusTone;
+  photoUrl?: string | null;
+  avatarName?: string;
+};
+
+function settledMyReward(live: LiveView): number {
+  const mine = (live.payouts ?? []).find((row) => row.is_me);
+  return Math.max(0, Math.floor(mine?.payout_credits ?? 0));
+}
+
+function frogSettleSeenKey(slug: string, userId: number | string): string {
+  return `frog-settle-seen:${slug}:${userId}`;
+}
+
+function readFrogSettleSeen(slug: string, userId: number | string): boolean {
+  try {
+    return window.localStorage.getItem(frogSettleSeenKey(slug, userId)) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeFrogSettleSeen(slug: string, userId: number | string): void {
+  try {
+    window.localStorage.setItem(frogSettleSeenKey(slug, userId), "1");
+  } catch {
+    /* ignore */
+  }
+}
+
+type SettleCeremony = {
+  key: number;
+  reward: number;
+  phase: "announce" | "fly" | "done";
+};
+
+function settledTotalWin(live: LiveView): number {
+  const fromPayouts = (live.payouts ?? []).reduce(
+    (sum, row) => sum + Math.max(0, row.payout_credits || 0),
+    0,
+  );
+  if (fromPayouts > 0) return fromPayouts;
+  return Math.max(0, Math.floor(live.pool_value ?? 0));
+}
+
+function frogSettledStatusPayload(live: LiveView, tick: number): LiveStatusPayload {
+  const total = settledTotalWin(live);
+  const mine = settledMyReward(live);
+  const phase = tick % 2;
+  if (phase === 0) {
+    return {
+      emoji: "✅",
+      text: `Состязание окончено — общий выигрыш ${formatCreditsAmount(total)}`,
+      tone: "settled",
+    };
+  }
+  if (mine > 0) {
+    return {
+      emoji: "🏆",
+      text: `Раздача завершена. Ваша награда ${formatCreditsAmount(mine)}`,
+      tone: "settled",
+    };
+  }
+  return {
+    emoji: "🏁",
+    text: "Раздача завершена. Вы не в раздаче",
+    tone: "settled",
+  };
+}
+
+function pickStatusPayload(lines: LiveStatusPayload[], tick: number, salt: string): LiveStatusPayload {
+  if (!lines.length) return { emoji: "🐸", text: "", tone: "idle" };
+  let h = tick * 17;
+  for (let i = 0; i < salt.length; i += 1) h = (h * 31 + salt.charCodeAt(i)) >>> 0;
+  return lines[h % lines.length]!;
+}
+
+/** Base game-status lines (idle / growing / deflating / …). */
+const FROG_STATUS_YOU: LiveStatusPayload[] = [
+  { emoji: "💪", text: "Ты жмёшь — супер!", tone: "you" },
+  { emoji: "✊", text: "Так держать!", tone: "you" },
+  { emoji: "🔥", text: "Держи крепче!", tone: "you" },
+  { emoji: "🐸", text: "Не отпускай!", tone: "you" },
+  { emoji: "⏱️", text: "Чем дольше жмёшь, тем больше бонусов начисляется", tone: "you" },
+];
+const FROG_STATUS_GROWING: LiveStatusPayload[] = [
+  { emoji: "📈", text: "Фонд тает — общий вклад растёт!", tone: "up" },
+  { emoji: "🔄", text: "Бонусы перетекают в общий вклад", tone: "up" },
+  { emoji: "✨", text: "Есть контакт — вклад копится!", tone: "up" },
+  { emoji: "🚀", text: "Жмите — вынимайте фонд!", tone: "up" },
+  { emoji: "⏱️", text: "% — твоя доля времени среди всех; кр. = % × пирог", tone: "up" },
+];
+const FROG_STATUS_DEFLATING: LiveStatusPayload[] = [
+  { emoji: "💤", text: "Никто не жмёт — фонд не тает", tone: "down" },
+  { emoji: "👆", text: "Давай жми — копите общий вклад!", tone: "down" },
+  { emoji: "⚠️", text: "Жми — перекачивай бонусы из фонда!", tone: "down" },
+  { emoji: "⏱️", text: "% — доля времени; кр. = % × пирог", tone: "down" },
+];
+const FROG_STATUS_DEFLATING_TO_FLOOR: LiveStatusPayload[] = [
+  { emoji: "🛡️", text: "Почти у несгораемой — щит уже близко", tone: "down" },
+  { emoji: "⬇️", text: "Ниже несгораемой фонд не уйдёт", tone: "down" },
+  { emoji: "👆", text: "Жми — успейте вынуть до конца срока", tone: "down" },
+];
+const FROG_STATUS_FLOOR_UNLOCK: LiveStatusPayload[] = [
+  {
+    emoji: "🛡️",
+    text: "Несгораемая! Фонд дальше не тает — копите доли",
+    tone: "floor",
+  },
+  {
+    emoji: "✨",
+    text: "Щит активирован — весь вынутый вклад уже ваш пирог",
+    tone: "floor",
+  },
+  {
+    emoji: "🎉",
+    text: "Дошли до несгораемой — жмите дальше за долю",
+    tone: "floor",
+  },
+];
+const FROG_STATUS_FLOOR: LiveStatusPayload[] = [
+  { emoji: "🛡️", text: "Несгораемая держит — фонд больше не тает", tone: "floor" },
+  { emoji: "🏁", text: "Пирог полный — жми, копи свою долю %", tone: "floor" },
+  { emoji: "👆", text: "Жми — общий вклад уже max, растёт твоя доля", tone: "floor" },
+];
+const FROG_STATUS_IDLE: LiveStatusPayload[] = [
+  { emoji: "😴", text: "Жми — перекачивай фонд в общий вклад", tone: "idle" },
+  { emoji: "👀", text: "Пока все отдыхают", tone: "idle" },
+  { emoji: "👆", text: "Давай жми!", tone: "idle" },
+  { emoji: "⏱️", text: "% — доля времени; кр. = % × пирог", tone: "idle" },
+];
+const FROG_STATUS_EMPTY: LiveStatusPayload[] = [
+  { emoji: "🫙", text: "Фонд полный — начните жать", tone: "empty" },
+  { emoji: "⏰", text: "Разбуди лягушку", tone: "empty" },
+  { emoji: "👆", text: "Жми — общий вклад пойдёт вверх", tone: "empty" },
+];
+const FROG_STATUS_FULL: LiveStatusPayload[] = [
+  { emoji: "🛡️", text: "Вынули всё до несгораемой — щит держит", tone: "floor" },
+  { emoji: "✊", text: "Держи — копи долю в общем вкладе", tone: "floor" },
+  { emoji: "⏱️", text: "Дольше жмёшь — больше кр. при раздаче", tone: "floor" },
+];
+const FROG_STATUS_FULL_PRESSING: LiveStatusPayload[] = [
+  { emoji: "🛡️", text: "Щит! Пирог полный — копишь % в нём", tone: "floor" },
+  { emoji: "💪", text: "Так держать — растёт твоя доля, не сумма пирога", tone: "floor" },
+  { emoji: "⏱️", text: "Дольше жмёшь — больше кр. при раздаче", tone: "floor" },
+];
+
+/** First-minute reward unlock coaching (timer in metrics). */
+const FROG_HOLD_EARLY: LiveStatusPayload[] = [
+  { emoji: "✊", text: "Держи крепче! Минута — и пойдёт награда", tone: "you" },
+  { emoji: "💪", text: "Ты жмёшь — супер!", tone: "you" },
+  { emoji: "🔥", text: "Так держать!", tone: "you" },
+  { emoji: "🐸", text: "Не отпускай!", tone: "you" },
+  { emoji: "⏱️", text: "Чем дольше жмёшь, тем больше бонусов начисляется", tone: "you" },
+];
+
+const FROG_HOLD_HALF: LiveStatusPayload[] = [
+  { emoji: "💪", text: "Половина позади — так держать!", tone: "you" },
+  { emoji: "✨", text: "Уже середина — не отпускай!", tone: "you" },
+  { emoji: "🔥", text: "Отлично! Вторая половина — твоя", tone: "you" },
+  { emoji: "🐸", text: "Ещё немного — и пойдёт награда", tone: "you" },
+];
+
+const FROG_HOLD_UNLOCKED: LiveStatusPayload = {
+  emoji: "🎉",
+  text: "Ура! Теперь идёт награда — держи дальше",
+  tone: "credit",
+};
+
+function holdUnlockCoachPayload(
+  remainMs: number,
+  thresholdMs: number,
+  tick: number,
+): LiveStatusPayload {
+  const phase = holdCoachPhase(remainMs, thresholdMs);
+  const remainSec = Math.max(0, Math.ceil(remainMs / 1000));
+  switch (phase) {
+    case "unlocked":
+      return FROG_HOLD_UNLOCKED;
+    case "last10":
+      return {
+        emoji: "🔥",
+        text:
+          remainSec <= 1
+            ? "Последняя секунда — не отпускай!"
+            : `Осталось ${remainSec} сек — держи крепче!`,
+        tone: "you",
+      };
+    case "half":
+      return pickStatusPayload(FROG_HOLD_HALF, tick, "hold-half");
+    default:
+      return pickStatusPayload(FROG_HOLD_EARLY, tick, "hold-early");
+  }
+}
+
+/** Legacy grow-pool helpers — floor mark still used for guaranteed label math. */
+function frogLiveFloor(live: LiveView): number {
+  if (!live.guaranteed_unlocked) return 0;
+  return frogEffectiveGuaranteed(live.guaranteed);
+}
+
+function frogLiveStatusTone(opts: {
+  live: LiveView;
+  pressing: boolean;
+}): Exclude<LiveStatusTone, "credit" | "gift" | "chat" | "join" | "sos" | "system"> {
+  const { live, pressing } = opts;
+  if (live.status === "settled") return "settled";
+  const floor = frogEffectiveGuaranteed(live.guaranteed);
+  const remaining = Number(live.pool_value ?? live.pool_cap ?? 0);
+  const atFloor = floor > 0 && remaining <= floor + 0.05;
+  if (atFloor) return "floor";
+  const pressers = live.pressers_count ?? 0;
+  if (floor > 0 && pressers > 0) {
+    const cap = Math.max(remaining, Number(live.pool_cap ?? remaining));
+    const pumpable = Math.max(0, cap - floor);
+    const left = Math.max(0, remaining - floor);
+    if (pumpable > 0 && left / pumpable <= 0.18) return "down";
+  }
+  if (pressing) return "you";
+  if (pressers > 0) return "up";
+  return "idle";
+}
+
+function frogLiveStatusPayload(opts: {
+  live: LiveView;
+  pressing: boolean;
+  tick: number;
+}): LiveStatusPayload {
+  const { live, pressing, tick } = opts;
+  const tone = frogLiveStatusTone({ live, pressing });
+  switch (tone) {
+    case "settled":
+      return frogSettledStatusPayload(live, tick);
+    case "full":
+      return pickStatusPayload(
+        pressing ? FROG_STATUS_FULL_PRESSING : FROG_STATUS_FULL,
+        tick,
+        pressing ? "full-press" : "full",
+      );
+    case "you":
+      return pickStatusPayload(FROG_STATUS_YOU, tick, "you");
+    case "up":
+      return pickStatusPayload(FROG_STATUS_GROWING, tick, "grow");
+    case "empty":
+      return pickStatusPayload(FROG_STATUS_EMPTY, tick, "empty");
+    case "floor":
+      return pickStatusPayload(
+        pressing ? FROG_STATUS_FULL_PRESSING : FROG_STATUS_FLOOR,
+        tick,
+        pressing ? "floor-press" : "floor",
+      );
+    case "down":
+      return pickStatusPayload(
+        frogLiveFloor(live) > 0 ? FROG_STATUS_DEFLATING_TO_FLOOR : FROG_STATUS_DEFLATING,
+        tick,
+        frogLiveFloor(live) > 0 ? "deflate-floor" : "deflate",
+      );
+    default:
+      return pickStatusPayload(FROG_STATUS_IDLE, tick, "idle");
+  }
+}
+
+function rewardStatusPayload(type: "credit" | "gift", amountOrTitle: string): LiveStatusPayload {
+  if (type === "credit") {
+    return {
+      emoji: "🪙",
+      text: `${amountOrTitle} — заработал!`,
+      tone: "credit",
+    };
+  }
+  const title = amountOrTitle.replace(/^Подарок:\s*/i, "").trim();
+  return {
+    emoji: "🎁",
+    text: title ? `Подарок: ${title}` : "Лови подарок!",
+    tone: "gift",
+  };
+}
+
+function chatStatusPayload(
+  name: string,
+  text: string,
+  photoUrl?: string | null,
+): LiveStatusPayload {
+  const who = name.trim() || "Гость";
+  const raw = text.trim();
+  const isSos = /^🆘/.test(raw) || /зовёт жать/i.test(raw);
+  if (isSos) {
+    const cleaned = raw.replace(/^🆘\s*/, "").trim();
+    return {
+      photoUrl: photoUrl || null,
+      avatarName: who,
+      text: cleaned || `${who} зовёт жать лягушку!`,
+      tone: "sos",
+    };
+  }
+  return {
+    photoUrl: photoUrl || null,
+    avatarName: who,
+    text: raw,
+    tone: "chat",
+  };
+}
+
+function joinStatusPayload(name: string, photoUrl?: string | null): LiveStatusPayload {
+  const who = name.trim() || "Игрок";
+  return {
+    photoUrl: photoUrl || null,
+    avatarName: who,
+    text: `${who} присоединяется`,
+    tone: "join",
+  };
+}
+
+function systemStatusPayload(text: string): LiveStatusPayload {
+  const raw = text.trim();
+  if (/уведомлен/i.test(raw)) {
+    return { emoji: "🔔", text: raw, tone: "system" };
+  }
+  if (/sos|сигнал|бот/i.test(raw)) {
+    return { emoji: "🆘", text: raw, tone: "system" };
+  }
+  if (/подождите|не удалось|ошиб/i.test(raw)) {
+    return { emoji: "⚠️", text: raw, tone: "system" };
+  }
+  if (/скопир/i.test(raw)) {
+    return { emoji: "📋", text: raw, tone: "system" };
+  }
+  if (/статус/i.test(raw)) {
+    return { emoji: "⭐", text: raw, tone: "system" };
+  }
+  return { emoji: "ℹ️", text: raw, tone: "system" };
+}
+
+function poolActivityText(live: LiveView): string {
+  if (live.status === "settled") {
+    return "Раздача закончилась — бонусы уже у участников";
+  }
+  if (live.status === "cancelled") {
+    return "Игра не состоялась — фонд возвращён";
+  }
+  const n = live.pressers_count;
+  if (n > 0) {
+    if (n === 1) return "Кто-то жмёт лягушку — копится вклад";
+    return `${peopleCountLabel(n)} жмут — копится вклад`;
+  }
+  return "Пока никто не жмёт — время участия не растёт. Зажмите лягушку, чтобы копить долю";
+}
+
+function poolHoldText(live: LiveView): string {
+  const held = formatHold(live.my_hold_ms);
+  if (live.my_hold_ms <= 0) {
+    return "Вы ещё не держали — подержите лягушку, чтобы участвовать";
+  }
+  if (live.eligible_for_payout) {
+    return `Вы держали ${held} — участвуете в раздаче`;
+  }
+  if (live.my_hold_ms > 0) {
+    return `Вы держали ${held} — участвуете в раздаче`;
+  }
+  return `Зажмите лягушку — время копится сразу`;
+}
+
+function campaignPoolLines(live: LiveView, nowMs: number): string[] {
+  if (live.status === "settled") {
+    return [];
+  }
+  const holdLine =
+    live.my_hold_ms > 0
+      ? `Ты держишь: ${formatCampaignDuration(live.my_hold_ms)}.`
+      : "Ты держишь: пока ничего — зажми лягушку.";
+  let shareLine: string;
+  if (live.estimated_share != null && live.estimated_share > 0) {
+    const pct =
+      typeof live.contribution_pct === "number" && live.contribution_pct > 0
+        ? ` (${live.contribution_pct.toFixed(1).replace(/\.0$/, "")}% времени)`
+        : "";
+    shareLine = `Твои кр. ориентир: ${formatCreditsExact(live.estimated_share)} кр.${pct} — % × общий вклад.`;
+  } else if (live.my_hold_ms > 0) {
+    shareLine = "Твои кр. ориентир: пока ≈0 — общий вклад ещё маленький или мало времени относительно других.";
+  } else {
+    shareLine = "Твои кр. ориентир: зажми лягушку — копится твоё время в общем вкладе.";
+  }
+  let endsLine = "До конца кампании: скоро.";
+  if (live.ends_at) {
+    const left = parseServerDateMs(live.ends_at) - nowMs;
+    if (left <= 0) endsLine = "До конца кампании: завершается.";
+    else endsLine = `До конца кампании: ${formatCampaignDuration(left)}.`;
+  }
+  const floor = frogEffectiveGuaranteed(live.guaranteed);
+  const remaining = Number(live.pool_value ?? live.pool_cap ?? 0);
+  const atFloor = floor > 0 && remaining <= floor + 0.05;
+  let guaranteeLine: string;
+  if (floor <= 0) {
+    guaranteeLine = "Фонд может сдуться до нуля — весь вынутый вклад делится по времени.";
+  } else if (atFloor) {
+    guaranteeLine = `Щит! Несгораемая ${formatCreditsAmount(floor)} кр. достигнута — фонд дальше не тает, копите доли.`;
+  } else if (live.guaranteed_unlocked) {
+    guaranteeLine = `Несгораемая ${formatCreditsAmount(floor)} кр. на шкале — до неё фонд тает в общий вклад.`;
+  } else {
+    guaranteeLine = `Несгораемая ${formatCreditsAmount(floor)} кр. на шкале — щит; левее можно вынуть в общий вклад.`;
+  }
+  return [holdLine, shareLine, endsLine, guaranteeLine];
+}
+
+/** Fallback release speed if pack missing (~1.7s from full squeeze). */
+const FROG_RELEASE_SPEED = 0.58;
+
+function clamp01(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
+type Panel = "board" | "gifts" | "friends" | null;
+type FrogSheet =
+  | "info"
+  | "wallet"
+  | "gifts"
+  | "chat"
+  | "board"
+  | "friends"
+  | "partners"
+  | "players"
+  | "player"
+  | "profile"
+  | null;
+
+export function FrogPage({
+  user,
+  partnerSlug,
+  onBack,
+  onOpenPartners,
+  onOpenPartner,
+  onOpenUserProfile,
+  onOpenProfile,
+  initialSheet,
+}: {
+  user?: AuthUser | null;
+  partnerSlug?: string | null;
+  onBack?: () => void;
+  onOpenPartners?: () => void;
+  onOpenPartner?: (slug: string) => void;
+  onOpenUserProfile?: (userId: number) => void;
+  onOpenProfile?: () => void;
+  initialSheet?: Extract<FrogSheet, "players"> | null;
+}) {
+  const { openAuth } = useAuthGate();
+  const requestLogin = (reason?: string) => {
+    openAuth(reason?.trim() || "Войдите, чтобы сохранить прогресс и награды");
+  };
+  const [ready, setReady] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [frameIndex, setFrameIndex] = useState(0);
+  const [hintVisible, setHintVisible] = useState(true);
+  const [pressCount, setPressCount] = useState(0);
+  const [holdMs, setHoldMs] = useState(0);
+  const [panel, setPanel] = useState<Panel>(null);
+  const [board, setBoard] = useState<FrogLeaderboard | null>(null);
+  const [boardTab, setBoardTab] = useState<"global" | "game">("game");
+  const [gamePlayersCount, setGamePlayersCount] = useState<number | null>(null);
+  const [partnerPlayers, setPartnerPlayers] = useState<FrogPartnerPlayers | null>(null);
+  const [selectedPlayer, setSelectedPlayer] = useState<FrogPartnerPlayer | null>(null);
+  const [friends, setFriends] = useState<FrogFriends | null>(null);
+  const [gifts, setGifts] = useState<FrogGift[]>([]);
+  const [panelLoading, setPanelLoading] = useState(false);
+  const [panelError, setPanelError] = useState<string | null>(null);
+  const [rewardToast, setRewardToast] = useState<{
+    type: "credit" | "gift";
+    text: string;
+  } | null>(null);
+  const [rewardFly, setRewardFly] = useState<{
+    key: number;
+    type: "credit" | "gift";
+    count: number;
+  } | null>(null);
+  const [settleCeremony, setSettleCeremony] = useState<SettleCeremony | null>(null);
+  const [pendingCredits, setPendingCredits] = useState(0);
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [shareNudge, setShareNudge] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [resultOpen, setResultOpen] = useState(false);
+  const [resultShareBusy, setResultShareBusy] = useState(false);
+  const [resultClosing, setResultClosing] = useState(false);
+  const [inviteShareOpen, setInviteShareOpen] = useState(false);
+  const [inviteShareClosing, setInviteShareClosing] = useState(false);
+  const [inviteShareBusy, setInviteShareBusy] = useState(false);
+  const [inviteShareText, setInviteShareText] = useState("");
+  const [inviteLinkCopied, setInviteLinkCopied] = useState(false);
+  const resultCardRef = useRef<HTMLDivElement | null>(null);
+  const inviteCardRef = useRef<HTMLDivElement | null>(null);
+  const [live, setLive] = useState<LiveView | null>(null);
+  const [partnerMeta, setPartnerMeta] = useState<FrogPartner | null>(null);
+  const [partnerMissing, setPartnerMissing] = useState(false);
+  const [pressingUi, setPressingUi] = useState(false);
+  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
+  const [sessionHoldUi, setSessionHoldUi] = useState(0);
+  const [chatMessages, setChatMessages] = useState<FrogChatMessage[]>([]);
+  const [chatText, setChatText] = useState("");
+  const [chatSending, setChatSending] = useState(false);
+  const [brandExpanded, setBrandExpanded] = useState(false);
+  const [sheet, setSheet] = useState<FrogSheet>(null);
+  const [sheetClosing, setSheetClosing] = useState(false);
+  const [catalogPartners, setCatalogPartners] = useState<FrogPartner[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(false);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogTab, setCatalogTab] = useState<"current" | "past">("current");
+  const [infoEditing, setInfoEditing] = useState(false);
+  const [infoEditName, setInfoEditName] = useState("");
+  const [infoEditDescription, setInfoEditDescription] = useState("");
+  const [infoEditEntryFee, setInfoEditEntryFee] = useState(0);
+  const [infoSaving, setInfoSaving] = useState(false);
+  const [infoError, setInfoError] = useState<string | null>(null);
+  const [guestEntered, setGuestEntered] = useState(false);
+  const [entryBusy, setEntryBusy] = useState(false);
+  const [entryError, setEntryError] = useState<string | null>(null);
+  const [entryBurst, setEntryBurst] = useState(false);
+  const [swipePartners, setSwipePartners] = useState<FrogPartner[]>([]);
+  const [swipeX, setSwipeX] = useState(0);
+  const [swipeBusy, setSwipeBusy] = useState(false);
+  /** Soft transition between campaigns: freeze board, skip settle show, no counter spin. */
+  const [campaignTransit, setCampaignTransit] = useState(false);
+  const [scoreInstant, setScoreInstant] = useState(false);
+  const [frozenBoard, setFrozenBoard] = useState<{
+    partner: number;
+    players: number;
+    me: number;
+    prelim: number;
+  } | null>(null);
+  const [edgePull, setEdgePull] = useState<{ side: "older" | "newer" | null; px: number }>({
+    side: null,
+    px: 0,
+  });
+  const campaignTransitRef = useRef(false);
+  const edgePullRef = useRef<{
+    active: boolean;
+    side: "older" | "newer" | null;
+    pointerId: number | null;
+    startX: number;
+    pull: number;
+  }>({ active: false, side: null, pointerId: null, startX: 0, pull: 0 });
+  const [notifyBusy, setNotifyBusy] = useState(false);
+  const [sosBusy, setSosBusy] = useState(false);
+  const [sosReadyAt, setSosReadyAt] = useState(0);
+  const [sosTick, setSosTick] = useState(() => Date.now());
+  const [walletPanel, setWalletPanel] = useState<"main" | "deposit" | "withdraw" | "donate">("main");
+  const [walletPacks, setWalletPacks] = useState<CreditPack[]>([]);
+  const [walletTxs, setWalletTxs] = useState<CreditTransaction[]>([]);
+  const [walletLifetime, setWalletLifetime] = useState(0);
+  const [walletLoading, setWalletLoading] = useState(false);
+  const [walletBusy, setWalletBusy] = useState(false);
+  const [walletAmount, setWalletAmount] = useState("10");
+  const [walletMsg, setWalletMsg] = useState<string | null>(null);
+  const swipeGestureRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    dx: number;
+    axis: null | "h" | "v";
+    moved: boolean;
+  }>({ active: false, pointerId: null, startX: 0, startY: 0, dx: 0, axis: null, moved: false });
+  const [likingIds, setLikingIds] = useState<Set<number>>(() => new Set());
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  const [liveStatusTick, setLiveStatusTick] = useState(0);
+  const [statusSpotlight, setStatusSpotlight] = useState<LiveStatusPayload & { key: number } | null>(
+    null,
+  );
+  const [floorHitKey, setFloorHitKey] = useState(0);
+  const [comboPopKey, setComboPopKey] = useState(0);
+  const chatLogRef = useRef<HTMLDivElement | null>(null);
+  const statusSpotlightKeyRef = useRef(0);
+  const lastStatusChatIdRef = useRef(0);
+  const lastComboSigRef = useRef("");
+  const floorCelebrateSlugRef = useRef<string | null>(null);
+  const wasAboveFloorRef = useRef(false);
+  const floorHitTimerRef = useRef(0);
+  const publishChatToStatusRef = useRef<(msg: FrogChatMessage) => void>(() => undefined);
+  const tugCoinRef = useRef<HTMLDivElement | null>(null);
+  const tugMeRef = useRef<HTMLButtonElement | null>(null);
+  const prelimScoreRef = useRef<HTMLSpanElement | null>(null);
+  const cursorChipRef = useRef<HTMLDivElement | null>(null);
+  const walletBtnRef = useRef<HTMLButtonElement | null>(null);
+  const giftsBtnRef = useRef<HTMLButtonElement | null>(null);
+  const entryPlayBtnRef = useRef<HTMLButtonElement | null>(null);
+  const liveStatusRef = useRef<HTMLButtonElement | null>(null);
+  const entryBlockedRef = useRef(false);
+  const settleCeremonyRef = useRef<SettleCeremony | null>(null);
+  const settleStartedRef = useRef<string | null>(null);
+  const swipeViewportRef = useRef<HTMLDivElement | null>(null);
+  const pageRef = useRef<HTMLDivElement | null>(null);
+
+  const targetRef = useRef(0);
+  const pressureRef = useRef(0);
+  const velocityRef = useRef(0);
+  const pressedRef = useRef(false);
+  const frameIndexRef = useRef(0);
+  const squeezePackRef = useRef(FROG_SQUEEZE_THEME_PACKS.frog);
+  const holdMsRef = useRef(0);
+  const pressCountRef = useRef(0);
+  const holdUiTsRef = useRef(0);
+  const pendingPressRef = useRef(0);
+  const pendingHoldRef = useRef(0);
+  const pendingCreditsRef = useRef(0);
+  const creditsIssuedRef = useRef(0);
+  const pendingGiftsRef = useRef<FrogGift[]>([]);
+  const sessionHoldRef = useRef(0);
+  const giftAccRef = useRef(0);
+  const syncedPressRef = useRef(0);
+  const syncedHoldRef = useRef(0);
+  const syncingRef = useRef(false);
+  const statusIdRef = useRef("tadpole");
+  const giftsStateRef = useRef<FrogGift[]>([]);
+  const sessionKeyRef = useRef(getFrogSessionKey());
+  const liveRef = useRef(live);
+  const userRef = useRef(user);
+  liveRef.current = live;
+  userRef.current = user;
+  const pulseHoldBucketRef = useRef(0);
+  const chatAfterIdRef = useRef(0);
+  const knownPressersRef = useRef<Set<string>>(new Set());
+  const pressersSeededRef = useRef(false);
+  const liveViewRef = useRef<LiveView | null>(null);
+  const livePressersRef = useRef<FrogPresser[]>([]);
+  const cursorCanvasRef = useRef<FrogCursorCanvasHandle | null>(null);
+  const lastLiveStructRef = useRef("");
+  const liveFlushTimerRef = useRef(0);
+  const comboUiRef = useRef({ sig: "", mult: 1 });
+  const [comboUi, setComboUi] = useState({ sig: "", mult: 1 });
+  /** Server hold_ms at the start of the current press — for live share preview. */
+  const pressStartHoldRef = useRef(0);
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerRafRef = useRef(0);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const sceneRef = useRef<HTMLElement | null>(null);
+  const rafRef = useRef(0);
+  const lastTsRef = useRef(0);
+
+  const score = computeFrogScore(pressCount, holdMs);
+  const status = resolveFrogStatus(score);
+  const settleHold =
+    settleCeremony &&
+    (settleCeremony.phase === "announce" || settleCeremony.phase === "fly") &&
+    settleCeremony.reward > 0
+      ? settleCeremony.reward
+      : 0;
+  const displayCredits =
+    user == null
+      ? pendingCredits
+      : walletBalance == null
+        ? pendingCredits || "…"
+        : Math.max(0, walletBalance - settleHold) + pendingCredits;
+  settleCeremonyRef.current = settleCeremony;
+  const creditRemainLabel = formatHold(frogCreditRemainMs(holdMs));
+  const shareUrl = frogShareUrl(referralCode, user?.id);
+  const referralPercent = friends?.referral_percent ?? 10;
+  const partnerReferralPercent = friends?.partner_referral_percent ?? 5;
+  const partnerName = partnerMeta?.name || (partnerSlug ? live?.title : null) || null;
+  const partnerDescription =
+    partnerMeta?.description || (partnerSlug ? live?.description : "") || "";
+  const partnerLogo = partnerMeta?.logo_url || live?.logo_url || null;
+  const squeezeTheme: FrogSqueezeTheme = normalizeFrogSqueezeTheme(partnerMeta?.theme);
+  const squeezePack = FROG_SQUEEZE_THEME_PACKS[squeezeTheme];
+  squeezePackRef.current = squeezePack;
+  const isContestOwner =
+    !!user &&
+    !!partnerMeta &&
+    partnerMeta.owner_user_id === user.id &&
+    partnerMeta.status === "active";
+  const entryFee = Math.max(
+    0,
+    Math.floor(live?.entry_fee ?? partnerMeta?.entry_fee ?? 0),
+  );
+  const contestDurationLabel = (() => {
+    const created = partnerMeta?.created_at;
+    const ends = partnerMeta?.ends_at || live?.ends_at;
+    if (!created || !ends) return null;
+    const ms = parseServerDateMs(ends) - parseServerDateMs(created);
+    if (!Number.isFinite(ms) || ms <= 0) return null;
+    return formatCampaignDuration(ms);
+  })();
+  const contestTerms = (
+    <FrogContestTerms
+      entryFee={entryFee}
+      poolSize={live?.pool_cap ?? partnerMeta?.pool_size}
+      guaranteed={live?.guaranteed ?? partnerMeta?.guaranteed_amount}
+      minHoldMs={live?.min_hold_ms_for_payout ?? 0}
+      durationLabel={contestDurationLabel}
+    />
+  );
+  const hasEntered = !partnerSlug
+    ? true
+    : user
+      ? Boolean(live?.my_entered) || isContestOwner
+      : entryFee > 0
+        ? false
+        : guestEntered;
+  const contestSettled = live?.status === "settled" || live?.status === "cancelled";
+  const showEntryGate = Boolean(
+    partnerSlug &&
+      ready &&
+      live &&
+      !contestSettled &&
+      (!hasEntered || entryBurst),
+  );
+  entryBlockedRef.current = Boolean(
+    partnerSlug && ready && live && !contestSettled && !hasEntered,
+  );
+  const campaignCap = Math.max(1, live?.pool_cap ?? (Math.floor(live?.pool_value ?? 0) || 1));
+  const campaignFloor = Math.max(
+    0,
+    Math.min(campaignCap, frogEffectiveGuaranteed(live?.guaranteed)),
+  );
+  // G1 drain: left = remaining R (pool_value), right = contribution C = F − R.
+  const tugPartner = Math.max(
+    0,
+    live ? Math.round(Number(live.pool_value ?? campaignCap) * 100) / 100 : campaignCap,
+  );
+  const tugContribution = Math.max(
+    0,
+    Math.round(
+      Math.max(
+        Number(live?.total_estimated_share) || 0,
+        campaignCap - tugPartner,
+      ) * 100,
+    ) / 100,
+  );
+  // Bar = full fund F. Fill = contribution C (zoomed inside pumpable). 🛡️ at F−G.
+  const tugBar = tugBarFundLayout({
+    contribution: tugContribution,
+    fund: campaignCap,
+    floor: campaignFloor,
+  });
+  const visualTugPct = tugBar.fillPct;
+  const pressersLive = live?.pressers_count ?? 0;
+  const canDrainFund = tugPartner > campaignFloor + 0.05;
+  const atFloorNow = campaignFloor > 0 && !canDrainFund;
+  // Animate melt only while fund can still fall; rate label stays while anyone presses.
+  const tugFlowing = Boolean(partnerSlug) && pressersLive > 0 && canDrainFund;
+  const drainPerPresserSec = (() => {
+    const drain = Number(live?.drain_per_hold_sec);
+    if (Number.isFinite(drain) && drain > 0) return drain;
+    const grow = Number(live?.grow_per_presser_per_sec);
+    if (Number.isFinite(grow) && grow > 0) return grow;
+    return 0;
+  })();
+  const tugFlowPerSec =
+    pressersLive > 0 && drainPerPresserSec > 0 && canDrainFund
+      ? drainPerPresserSec * pressersLive
+      : 0;
+  const tugFlowLabel =
+    pressersLive > 0 && drainPerPresserSec > 0
+      ? formatDrainFlowHourly(canDrainFund ? tugFlowPerSec : 0)
+      : "";
+  const tugThumbEmoji =
+    live?.status === "settled" ? "🏁" : atFloorNow && pressersLive > 0 ? "🛡️" : "🪙";
+  const tugMarks = (() => {
+    if (!live || !partnerSlug) return [] as Array<{ key: string; pct: number; emoji: string; title: string }>;
+    const marks: Array<{ key: string; pct: number; emoji: string; title: string }> = [];
+    if (tugBar.floorMarkPct != null) {
+      marks.push({
+        key: "floor",
+        pct: tugBar.floorMarkPct,
+        emoji: "🛡️",
+        title: `Несгораемая ${formatCreditsAmount(campaignFloor)} кр. — дальше фонд не тает`,
+      });
+    }
+    return marks;
+  })();
+  const floorHitActive = floorHitKey > 0;
+
+  const rewardThresholdMs = live?.min_hold_ms_for_payout ?? 0;
+  const rewardHoldMs = Math.max(sessionHoldUi, live?.my_hold_ms ?? 0);
+  const rewardRemainMs = Math.max(0, rewardThresholdMs - rewardHoldMs);
+  const unlockingReward = pressingUi && rewardRemainMs > 0;
+  const holdCoachPhaseNow = pressingUi
+    ? holdCoachPhase(rewardRemainMs, rewardThresholdMs)
+    : null;
+  /**
+   * Live share preview: at the floor the pie C is fixed, but your slice still moves
+   * with hold time. Predict from local press session so digits stay green/alive.
+   */
+  const cursorReward = (() => {
+    if (!live || live.status === "settled" || live.status === "cancelled") {
+      return live?.estimated_share != null && live.estimated_share > 0
+        ? live.estimated_share
+        : 0;
+    }
+    const serverShare =
+      live.estimated_share != null && live.estimated_share > 0 ? live.estimated_share : 0;
+    const contrib = tugContribution;
+    if (contrib <= 0) return serverShare;
+    const serverMy = Math.max(0, live.my_hold_ms ?? 0);
+    const totalServer = Math.max(0, live.total_hold_ms ?? 0);
+    const others = Math.max(0, totalServer - serverMy);
+    const my = pressingUi
+      ? Math.max(serverMy, pressStartHoldRef.current + sessionHoldUi)
+      : serverMy;
+    if (my <= 0) return serverShare;
+    const predicted = (my / (others + my)) * contrib;
+    if (pressingUi) return Math.max(0, predicted);
+    return Math.max(serverShare, predicted);
+  })();
+  const tugTrends = (() => {
+    if (!live || live.status === "settled" || live.status === "cancelled") {
+      return { partner: "flat" as const, players: "flat" as const, me: "flat" as const };
+    }
+    const draining = pressersLive > 0 && canDrainFund;
+    return {
+      // Fund / pie only move while melting toward the floor.
+      partner: draining ? ("down" as const) : ("flat" as const),
+      players: draining ? ("up" as const) : ("flat" as const),
+      // Your slice keeps moving with hold even after the floor.
+      me: pressingUi ? ("up" as const) : ("flat" as const),
+    };
+  })();
+  const tugMeAmount =
+    live?.status === "settled" ? settledMyReward(live) : Math.max(0, cursorReward);
+  const settleUid = user?.id ?? "guest";
+  const settleAlreadySeen = Boolean(
+    partnerSlug && contestSettled && readFrogSettleSeen(partnerSlug, settleUid),
+  );
+  const tugMeCashed =
+    (settleCeremony?.phase === "done" && settleCeremony.reward > 0) ||
+    (settleAlreadySeen && settleCeremony?.phase !== "announce" && settleCeremony?.phase !== "fly");
+  const tugMeVisual =
+    settleCeremony?.phase === "announce" || settleCeremony?.phase === "fly"
+      ? settleCeremony.reward
+      : tugMeAmount;
+
+  const meBoardEntry = board?.entries.find((entry) => entry.is_me) ?? null;
+  const liveContributionPct =
+    typeof live?.contribution_pct === "number" && live.contribution_pct >= 0
+      ? live.contribution_pct
+      : typeof meBoardEntry?.contribution_pct === "number" && meBoardEntry.contribution_pct >= 0
+        ? meBoardEntry.contribution_pct
+        : null;
+
+  // Orientative / final bonus from fixed fund share (hold time). No fake hold+shield math.
+  const gameBonusAmount = Math.max(0, tugMeVisual);
+
+  const displayPartnerAmount =
+    campaignTransit && frozenBoard ? frozenBoard.partner : tugPartner;
+  const displayContributionAmount =
+    campaignTransit && frozenBoard ? frozenBoard.players : tugContribution;
+  const displayBonusAmount =
+    campaignTransit && frozenBoard ? frozenBoard.me : gameBonusAmount;
+  const prelimAmount = displayBonusAmount;
+  const prelimPrevRef = useRef(prelimAmount);
+  const [prelimTone, setPrelimTone] = useState<"up" | "down" | "flat">("flat");
+  useEffect(() => {
+    if (campaignTransit || scoreInstant) {
+      prelimPrevRef.current = prelimAmount;
+      setPrelimTone("flat");
+      return;
+    }
+    if (pressingUi) {
+      setPrelimTone("up");
+      prelimPrevRef.current = prelimAmount;
+      return;
+    }
+    const prev = prelimPrevRef.current;
+    if (Math.abs(prelimAmount - prev) < 0.0005) return;
+    setPrelimTone(prelimAmount > prev ? "up" : "flat");
+    prelimPrevRef.current = prelimAmount;
+  }, [prelimAmount, campaignTransit, scoreInstant, pressingUi]);
+  useEffect(() => {
+    if (pressingUi) return;
+    if (prelimTone !== "up") return;
+    const t = window.setTimeout(() => setPrelimTone("flat"), 900);
+    return () => window.clearTimeout(t);
+  }, [prelimTone, prelimAmount, pressingUi]);
+  const tugMeName = user?.display_name?.trim() || "Вы";
+  const comboActive = comboUi.sig.length > 0;
+  const comboMult = comboUi.mult;
+  const comboSig = comboUi.sig;
+  const resultContributionLabel =
+    liveContributionPct != null
+      ? `${liveContributionPct.toFixed(1).replace(/\.0$/, "")}%`
+      : rewardHoldMs > 0
+        ? formatHold(rewardHoldMs)
+        : "—";
+  const resultRewardLabel =
+    displayBonusAmount > 0
+      ? `${displayBonusAmount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0кр.`
+      : "0.00\u00a0кр.";
+  const resultHoldLabel =
+    rewardHoldMs > 0 ? `Удержание ${formatHold(rewardHoldMs)}` : null;
+  const scoreIdleCta =
+    !contestSettled &&
+    !pressingUi &&
+    displayBonusAmount < 0.005 &&
+    rewardHoldMs < 500;
+  const scoreIdleCtaText = "Зажми и копи вклад";
+  const scoreEarly =
+    !contestSettled && isEarlyScoreAccrual(displayBonusAmount, rewardHoldMs);
+  const scoreOrientLabel = contestSettled
+    ? null
+    : scoreEarly
+      ? pressingUi || prelimTone === "up"
+        ? "растёт"
+        : "твоя доля"
+      : "ориентир.";
+  const campaignCountdown = formatCountdownClock(
+    live?.status === "settled" ? null : live?.ends_at,
+    nowTick,
+  );
+  const campaignTimer = resolveCampaignTimer(live, nowTick);
+  const holdCoachStatus =
+    partnerSlug && live && pressingUi && !contestSettled && rewardThresholdMs > 0
+      ? holdUnlockCoachPayload(rewardRemainMs, rewardThresholdMs, liveStatusTick)
+      : null;
+  const liveStatusBase =
+    partnerSlug && live
+      ? frogLiveStatusPayload({ live, pressing: pressingUi, tick: liveStatusTick })
+      : null;
+  // Priority: temporary spotlight (chat/gift/system/…) → hold-unlock coach → base game status.
+  const liveStatus = statusSpotlight ?? holdCoachStatus ?? liveStatusBase;
+  const liveStatusAnimKey = statusSpotlight
+    ? `spot-${statusSpotlight.key}`
+    : holdCoachStatus
+      ? `hold:${holdCoachPhaseNow}:${holdCoachStatus.text}`
+      : liveStatusBase
+        ? `${liveStatusBase.tone}:${liveStatusBase.text}`
+        : "";
+  const pressRingTone = (() => {
+    if (floorHitActive) return "floor";
+    if (!pressingUi) return atFloorNow ? "floor" : "idle";
+    if (comboActive) return "combo";
+    if (holdCoachPhaseNow === "last10") return "urgent";
+    if (holdCoachPhaseNow === "half") return "half";
+    if (holdCoachPhaseNow === "unlocked") return "credit";
+    if (atFloorNow || liveStatus?.tone === "floor") return "floor";
+    return liveStatus?.tone || "you";
+  })();
+
+  useGSAP(
+    () => {
+      const el = liveStatusRef.current;
+      if (!el || !liveStatusAnimKey) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const reward = liveStatus?.tone === "credit" || liveStatus?.tone === "gift";
+      gsap.fromTo(
+        el,
+        { y: reward ? 18 : 10, scale: reward ? 0.62 : 0.78, opacity: 0.1, rotate: reward ? -10 : -6 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          rotate: reward ? 2 : -2,
+          duration: reward ? 0.58 : 0.42,
+          ease: reward ? "back.out(2.2)" : "back.out(1.7)",
+        },
+      );
+      const emoji = el.querySelector(".frog-live-status-emoji");
+      if (emoji) {
+        gsap.fromTo(
+          emoji,
+          { scale: 0.35, rotation: reward ? -24 : -12, y: reward ? -6 : 0 },
+          {
+            scale: 1,
+            rotation: 0,
+            y: 0,
+            duration: reward ? 0.7 : 0.45,
+            ease: "elastic.out(1, 0.45)",
+          },
+        );
+      }
+    },
+    { dependencies: [liveStatusAnimKey] },
+  );
+
+  useEffect(() => {
+    if (!comboSig) {
+      lastComboSigRef.current = "";
+      return;
+    }
+    if (comboSig === lastComboSigRef.current) return;
+    lastComboSigRef.current = comboSig;
+    setComboPopKey((k) => k + 1);
+  }, [comboSig]);
+
+  function persistRewards() {
+    saveFrogRewards({
+      pending_credits: pendingCreditsRef.current,
+      credits_issued: creditsIssuedRef.current,
+      credit_rate_ms: FROG_CREDIT_EVERY_MS,
+      gifts: giftsStateRef.current,
+    });
+  }
+
+  function showStatusSpotlight(payload: LiveStatusPayload, durationMs = 2800) {
+    statusSpotlightKeyRef.current += 1;
+    const key = statusSpotlightKeyRef.current;
+    setStatusSpotlight({ ...payload, key });
+    window.setTimeout(() => {
+      setStatusSpotlight((cur) => (cur?.key === key ? null : cur));
+    }, durationMs);
+  }
+
+  useEffect(() => {
+    if (!partnerSlug || !live || live.status !== "active") {
+      wasAboveFloorRef.current = false;
+      floorCelebrateSlugRef.current = null;
+      return;
+    }
+    if (campaignFloor <= 0) {
+      wasAboveFloorRef.current = false;
+      return;
+    }
+    if (floorCelebrateSlugRef.current !== partnerSlug) {
+      floorCelebrateSlugRef.current = partnerSlug;
+      wasAboveFloorRef.current = tugPartner > campaignFloor + 0.05;
+      return;
+    }
+    const atFloor = tugPartner <= campaignFloor + 0.05;
+    if (wasAboveFloorRef.current && atFloor) {
+      wasAboveFloorRef.current = false;
+      const payload = pickStatusPayload(
+        FROG_STATUS_FLOOR_UNLOCK,
+        Date.now(),
+        `floor-unlock:${partnerSlug}`,
+      );
+      showStatusSpotlight(payload, 4200);
+      frogHapticSuccess();
+      setFloorHitKey((k) => k + 1);
+      if (floorHitTimerRef.current) window.clearTimeout(floorHitTimerRef.current);
+      floorHitTimerRef.current = window.setTimeout(() => {
+        floorHitTimerRef.current = 0;
+        setFloorHitKey(0);
+      }, 3400);
+    } else if (!atFloor) {
+      wasAboveFloorRef.current = true;
+    }
+  }, [partnerSlug, campaignFloor, tugPartner, live?.status]);
+
+  function resolveChatPhoto(msg: FrogChatMessage): string | null {
+    const who = msg.display_name || "Гость";
+    if (msg.photo_url) return msg.photo_url;
+    if (msg.user_id != null) {
+      const byId =
+        live?.pressers?.find((p) => p.user_id === msg.user_id)?.photo_url ||
+        live?.participants?.find((p) => p.user_id === msg.user_id)?.photo_url ||
+        null;
+      if (byId) return byId;
+    }
+    return (
+      live?.pressers?.find((p) => p.display_name === who)?.photo_url ||
+      live?.participants?.find((p) => p.display_name === who)?.photo_url ||
+      null
+    );
+  }
+
+  function publishChatToStatus(msg: FrogChatMessage) {
+    const text = (msg.text || "").trim();
+    if (!text) return;
+    const id = Number(msg.id) || 0;
+    if (id > 0) {
+      if (id <= lastStatusChatIdRef.current) return;
+      lastStatusChatIdRef.current = id;
+    }
+    const isSos = /^🆘/.test(text) || /зовёт жать/i.test(text);
+    const who = msg.display_name || "Гость";
+    showStatusSpotlight(
+      chatStatusPayload(who, text, resolveChatPhoto(msg)),
+      isSos ? 4200 : 3200,
+    );
+  }
+  publishChatToStatusRef.current = publishChatToStatus;
+
+  function floatJoinNotice(presser: FrogPresser) {
+    const name = (presser.display_name || "Игрок").trim() || "Игрок";
+    showStatusSpotlight(joinStatusPayload(name, presser.photo_url), 2600);
+  }
+
+  function syncRemotePresence(myPos: { x: number; y: number } | null, pressing: boolean) {
+    const canvas = cursorCanvasRef.current;
+    if (!canvas) return;
+    const view = liveViewRef.current;
+    if (view) canvas.setPeers(liveCursorPeers(view));
+    else canvas.setPeers([]);
+    canvas.setLocal(pressing ? myPos : null, pressing);
+  }
+  const syncRemotePresenceRef = useRef(syncRemotePresence);
+  syncRemotePresenceRef.current = syncRemotePresence;
+
+  function applyLiveUpdate(view: LiveView) {
+    const nextKeys = new Set(view.pressers.map((p) => p.session_key));
+    if (!pressersSeededRef.current) {
+      knownPressersRef.current = nextKeys;
+      pressersSeededRef.current = true;
+    } else {
+      const prev = knownPressersRef.current;
+      const newcomers = view.pressers.filter(
+        (p) => !p.is_me && Boolean(p.session_key) && !prev.has(p.session_key),
+      );
+      knownPressersRef.current = nextKeys;
+      if (newcomers.length > 0) {
+        floatJoinNotice(newcomers[newcomers.length - 1]);
+      }
+    }
+
+    liveViewRef.current = view;
+    livePressersRef.current = view.pressers;
+    syncRemotePresence(pointerRef.current, pressedRef.current);
+
+    // Game numbers (pool / shares / counts): throttle — never block on pointer churn.
+    const statusKey = `${view.status}|${view.guaranteed_unlocked ? 1 : 0}|${view.pressers_count}`;
+    const mustFlush = statusKey !== lastLiveStructRef.current;
+    if (mustFlush) {
+      lastLiveStructRef.current = statusKey;
+      setLive(view);
+      return;
+    }
+    if (!liveFlushTimerRef.current) {
+      liveFlushTimerRef.current = window.setTimeout(() => {
+        liveFlushTimerRef.current = 0;
+        const latest = liveViewRef.current;
+        if (latest) setLive(latest);
+      }, 250);
+    }
+  }
+  const applyLiveUpdateRef = useRef(applyLiveUpdate);
+  applyLiveUpdateRef.current = applyLiveUpdate;
+
+  function showToast(text: string, durationMs = 2800) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    showStatusSpotlight(systemStatusPayload(trimmed), durationMs);
+  }
+
+  function sendChatMessage(raw: string) {
+    const text = raw.trim();
+    if (!text || chatSending) return;
+    setChatSending(true);
+    const send = partnerSlug
+      ? postFrogPartnerChat(partnerSlug, {
+          text,
+          session_key: sessionKeyRef.current,
+          display_name: user?.display_name || undefined,
+        })
+      : postFrogChat({
+          text,
+          session_key: sessionKeyRef.current,
+          display_name: user?.display_name || undefined,
+        });
+    void send
+      .then((msg) => {
+        setChatMessages((prev) => [...prev, msg].slice(-100));
+        chatAfterIdRef.current = msg.id;
+        publishChatToStatus(msg);
+        setChatText("");
+        requestAnimationFrame(() => {
+          const el = chatLogRef.current;
+          if (el) el.scrollTop = el.scrollHeight;
+        });
+      })
+      .catch((err: unknown) => {
+        showToast(err instanceof Error ? err.message : "Не отправилось");
+      })
+      .finally(() => setChatSending(false));
+  }
+
+  function showRewardToast(
+    type: "credit" | "gift",
+    text: string,
+    opts?: { count?: number },
+  ) {
+    const payload = { type, text };
+    setRewardToast(payload);
+    window.setTimeout(
+      () => setRewardToast((cur) => (cur?.text === text && cur.type === type ? null : cur)),
+      2200,
+    );
+    showStatusSpotlight(rewardStatusPayload(type, text), 2800);
+    const count =
+      type === "gift"
+        ? Math.max(2, Math.min(5, opts?.count ?? 3))
+        : Math.max(3, Math.min(8, opts?.count ?? 4));
+    setRewardFly({ key: Date.now(), type, count });
+  }
+
+  function addGift(gift: FrogGift) {
+    giftsStateRef.current = [gift, ...giftsStateRef.current].slice(0, 100);
+    pendingGiftsRef.current = [...pendingGiftsRef.current, gift];
+    setGifts(giftsStateRef.current);
+    persistRewards();
+    showRewardToast("gift", `Подарок: ${gift.partner || gift.title}`, { count: 3 });
+  }
+
+  function mintHoldCredits() {
+    const eligible = frogCreditsFromHold(holdMsRef.current);
+    const delta = eligible - creditsIssuedRef.current;
+    if (delta <= 0) return;
+    creditsIssuedRef.current = eligible;
+    pendingCreditsRef.current += delta;
+    setPendingCredits(pendingCreditsRef.current);
+    persistRewards();
+    showRewardToast("credit", delta === 1 ? "+1 кр." : `+${delta} кр.`, {
+      count: Math.min(8, Math.max(3, delta + 2)),
+    });
+  }
+
+  useEffect(() => {
+    document.title = partnerName ? `${partnerName} — лягушка` : "Лягушка — антистресс";
+    rememberFrogRef(new URLSearchParams(window.location.search).get("ref"));
+    resetMobileViewport();
+    return () => {
+      document.title = "Скачуха — хватит платить больше";
+    };
+  }, [partnerName]);
+
+  useEffect(() => {
+    if (!partnerSlug) {
+      setGuestEntered(true);
+      return;
+    }
+    setGuestEntered(hasSeenFrogEntry(partnerSlug));
+    setEntryError(null);
+    setEntryBurst(false);
+    setStatusSpotlight(null);
+    lastStatusChatIdRef.current = 0;
+    setFloorHitKey(0);
+    if (floorHitTimerRef.current) {
+      window.clearTimeout(floorHitTimerRef.current);
+      floorHitTimerRef.current = 0;
+    }
+    setCursorPos(null);
+    setGamePlayersCount(null);
+    setSettleCeremony(null);
+    settleStartedRef.current = null;
+  }, [partnerSlug]);
+
+  useEffect(() => {
+    campaignTransitRef.current = campaignTransit;
+  }, [campaignTransit]);
+
+  useEffect(() => {
+    if (!campaignTransit) return;
+    if (!ready || !live) return;
+    setCampaignTransit(false);
+    setFrozenBoard(null);
+    setSwipeBusy(false);
+    setSwipeX(0);
+    setScoreInstant(true);
+    const t = window.setTimeout(() => setScoreInstant(false), 500);
+    return () => window.clearTimeout(t);
+  }, [campaignTransit, ready, live, partnerSlug]);
+
+  useEffect(() => {
+    if (!partnerSlug || !live || live.status !== "settled") return;
+    const token = `${partnerSlug}:${user?.id ?? "guest"}`;
+    if (settleStartedRef.current === token) return;
+    settleStartedRef.current = token;
+
+    // Switching campaigns: never replay settle ceremony / counter finales.
+    if (campaignTransitRef.current || readFrogSettleSeen(partnerSlug, user?.id ?? "guest")) {
+      setSettleCeremony({
+        key: Date.now(),
+        reward: settledMyReward(live),
+        phase: "done",
+      });
+      return;
+    }
+
+    const reward = settledMyReward(live);
+    const key = Date.now();
+    setSettleCeremony({ key, reward, phase: "announce" });
+    if (user) {
+      void getCredits()
+        .then((credits) => {
+          if (typeof credits.balance === "number") setWalletBalance(credits.balance);
+        })
+        .catch(() => undefined);
+    }
+    showStatusSpotlight(
+      reward > 0
+        ? {
+            emoji: "🏆",
+            text: `Раздача завершена. Ваша награда ${formatCreditsAmount(reward)}`,
+            tone: "settled",
+          }
+        : {
+            emoji: "🏁",
+            text: "Раздача завершена. Вы не в раздаче",
+            tone: "settled",
+          },
+      3800,
+    );
+
+    const t = window.setTimeout(() => {
+      setSettleCeremony((cur) => {
+        if (!cur || cur.key !== key) return cur;
+        if (cur.reward <= 0) {
+          writeFrogSettleSeen(partnerSlug, user?.id ?? "guest");
+          return { ...cur, phase: "done" };
+        }
+        return { ...cur, phase: "fly" };
+      });
+    }, 3400);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [partnerSlug, live?.status, user?.id]);
+
+  useEffect(() => {
+    if (!settleCeremony || settleCeremony.phase !== "fly" || settleCeremony.reward <= 0) return;
+    setRewardFly({
+      key: settleCeremony.key,
+      type: "credit",
+      count: Math.min(14, Math.max(6, Math.ceil(settleCeremony.reward / 60))),
+    });
+  }, [settleCeremony?.phase, settleCeremony?.key, settleCeremony?.reward]);
+
+  function completeSettleCeremony() {
+    const cur = settleCeremonyRef.current;
+    if (!cur || cur.phase === "done") return;
+    if (partnerSlug) writeFrogSettleSeen(partnerSlug, user?.id ?? "guest");
+    setSettleCeremony({ ...cur, phase: "done" });
+    if (user) {
+      void getCredits()
+        .then((credits) => {
+          if (typeof credits.balance === "number") setWalletBalance(credits.balance);
+        })
+        .catch(() => undefined);
+    }
+  }
+
+  useEffect(() => {
+    if (!partnerSlug) return;
+    const n = live?.participants_count;
+    if (typeof n === "number" && n >= 0) setGamePlayersCount(n);
+  }, [partnerSlug, live?.participants_count]);
+
+  useEffect(() => {
+    resetMobileViewport();
+  }, [partnerSlug]);
+
+  useEffect(() => {
+    if (!partnerSlug || !live?.ends_at || live.status === "settled") return;
+    const id = window.setInterval(() => setNowTick(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [partnerSlug, live?.ends_at, live?.status]);
+
+  useEffect(() => {
+    const sec = Number(live?.sos_available_in_sec);
+    if (!partnerSlug || !Number.isFinite(sec)) {
+      setSosReadyAt(0);
+      return;
+    }
+    if (sec <= 0) {
+      setSosReadyAt(0);
+      return;
+    }
+    setSosReadyAt(Date.now() + sec * 1000);
+  }, [partnerSlug, live?.sos_available_in_sec]);
+
+  useEffect(() => {
+    if (!partnerSlug || sosReadyAt <= 0) return;
+    setSosTick(Date.now());
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      setSosTick(now);
+      if (now >= sosReadyAt) {
+        setSosReadyAt(0);
+      }
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [partnerSlug, sosReadyAt]);
+
+  const sosRemainingMs = Math.max(0, sosReadyAt - sosTick);
+  const sosRemainingSec = Math.ceil(sosRemainingMs / 1000);
+  const sosCooldownRatio =
+    sosRemainingMs > 0 ? Math.min(1, sosRemainingMs / (FROG_SOS_COOLDOWN_SEC * 1000)) : 0;
+
+  useEffect(() => {
+    if (!partnerSlug || !ready) return;
+    const id = window.setInterval(() => setLiveStatusTick((n) => n + 1), 4200);
+    return () => window.clearInterval(id);
+  }, [partnerSlug, ready]);
+
+  useEffect(() => {
+    if (!partnerSlug) {
+      setPartnerMeta(null);
+      setPartnerMissing(false);
+      return;
+    }
+    if (window.location.pathname.startsWith("/frog/")) {
+      window.history.replaceState({}, "", `/${encodeURIComponent(partnerSlug)}`);
+    }
+    let cancelled = false;
+    setPartnerMissing(false);
+    void fetchFrogPartner(partnerSlug)
+      .then((p) => {
+        if (!cancelled) {
+          setPartnerMeta(p);
+          setPartnerMissing(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPartnerMeta(null);
+          setPartnerMissing(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [partnerSlug]);
+
+  useEffect(() => {
+    const local = loadFrogLifetime();
+    const rewards = loadFrogRewards(local.hold_ms);
+    pressCountRef.current = local.press_count;
+    holdMsRef.current = local.hold_ms;
+    setPressCount(local.press_count);
+    setHoldMs(local.hold_ms);
+    pendingCreditsRef.current = rewards.pending_credits;
+    creditsIssuedRef.current = rewards.credits_issued;
+    giftsStateRef.current = rewards.gifts;
+    setPendingCredits(rewards.pending_credits);
+    setGifts(rewards.gifts);
+    persistRewards();
+    statusIdRef.current = resolveFrogStatus(computeFrogScore(local.press_count, local.hold_ms)).id;
+
+    if (!user) {
+      syncedPressRef.current = local.press_count;
+      syncedHoldRef.current = local.hold_ms;
+      setWalletBalance(null);
+      return;
+    }
+
+    let cancelled = false;
+    void Promise.all([fetchMyFrogScore(), getCredits().catch(() => null)])
+      .then(([me, credits]) => {
+        if (cancelled) return;
+        const presses = Math.max(local.press_count, me.press_count);
+        const hold = Math.max(local.hold_ms, me.hold_ms);
+        pressCountRef.current = presses;
+        holdMsRef.current = hold;
+        setPressCount(presses);
+        setHoldMs(hold);
+        saveFrogLifetime(presses, hold);
+        syncedPressRef.current = me.press_count;
+        syncedHoldRef.current = me.hold_ms;
+        pendingPressRef.current = Math.max(0, presses - me.press_count);
+        pendingHoldRef.current = Math.max(0, hold - me.hold_ms);
+        statusIdRef.current = me.status.id;
+        setReferralCode(me.referral_code || null);
+        if (typeof me.credits_balance === "number") setWalletBalance(me.credits_balance);
+        else if (credits) setWalletBalance(credits.balance);
+      })
+      .catch(() => {
+        syncedPressRef.current = local.press_count;
+        syncedHoldRef.current = local.hold_ms;
+      });
+
+    void fetchFrogGifts()
+      .then((serverGifts) => {
+        if (cancelled) return;
+        const byId = new Map<string, FrogGift>();
+        for (const g of [...serverGifts, ...rewards.gifts]) byId.set(g.client_id, g);
+        const merged = Array.from(byId.values());
+        giftsStateRef.current = merged;
+        setGifts(merged);
+        persistRewards();
+      })
+      .catch(() => undefined);
+
+    void fetchFrogFriends()
+      .then((data) => {
+        if (cancelled) return;
+        setFriends(data);
+        setReferralCode(data.referral_code);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  useEffect(() => {
+    // Wait for partner meta so we load the correct creature pack.
+    if (partnerSlug && !partnerMeta && !partnerMissing) return;
+    let cancelled = false;
+    const pack = FROG_SQUEEZE_THEME_PACKS[normalizeFrogSqueezeTheme(partnerMeta?.theme)];
+    squeezePackRef.current = pack;
+    const keepUi = campaignTransitRef.current;
+    if (!keepUi) {
+      setReady(false);
+      setLoadProgress(0);
+    }
+    setFrameIndex(0);
+    frameIndexRef.current = 0;
+    const urls = Array.from({ length: pack.frameCount }, (_, i) =>
+      frogSqueezeFrameUrl(pack.id, i),
+    );
+    let loaded = 0;
+    void Promise.all(
+      urls.map(
+        (url) =>
+          new Promise<void>((resolve) => {
+            const img = new Image();
+            img.decoding = "async";
+            img.onload = img.onerror = () => {
+              loaded += 1;
+              if (!cancelled) setLoadProgress(loaded / pack.frameCount);
+              resolve();
+            };
+            img.src = url;
+          }),
+      ),
+    ).then(() => {
+      if (!cancelled) setReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [partnerSlug, partnerMeta?.theme, partnerMissing]);
+
+  useEffect(() => {
+    if (status.id === statusIdRef.current) return;
+    statusIdRef.current = status.id;
+    showStatusSpotlight(
+      systemStatusPayload(`Новый статус: ${status.title}`),
+      2600,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status.id, status.title]);
+
+  async function flushSync() {
+    if (!user || syncingRef.current) return;
+    const presses = pendingPressRef.current;
+    const hold = pendingHoldRef.current;
+    const credits = pendingCreditsRef.current;
+    const giftsPayload = pendingGiftsRef.current.slice();
+    if (presses <= 0 && hold <= 0 && credits <= 0 && giftsPayload.length === 0) return;
+    syncingRef.current = true;
+    pendingPressRef.current = 0;
+    pendingHoldRef.current = 0;
+    pendingCreditsRef.current = 0;
+    pendingGiftsRef.current = [];
+    setPendingCredits(0);
+    persistRewards();
+    try {
+      const me = await syncFrogScore({
+        presses_added: presses,
+        hold_ms_added: Math.round(hold),
+        credits_added: credits,
+        gifts: giftsPayload.map((g) => ({
+          client_id: g.client_id,
+          title: g.title,
+          partner: g.partner,
+          promo_code: g.promo_code,
+          kind: g.kind,
+        })),
+        ref_code: readFrogRef(),
+        partner_slug: partnerSlug || null,
+      });
+      syncedPressRef.current = me.press_count;
+      syncedHoldRef.current = me.hold_ms;
+      const mergedPress = Math.max(pressCountRef.current, me.press_count);
+      const mergedHold = Math.max(holdMsRef.current, me.hold_ms);
+      pressCountRef.current = mergedPress;
+      holdMsRef.current = mergedHold;
+      setPressCount(mergedPress);
+      setHoldMs(mergedHold);
+      saveFrogLifetime(mergedPress, mergedHold);
+      setReferralCode(me.referral_code || null);
+      if (typeof me.credits_balance === "number") setWalletBalance(me.credits_balance);
+      saveFrogRewards({
+        pending_credits: 0,
+        credits_issued: creditsIssuedRef.current,
+        credit_rate_ms: FROG_CREDIT_EVERY_MS,
+        gifts: giftsStateRef.current,
+      });
+    } catch {
+      pendingPressRef.current += presses;
+      pendingHoldRef.current += hold;
+      pendingCreditsRef.current += credits;
+      pendingGiftsRef.current = [...giftsPayload, ...pendingGiftsRef.current];
+      setPendingCredits(pendingCreditsRef.current);
+      persistRewards();
+    } finally {
+      syncingRef.current = false;
+    }
+  }
+
+  useEffect(() => {
+    if (!user) return;
+    const onHide = () => {
+      void flushSync();
+    };
+    const interval = window.setInterval(() => {
+      void flushSync();
+    }, 10_000);
+    window.addEventListener("pagehide", onHide);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("pagehide", onHide);
+      document.removeEventListener("visibilitychange", onHide);
+      void flushSync();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, partnerSlug]);
+
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    let timer = 0;
+    knownPressersRef.current = new Set();
+    pressersSeededRef.current = false;
+    lastLiveStructRef.current = "";
+    liveViewRef.current = null;
+    livePressersRef.current = [];
+    cursorCanvasRef.current?.clear();
+
+    async function sendPulse(pressing: boolean) {
+      const delta = Math.round(pulseHoldBucketRef.current);
+      pulseHoldBucketRef.current = 0;
+      const ptr = pointerRef.current;
+      const body = {
+        session_key: sessionKeyRef.current,
+        pressing,
+        hold_delta_ms: pressing ? delta : 0,
+        display_name: user?.display_name || undefined,
+        pointer_x: pressing && ptr ? ptr.x : null,
+        pointer_y: pressing && ptr ? ptr.y : null,
+      };
+      try {
+        if (partnerSlug) {
+          const data = await pulseFrogPartner(partnerSlug, body);
+          if (!cancelled) applyLiveUpdateRef.current(fromPartnerLive(data));
+        } else {
+          const data = await pulseFrog(body);
+          if (!cancelled) applyLiveUpdateRef.current(fromGlobalLive(data));
+        }
+      } catch {
+        /* ignore transient */
+      }
+    }
+
+    const schedule = () => {
+      // Keep presence dense while others (bots/humans) are on the pad so
+      // cursor prediction has fresh samples — idle 1s poll makes bots stutter.
+      const hasOthers = livePressersRef.current.some((p) => !p.is_me);
+      const ms = pressedRef.current || hasOthers ? 200 : 1000;
+      timer = window.setTimeout(() => {
+        void sendPulse(pressedRef.current).finally(() => {
+          if (!cancelled) schedule();
+        });
+      }, ms);
+    };
+
+    void sendPulse(pressedRef.current).finally(() => {
+      if (!cancelled) schedule();
+    });
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      if (liveFlushTimerRef.current) {
+        window.clearTimeout(liveFlushTimerRef.current);
+        liveFlushTimerRef.current = 0;
+      }
+      const stopBody = {
+        session_key: sessionKeyRef.current,
+        pressing: false,
+        hold_delta_ms: 0,
+        display_name: user?.display_name || undefined,
+        pointer_x: null,
+        pointer_y: null,
+      };
+      const stop = partnerSlug
+        ? pulseFrogPartner(partnerSlug, stopBody)
+        : pulseFrog(stopBody);
+      void stop.catch(() => undefined);
+    };
+  }, [ready, user?.id, user?.display_name, partnerSlug]);
+
+  useEffect(() => {
+    if (!panel) return;
+    let cancelled = false;
+    setPanelLoading(true);
+    setPanelError(null);
+    const load = async () => {
+      try {
+        if (panel === "board") {
+          const data =
+            boardTab === "game"
+              ? partnerSlug
+                ? await fetchFrogPartnerLeaderboard(partnerSlug, { limit: 20 })
+                : await fetchFrogWeekLeaderboard({ limit: 20 })
+              : await fetchFrogLeaderboard({ limit: 20, sort: "score" });
+          if (!cancelled) {
+            setBoard(data);
+            if (boardTab === "game") setGamePlayersCount(data.global_press_count);
+          }
+        } else if (panel === "friends") {
+          if (!user) {
+            if (!cancelled) setFriends(null);
+            return;
+          }
+          const data = await fetchFrogFriends();
+          if (!cancelled) {
+            setFriends(data);
+            setReferralCode(data.referral_code);
+          }
+        } else if (panel === "gifts") {
+          if (user) {
+            const serverGifts = await fetchFrogGifts();
+            if (cancelled) return;
+            const byId = new Map<string, FrogGift>();
+            for (const g of [...serverGifts, ...giftsStateRef.current]) byId.set(g.client_id, g);
+            const merged = Array.from(byId.values());
+            giftsStateRef.current = merged;
+            setGifts(merged);
+            persistRewards();
+          } else if (!cancelled) {
+            setGifts(giftsStateRef.current);
+          }
+        }
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setPanelError(err instanceof Error ? err.message : "Ошибка загрузки");
+        }
+      } finally {
+        if (!cancelled) setPanelLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [panel, user?.id, partnerSlug, boardTab]);
+
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    const loadChat = async () => {
+      try {
+        const sk = sessionKeyRef.current;
+        const msgs = partnerSlug
+          ? await fetchFrogPartnerChat(partnerSlug, 0, sk)
+          : await fetchFrogChat(0, sk);
+        if (cancelled) return;
+        setChatMessages(msgs);
+        chatAfterIdRef.current = msgs.length ? msgs[msgs.length - 1].id : 0;
+        if (msgs.length) {
+          lastStatusChatIdRef.current = Math.max(
+            lastStatusChatIdRef.current,
+            msgs[msgs.length - 1].id,
+          );
+        }
+      } catch {
+        /* ignore initial chat errors */
+      }
+    };
+    void loadChat();
+    const id = window.setInterval(() => {
+      const sk = sessionKeyRef.current;
+      const load = partnerSlug
+        ? fetchFrogPartnerChat(partnerSlug, chatAfterIdRef.current, sk)
+        : fetchFrogChat(chatAfterIdRef.current, sk);
+      void load
+        .then((msgs) => {
+          if (!msgs.length) return;
+          setChatMessages((prev) => {
+            const byId = new Map(prev.map((m) => [m.id, m]));
+            for (const m of msgs) byId.set(m.id, m);
+            const next = Array.from(byId.values()).sort((a, b) => a.id - b.id);
+            chatAfterIdRef.current = next[next.length - 1]?.id ?? chatAfterIdRef.current;
+            return next.slice(-100);
+          });
+          const sorted = [...msgs].sort((a, b) => a.id - b.id);
+          for (const m of sorted) publishChatToStatusRef.current(m);
+        })
+        .catch(() => undefined);
+    }, 1500);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [ready, partnerSlug]);
+
+  useEffect(() => {
+    if (!ready) return;
+    // Fast squash while held; slow unwind on release (per-theme pack).
+
+    const tick = (ts: number) => {
+      const last = lastTsRef.current || ts;
+      const dt = Math.min(0.048, (ts - last) / 1000);
+      lastTsRef.current = ts;
+      const pack = squeezePackRef.current;
+
+      let pressure = pressureRef.current;
+      let velocity = velocityRef.current;
+      if (pressedRef.current) {
+        const accel =
+          (1 - pressure) * pack.pressStiffness - velocity * pack.pressDamping;
+        velocity += accel * dt * pack.pressBoost;
+        pressure = clamp01(pressure + velocity * dt);
+      } else if (pressure > 0) {
+        pressure = Math.max(0, pressure - pack.releaseSpeed * dt);
+        velocity = 0;
+      } else {
+        pressure = 0;
+        velocity = 0;
+      }
+      pressureRef.current = pressure;
+      velocityRef.current = velocity;
+
+      if (pressedRef.current && dt > 0) {
+        const mult = Math.max(1, comboUiRef.current.mult || 1);
+        const addMs = dt * 1000 * mult;
+        holdMsRef.current += addMs;
+        pendingHoldRef.current += addMs;
+        sessionHoldRef.current += addMs;
+        pulseHoldBucketRef.current += addMs;
+        giftAccRef.current += addMs;
+
+        mintHoldCredits();
+
+        while (giftAccRef.current >= FROG_GIFT_EVERY_MS) {
+          giftAccRef.current -= FROG_GIFT_EVERY_MS;
+          if (Math.random() < 0.72) addGift(rollFrogGift());
+        }
+
+        if (ts - holdUiTsRef.current > 80) {
+          holdUiTsRef.current = ts;
+          setHoldMs(holdMsRef.current);
+          setSessionHoldUi(sessionHoldRef.current);
+          saveFrogLifetime(pressCountRef.current, holdMsRef.current);
+        }
+      }
+
+      const nextIndex = Math.round(pressure * (pack.frameCount - 1));
+      if (nextIndex !== frameIndexRef.current) {
+        frameIndexRef.current = nextIndex;
+        setFrameIndex(nextIndex);
+        const img = imgRef.current;
+        if (img) img.src = frogSqueezeFrameUrl(pack.id, nextIndex);
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      lastTsRef.current = 0;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const control = target.closest(
+        "button, a, [role='button'], .frog-menu-btn, .frog-menu-campaign, .frog-top-chip, .frog-dock-btn, .frog-actions-btn, .frog-sheet-primary, .frog-sheet-secondary, .frog-sheet-ghost, .frog-sheet-close, .frog-sheet-edit, .frog-entry-play, .frog-auth-cta-btn, .frog-invite-btn, .frog-campaign-card, .frog-tug-profile, .frog-tug-col--me, .frog-me-center",
+      );
+      if (!(control instanceof HTMLElement)) return;
+      if (control.closest("[disabled], [aria-disabled='true']")) return;
+      if ((control as HTMLButtonElement).disabled) return;
+      frogHapticTap();
+    };
+
+    root.addEventListener("pointerdown", onPointerDown);
+    return () => root.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const scene = sceneRef.current;
+    if (!scene) return;
+
+    const press = (opts?: { combo?: boolean }) => {
+      if (entryBlockedRef.current) return;
+      if (liveRef.current?.status === "settled") return;
+      if (pressedRef.current) return;
+      pressedRef.current = true;
+      targetRef.current = 1;
+      // Kill unwind momentum so re-press mid-release snaps into compression.
+      velocityRef.current = Math.max(0, velocityRef.current);
+      unlockFrogAudio();
+      stopFrogRelease();
+      playFrogCompress();
+      if (opts?.combo) frogHapticCombo();
+      else frogHapticPress();
+      pressStartHoldRef.current = Math.max(0, liveRef.current?.my_hold_ms ?? 0);
+      setPressingUi(true);
+      setSessionHoldUi(0);
+      setHintVisible(false);
+      setShareNudge(false);
+      sessionHoldRef.current = 0;
+      giftAccRef.current = 0;
+      pressCountRef.current += 1;
+      pendingPressRef.current += 1;
+      setPressCount(pressCountRef.current);
+      saveFrogLifetime(pressCountRef.current, holdMsRef.current);
+      if (pointerRef.current) setCursorPos({ ...pointerRef.current });
+      updateSceneMagnet(scene, pointerRef.current);
+    };
+
+    const release = () => {
+      if (!pressedRef.current) return;
+      pressedRef.current = false;
+      targetRef.current = 0;
+      velocityRef.current = 0;
+      cursorCanvasRef.current?.clearComboLatch();
+      const releaseSpeed = squeezePackRef.current.releaseSpeed || FROG_RELEASE_SPEED;
+      const remainSec = pressureRef.current / releaseSpeed;
+      playFrogRelease(Math.max(0.45, Math.min(2.2, remainSec)));
+      frogHapticRelease();
+      setPressingUi(false);
+      setSessionHoldUi(0);
+      setHoldMs(holdMsRef.current);
+      updateSceneMagnet(scene, null);
+      syncRemotePresenceRef.current(pointerRef.current, false);
+      saveFrogLifetime(pressCountRef.current, holdMsRef.current);
+      if (sessionHoldRef.current >= FROG_SIGNIFICANT_HOLD_MS) {
+        setShareNudge(true);
+      }
+      void flushSync();
+    };
+
+    const flushPointerUi = () => {
+      pointerRafRef.current = 0;
+      if (pointerRef.current && pressedRef.current) {
+        setCursorPos({ ...pointerRef.current });
+        syncRemotePresenceRef.current(pointerRef.current, true);
+        updateSceneMagnet(scene, pointerRef.current);
+      }
+    };
+
+    const updatePointer = (event: PointerEvent) => {
+      const rect = scene.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+      pointerRef.current = { x, y };
+      if (pressedRef.current && !pointerRafRef.current) {
+        pointerRafRef.current = requestAnimationFrame(flushPointerUi);
+      }
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest(
+          ".frog-bottom-chrome, .frog-menu-bar, .frog-menu-btn, .frog-menu-campaign, .frog-tug-profile, button, a, input, textarea, [role='button']",
+        )
+      ) {
+        return;
+      }
+      if (entryBlockedRef.current) return;
+      if (liveRef.current?.status === "settled") return;
+      if (pressedRef.current) return;
+      event.preventDefault();
+      window.getSelection()?.removeAllRanges();
+      updatePointer(event);
+      let comboLatched = false;
+      const canvas = cursorCanvasRef.current;
+      if (canvas && pointerRef.current) {
+        // Mark pressing before latch so the rAF tick keeps the link.
+        canvas.setLocal(pointerRef.current, true);
+        comboLatched = canvas.tryLatchCombo(pointerRef.current.x, pointerRef.current.y);
+      }
+      scene.setPointerCapture(event.pointerId);
+      press({ combo: comboLatched });
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (!pressedRef.current && !scene.hasPointerCapture(event.pointerId)) return;
+      updatePointer(event);
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (scene.hasPointerCapture(event.pointerId)) {
+        scene.releasePointerCapture(event.pointerId);
+      }
+      release();
+    };
+    const onBlur = () => release();
+    const onContextMenu = (event: Event) => event.preventDefault();
+    const onSelectStart = (event: Event) => {
+      if (pressedRef.current || event.target === scene || scene.contains(event.target as Node)) {
+        event.preventDefault();
+      }
+    };
+
+    scene.addEventListener("pointerdown", onPointerDown);
+    scene.addEventListener("pointermove", onPointerMove);
+    scene.addEventListener("pointerup", onPointerUp);
+    scene.addEventListener("pointercancel", onPointerUp);
+    scene.addEventListener("lostpointercapture", release);
+    scene.addEventListener("contextmenu", onContextMenu);
+    scene.addEventListener("selectstart", onSelectStart);
+    document.addEventListener("selectstart", onSelectStart);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      if (pointerRafRef.current) cancelAnimationFrame(pointerRafRef.current);
+      updateSceneMagnet(scene, null);
+      scene.removeEventListener("pointerdown", onPointerDown);
+      scene.removeEventListener("pointermove", onPointerMove);
+      scene.removeEventListener("pointerup", onPointerUp);
+      scene.removeEventListener("pointercancel", onPointerUp);
+      scene.removeEventListener("lostpointercapture", release);
+      scene.removeEventListener("contextmenu", onContextMenu);
+      scene.removeEventListener("selectstart", onSelectStart);
+      document.removeEventListener("selectstart", onSelectStart);
+      window.removeEventListener("blur", onBlur);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, user?.id]);
+
+  async function copyShareLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      showToast(shareUrl);
+    }
+  }
+
+  async function onNativeShare() {
+    const text = partnerName
+      ? `${partnerName}: жми лягушку и участвуй в пуле кредитов`
+      : "Жми лягушку в Скачухе — фарми кредиты и подарки";
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: partnerName || "Лягушка Скачухи", text, url: shareUrl });
+      } else {
+        await copyShareLink();
+      }
+    } catch {
+      /* cancelled */
+    }
+  }
+
+  function openShareModal() {
+    setShareOpen(true);
+  }
+
+  function closeResultModal() {
+    if (!resultOpen || resultClosing) return;
+    setResultClosing(true);
+  }
+
+  function onResultSheetAnimEnd(event: AnimationEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget) return;
+    if (!resultClosing) return;
+    setResultOpen(false);
+    setResultClosing(false);
+    setResultShareBusy(false);
+  }
+
+  function openResultModal() {
+    setResultClosing(false);
+    setResultShareBusy(false);
+    setResultOpen(true);
+    if (partnerSlug) {
+      void fetchFrogPartnerLeaderboard(partnerSlug, { limit: 20 })
+        .then((data) => setBoard(data))
+        .catch(() => undefined);
+    }
+  }
+
+  async function shareResultNow() {
+    const card = resultCardRef.current;
+    if (!card || resultShareBusy) return;
+    setResultShareBusy(true);
+    try {
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+      const snap = await snapshotFrogResultCard(card);
+      const inviteUrl = frogGameShareUrl(partnerSlug, referralCode);
+      const gameTitle = partnerName || live?.title || "Состязание";
+      const text = frogResultShareText(gameTitle, inviteUrl);
+      const outcome = await shareFrogResultCard({
+        blob: snap.blob,
+        text,
+        title: gameTitle,
+      });
+      if (outcome === "copied") {
+        showToast("Текст скопирован — приложите снимок вручную");
+      } else if (outcome === "shared") {
+        closeResultModal();
+      }
+    } catch {
+      showToast("Не удалось поделиться");
+    } finally {
+      setResultShareBusy(false);
+    }
+  }
+
+  function openInviteShare() {
+    const gameTitle = partnerName || live?.title || "Состязание";
+    const inviteUrl = frogGameShareUrl(partnerSlug, referralCode);
+    setInviteShareText(frogResultShareText(gameTitle, inviteUrl));
+    setInviteLinkCopied(false);
+    setInviteShareBusy(false);
+    setInviteShareClosing(false);
+    setInviteShareOpen(true);
+  }
+
+  function closeInviteShare() {
+    if (!inviteShareOpen || inviteShareClosing) return;
+    setInviteShareClosing(true);
+  }
+
+  function onInviteShareAnimEnd(event: AnimationEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget) return;
+    if (!inviteShareClosing) return;
+    setInviteShareOpen(false);
+    setInviteShareClosing(false);
+    setInviteShareBusy(false);
+  }
+
+  async function copyInviteLink() {
+    const url = frogGameShareUrl(partnerSlug, referralCode);
+    try {
+      await navigator.clipboard.writeText(url);
+      setInviteLinkCopied(true);
+      window.setTimeout(() => setInviteLinkCopied(false), 1600);
+    } catch {
+      showToast(url);
+    }
+  }
+
+  async function shareInviteNow() {
+    const card = inviteCardRef.current;
+    if (!card || inviteShareBusy) return;
+    setInviteShareBusy(true);
+    try {
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+      const snap = await snapshotFrogResultCard(card);
+      const gameTitle = partnerName || live?.title || "Состязание";
+      const text = inviteShareText.trim() || frogResultShareText(gameTitle, frogGameShareUrl(partnerSlug, referralCode));
+      const outcome = await shareFrogResultCard({
+        blob: snap.blob,
+        text,
+        title: gameTitle,
+      });
+      if (outcome === "copied") {
+        showToast("Текст скопирован — приложите снимок вручную");
+      } else if (outcome === "shared") {
+        closeInviteShare();
+      }
+    } catch {
+      showToast("Не удалось поделиться");
+    } finally {
+      setInviteShareBusy(false);
+    }
+  }
+
+  function openSheet(next: Exclude<FrogSheet, null>) {
+    setSheetClosing(false);
+    setInfoEditing(false);
+    setInfoError(null);
+    if (next !== "player") setSelectedPlayer(null);
+    if (next === "info" && partnerMeta) {
+      setInfoEditName(partnerMeta.name || "");
+      setInfoEditDescription(partnerMeta.description || "");
+      setInfoEditEntryFee(Math.max(0, Math.floor(partnerMeta.entry_fee ?? 0)));
+    }
+    setSheet(next);
+  }
+
+  function openPlayerSheet(player: FrogPartnerPlayer) {
+    setSelectedPlayer(player);
+    setSheetClosing(false);
+    setInfoEditing(false);
+    setInfoError(null);
+    setSheet("player");
+  }
+
+  function closeSheet() {
+    if (!sheet || sheetClosing) return;
+    setInfoEditing(false);
+    setInfoError(null);
+    setSheetClosing(true);
+  }
+
+  function startInfoEdit() {
+    setInfoEditName(partnerMeta?.name || partnerName || "");
+    setInfoEditDescription(partnerMeta?.description || partnerDescription || "");
+    setInfoEditEntryFee(
+      Math.max(0, Math.floor(partnerMeta?.entry_fee ?? live?.entry_fee ?? 0)),
+    );
+    setInfoError(null);
+    setInfoEditing(true);
+  }
+
+  async function saveInfoEdit() {
+    if (!partnerSlug || !isContestOwner) return;
+    const nextName = infoEditName.trim();
+    if (nextName.length < 2) {
+      setInfoError("Название — минимум 2 символа");
+      return;
+    }
+    setInfoSaving(true);
+    setInfoError(null);
+    try {
+      const updated = await updateFrogPartner(partnerSlug, {
+        name: nextName,
+        description: infoEditDescription.replace(/\r\n/g, "\n").trim(),
+        entry_fee: Math.max(0, Math.min(100_000, Math.floor(infoEditEntryFee) || 0)),
+      });
+      setPartnerMeta(updated);
+      setLive((prev) =>
+        prev
+          ? {
+              ...prev,
+              title: updated.name,
+              description: updated.description || "",
+              logo_url: updated.logo_url ?? prev.logo_url,
+              entry_fee: updated.entry_fee ?? 0,
+            }
+          : prev,
+      );
+      setInfoEditing(false);
+    } catch (err) {
+      setInfoError(err instanceof ApiError ? err.message : "Не удалось сохранить");
+    } finally {
+      setInfoSaving(false);
+    }
+  }
+
+  async function confirmEntry() {
+    if (!partnerSlug || entryBusy || entryBurst) return;
+    setEntryError(null);
+
+    if (!user) {
+      if (entryFee > 0) {
+        requestLogin("Войдите, чтобы оплатить вход и сыграть");
+        return;
+      }
+      markFrogEntrySeen(partnerSlug);
+      setGuestEntered(true);
+      return;
+    }
+
+    setEntryBusy(true);
+    try {
+      const result = await enterFrogPartner(partnerSlug);
+      if (result.balance != null) setWalletBalance(result.balance);
+      setLive((prev) => {
+        if (!prev || !user) {
+          return prev
+            ? {
+                ...prev,
+                my_entered: true,
+                pool_value: result.pool_value,
+                entry_fee: result.entry_fee,
+              }
+            : prev;
+        }
+        const mePart: FrogParticipant = {
+          user_id: user.id,
+          display_name: (user.display_name || user.email || "Вы").trim().slice(0, 80) || "Вы",
+          photo_url: user.telegram_photo_url || null,
+          is_me: true,
+        };
+        const others = (prev.participants ?? []).filter((p) => p.user_id !== user.id);
+        return {
+          ...prev,
+          my_entered: true,
+          pool_value: result.pool_value,
+          entry_fee: result.entry_fee,
+          participants: [mePart, ...others],
+          participants_count: Math.max(
+            prev.participants_count ?? 0,
+            others.length + 1,
+          ),
+        };
+      });
+      markFrogEntrySeen(partnerSlug);
+      setGuestEntered(true);
+      if (result.charged > 0) {
+        setEntryBurst(true);
+      }
+    } catch (err) {
+      setEntryError(err instanceof ApiError ? err.message : "Не удалось войти");
+    } finally {
+      setEntryBusy(false);
+    }
+  }
+
+  function onSheetAnimEnd(event: AnimationEvent<HTMLDivElement>) {
+    if (!sheetClosing) return;
+    if (event.target !== event.currentTarget) return;
+    setSheet(null);
+    setSheetClosing(false);
+  }
+
+  useEffect(() => {
+    if (!sheet) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeSheet();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheet, sheetClosing]);
+
+  useEffect(() => {
+    if (sheet !== "wallet") {
+      setWalletPanel("main");
+      setWalletMsg(null);
+      return;
+    }
+    if (!user) {
+      setWalletPacks([]);
+      setWalletTxs([]);
+      setWalletLifetime(0);
+      return;
+    }
+    let cancelled = false;
+    setWalletLoading(true);
+    setWalletMsg(null);
+    void Promise.all([getCredits(), getCreditsHistory()])
+      .then(([credits, history]) => {
+        if (cancelled) return;
+        setWalletPacks(credits.packs || []);
+        setWalletLifetime(Math.max(0, Number(credits.lifetime_credited) || 0));
+        setWalletTxs(history.transactions || []);
+        if (typeof credits.balance === "number") {
+          setWalletBalance(credits.balance);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setWalletMsg("Не удалось загрузить кошелёк");
+      })
+      .finally(() => {
+        if (!cancelled) setWalletLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sheet, user?.id]);
+
+  useEffect(() => {
+    if (sheet !== "partners") return;
+    let cancelled = false;
+    setCatalogLoading(true);
+    setCatalogError(null);
+    setCatalogTab("current");
+    void listFrogPartners(false)
+      .then((rows) => {
+        if (!cancelled) {
+          setCatalogPartners(rows);
+          setSwipePartners(rows);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setCatalogError("Не удалось загрузить состязания");
+      })
+      .finally(() => {
+        if (!cancelled) setCatalogLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sheet]);
+
+  useEffect(() => {
+    if (!partnerSlug) return;
+    let cancelled = false;
+    void listFrogPartners(false)
+      .then((rows) => {
+        if (!cancelled) setSwipePartners(rows);
+      })
+      .catch(() => {
+        /* keep empty — swipe disabled */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [partnerSlug]);
+
+  useEffect(() => {
+    setSwipeX(0);
+    setSwipeBusy(false);
+    swipeGestureRef.current = {
+      active: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      dx: 0,
+      axis: null,
+      moved: false,
+    };
+  }, [partnerSlug]);
+
+  useEffect(() => {
+    if (sheet !== "gifts" && sheet !== "board" && sheet !== "friends" && sheet !== "players") return;
+    let cancelled = false;
+    const load = async () => {
+      try {
+        if (sheet === "gifts") {
+          if (user) {
+            const serverGifts = await fetchFrogGifts();
+            if (cancelled) return;
+            const byId = new Map<string, FrogGift>();
+            for (const g of [...serverGifts, ...giftsStateRef.current]) byId.set(g.client_id, g);
+            const merged = Array.from(byId.values());
+            giftsStateRef.current = merged;
+            setGifts(merged);
+            persistRewards();
+          } else {
+            setGifts(giftsStateRef.current);
+          }
+        } else if (sheet === "board") {
+          setPanelLoading(true);
+          setPanelError(null);
+          const data =
+            boardTab === "game"
+              ? partnerSlug
+                ? await fetchFrogPartnerLeaderboard(partnerSlug, { limit: 20 })
+                : await fetchFrogWeekLeaderboard({ limit: 20 })
+              : await fetchFrogLeaderboard({ limit: 20, sort: "score" });
+          if (!cancelled) {
+            setBoard(data);
+            if (boardTab === "game") setGamePlayersCount(data.global_press_count);
+          }
+        } else if (sheet === "players") {
+          if (!partnerSlug) {
+            if (!cancelled) {
+              setPartnerPlayers(null);
+              setPanelError("Нет состязания");
+            }
+            return;
+          }
+          setPanelLoading(true);
+          setPanelError(null);
+          const data = await fetchFrogPartnerPlayers(partnerSlug);
+          if (!cancelled) setPartnerPlayers(data);
+        } else if (sheet === "friends") {
+          if (!user) {
+            if (!cancelled) setFriends(null);
+            return;
+          }
+          setPanelLoading(true);
+          setPanelError(null);
+          const data = await fetchFrogFriends();
+          if (!cancelled) {
+            setFriends(data);
+            setReferralCode(data.referral_code);
+          }
+        }
+      } catch (err: unknown) {
+        if (!cancelled && (sheet === "board" || sheet === "friends" || sheet === "players")) {
+          setPanelError(err instanceof Error ? err.message : "Ошибка загрузки");
+        }
+      } finally {
+        if (!cancelled && (sheet === "board" || sheet === "friends" || sheet === "players")) {
+          setPanelLoading(false);
+        }
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheet, user?.id, boardTab, partnerSlug]);
+
+  useEffect(() => {
+    if (initialSheet !== "players" || !partnerSlug) return;
+    openSheet("players");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSheet, partnerSlug]);
+
+  function sheetTitle(kind: Exclude<FrogSheet, null>): string {
+    switch (kind) {
+      case "wallet":
+        return "Кошелёк";
+      case "gifts":
+        return "Подарки";
+      case "chat":
+        return "Чат";
+      case "board":
+        return "Топ";
+      case "friends":
+        return "Друзья";
+      case "partners":
+        return "Состязания";
+      case "players":
+        return partnerPlayers
+          ? `Участники · ${partnerPlayers.players_count}`
+          : "Участники";
+      case "player":
+        return selectedPlayer?.display_name || "Участник";
+      case "profile":
+        return "Профиль";
+      case "info":
+      default:
+        return partnerName || "Состязание";
+    }
+  }
+
+  function togglePanel(next: Panel) {
+    setPanel((cur) => (cur === next ? null : next));
+  }
+
+  const swipeIndex = partnerSlug
+    ? swipePartners.findIndex((p) => p.slug === partnerSlug)
+    : -1;
+  // List is newest-first: lower index = newer, higher index = older.
+  // UI: older on the left, newer on the right.
+  const swipeNewer = swipeIndex > 0 ? swipePartners[swipeIndex - 1] : null;
+  const swipeOlder =
+    swipeIndex >= 0 && swipeIndex < swipePartners.length - 1 ? swipePartners[swipeIndex + 1] : null;
+  const swipeEnabled = Boolean(partnerSlug && onOpenPartner && swipePartners.length > 1);
+
+  function clampSwipeDx(dx: number): number {
+    // Swipe left → newer (right); swipe right → older (left).
+    if (dx < 0 && !swipeNewer) return dx * 0.28;
+    if (dx > 0 && !swipeOlder) return dx * 0.28;
+    return dx;
+  }
+
+  function openSwipeNeighbor(side: "older" | "newer") {
+    if (swipeBusy || !onOpenPartner) return;
+    const target = side === "older" ? swipeOlder : swipeNewer;
+    if (!target) return;
+    const width = swipeViewportRef.current?.clientWidth || window.innerWidth || 360;
+    setFrozenBoard({
+      partner: tugPartner,
+      players: tugContribution,
+      me: gameBonusAmount,
+      prelim: tugMeVisual,
+    });
+    campaignTransitRef.current = true;
+    setCampaignTransit(true);
+    setScoreInstant(true);
+    setSwipeBusy(true);
+    // older is on the left → slide content right; newer on the right → slide left
+    setSwipeX(side === "older" ? width : -width);
+    window.setTimeout(() => {
+      onOpenPartner(target.slug);
+    }, 200);
+  }
+
+  function onEdgePointerDown(side: "older" | "newer", e: ReactPointerEvent<HTMLButtonElement>) {
+    if (swipeBusy || campaignTransit || !onOpenPartner) return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+    edgePullRef.current = {
+      active: true,
+      side,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      pull: 0,
+    };
+    setEdgePull({ side, px: 0 });
+  }
+
+  function onEdgePointerMove(e: ReactPointerEvent<HTMLButtonElement>) {
+    const g = edgePullRef.current;
+    if (!g.active || g.pointerId !== e.pointerId || !g.side) return;
+    const raw = e.clientX - g.startX;
+    // Left (older): pull right. Right (newer): pull left.
+    const toward = g.side === "older" ? Math.max(0, raw) : Math.max(0, -raw);
+    g.pull = toward;
+    const capped = Math.min(120, toward);
+    setEdgePull({ side: g.side, px: Math.min(80, toward) });
+    // Whole playfield follows the pull (except header).
+    setSwipeX(g.side === "older" ? capped : -capped);
+  }
+
+  function onEdgePointerUp(e: ReactPointerEvent<HTMLButtonElement>) {
+    const g = edgePullRef.current;
+    if (!g.active || g.pointerId !== e.pointerId) return;
+    g.active = false;
+    const side = g.side;
+    const commit = g.pull >= 40;
+    setEdgePull({ side: null, px: 0 });
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+    if (commit && side) {
+      openSwipeNeighbor(side);
+      return;
+    }
+    setSwipeBusy(true);
+    setSwipeX(0);
+    window.setTimeout(() => setSwipeBusy(false), 240);
+  }
+
+  function commitSwipe(dx: number) {
+    const width = swipeViewportRef.current?.clientWidth || window.innerWidth || 360;
+    const threshold = Math.min(110, Math.max(64, width * 0.2));
+    if (swipeBusy) return;
+    if (dx <= -threshold && swipeNewer && onOpenPartner) {
+      openSwipeNeighbor("newer");
+      return;
+    }
+    if (dx >= threshold && swipeOlder && onOpenPartner) {
+      openSwipeNeighbor("older");
+      return;
+    }
+    setSwipeBusy(true);
+    setSwipeX(0);
+    window.setTimeout(() => setSwipeBusy(false), 240);
+  }
+
+  function onBannerSwipePointerDown(e: ReactPointerEvent<HTMLElement>) {
+    if (!swipeEnabled || swipeBusy || e.button !== 0) return;
+    const g = swipeGestureRef.current;
+    g.active = true;
+    g.pointerId = e.pointerId;
+    g.startX = e.clientX;
+    g.startY = e.clientY;
+    g.dx = 0;
+    g.axis = null;
+    g.moved = false;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function onBannerSwipePointerMove(e: ReactPointerEvent<HTMLElement>) {
+    const g = swipeGestureRef.current;
+    if (!g.active || g.pointerId !== e.pointerId) return;
+    const dx = e.clientX - g.startX;
+    const dy = e.clientY - g.startY;
+    if (g.axis == null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      g.axis = Math.abs(dx) >= Math.abs(dy) * 1.15 ? "h" : "v";
+      if (g.axis === "v") {
+        g.active = false;
+        setSwipeX(0);
+        return;
+      }
+    }
+    if (g.axis !== "h") return;
+    e.preventDefault();
+    g.moved = Math.abs(dx) > 12;
+    g.dx = dx;
+    setSwipeX(clampSwipeDx(dx));
+  }
+
+  function onBannerSwipePointerUp(e: ReactPointerEvent<HTMLElement>) {
+    const g = swipeGestureRef.current;
+    if (!g.active || (g.pointerId != null && g.pointerId !== e.pointerId)) return;
+    g.active = false;
+    const dx = g.dx;
+    g.pointerId = null;
+    g.axis = null;
+    commitSwipe(dx);
+  }
+
+
+
+  async function refreshWalletData() {
+    if (!user) return;
+    const [credits, history] = await Promise.all([getCredits(), getCreditsHistory()]);
+    setWalletPacks(credits.packs || []);
+    setWalletLifetime(Math.max(0, Number(credits.lifetime_credited) || 0));
+    setWalletTxs(history.transactions || []);
+    if (typeof credits.balance === "number") setWalletBalance(credits.balance);
+  }
+
+  async function onWalletBuy(packId: string) {
+    if (!user || walletBusy) return;
+    setWalletBusy(true);
+    setWalletMsg(null);
+    try {
+      const result = await purchaseCredits(packId);
+      setWalletBalance(result.balance);
+      setWalletMsg(`Зачислено ${result.credited} кр.`);
+      await refreshWalletData();
+      setWalletPanel("main");
+    } catch (err) {
+      setWalletMsg(err instanceof Error ? err.message : "Ошибка пополнения");
+    } finally {
+      setWalletBusy(false);
+    }
+  }
+
+  async function onWalletDonate() {
+    if (!user || walletBusy) return;
+    const amount = Math.floor(Number(walletAmount));
+    if (!Number.isFinite(amount) || amount < 1) {
+      setWalletMsg("Укажите сумму");
+      return;
+    }
+    setWalletBusy(true);
+    setWalletMsg(null);
+    try {
+      const result = await donateCredits(amount);
+      setWalletBalance(result.balance);
+      setWalletMsg(`Спасибо! Отправлено ${result.donated} кр.`);
+      await refreshWalletData();
+      setWalletPanel("main");
+    } catch (err) {
+      setWalletMsg(err instanceof Error ? err.message : "Не удалось отправить");
+    } finally {
+      setWalletBusy(false);
+    }
+  }
+
+  async function onWalletWithdraw() {
+    if (!user || walletBusy) return;
+    const amount = Math.floor(Number(walletAmount));
+    if (!Number.isFinite(amount) || amount < 1) {
+      setWalletMsg("Укажите сумму");
+      return;
+    }
+    setWalletBusy(true);
+    setWalletMsg(null);
+    try {
+      const result = await requestCreditsWithdraw(amount);
+      setWalletMsg(result.message);
+      await refreshWalletData();
+      setWalletPanel("main");
+    } catch (err) {
+      setWalletMsg(err instanceof Error ? err.message : "Не удалось создать заявку");
+    } finally {
+      setWalletBusy(false);
+    }
+  }
+
+  async function togglePartnerNotify() {
+    if (!partnerSlug || !user || notifyBusy) {
+      if (!user) requestLogin("Войдите, чтобы включить уведомления");
+      return;
+    }
+    const next = !Boolean(live?.notify_enabled);
+    setNotifyBusy(true);
+    try {
+      const res = await setFrogPartnerNotify(partnerSlug, next);
+      setLive((cur) =>
+        cur
+          ? {
+              ...cur,
+              notify_enabled: res.enabled,
+              sos_available_in_sec: res.sos_available_in_sec,
+            }
+          : cur,
+      );
+      showToast(res.enabled ? "Уведомления включены" : "Уведомления выключены");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Не удалось сохранить");
+    } finally {
+      setNotifyBusy(false);
+    }
+  }
+
+  async function sendPartnerSos() {
+    if (!partnerSlug || !user || sosBusy) {
+      if (!user) requestLogin("Войдите, чтобы отправить SOS");
+      return;
+    }
+    const wait = Math.max(
+      sosRemainingSec,
+      Math.max(0, Number(live?.sos_available_in_sec) || 0),
+    );
+    if (wait > 0) {
+      showToast(`Подождите ещё ${formatSosWait(wait)}`);
+      return;
+    }
+    setSosBusy(true);
+    try {
+      const res = await postFrogPartnerSos(partnerSlug, sessionKeyRef.current);
+      setLive((cur) =>
+        cur
+          ? {
+              ...cur,
+              notify_enabled: res.notify_enabled,
+              sos_available_in_sec: res.sos_available_in_sec,
+            }
+          : cur,
+      );
+      if (res.sos_available_in_sec > 0) {
+        setSosReadyAt(Date.now() + res.sos_available_in_sec * 1000);
+      }
+      if (res.chat) {
+        setChatMessages((prev) => {
+          if (prev.some((m) => m.id === res.chat!.id)) return prev;
+          return [...prev, res.chat!].slice(-80);
+        });
+        chatAfterIdRef.current = Math.max(chatAfterIdRef.current, res.chat.id);
+        publishChatToStatus(res.chat);
+      }
+      showToast(
+        res.bots_invited && res.bots_invited > 0
+          ? `SOS: боты уже бегут жать (${res.bots_invited})`
+          : res.notified > 0
+            ? `Сигнал ушёл ${res.notified}`
+            : "Сигнал отправлен — пока нет подписчиков",
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Не удалось отправить сигнал");
+    } finally {
+      setSosBusy(false);
+    }
+  }
+
+  const showAuthCta = !user && (pendingCredits > 0 || gifts.length > 0);
+
+
+  if (partnerSlug && partnerMissing) {
+    return (
+      <div className="frog-page" data-testid="frog-page-missing">
+        <div className="frog-missing">
+          <h1>Состязание не найдено</h1>
+          <p>Проверьте ссылку или выберите состязание в списке.</p>
+          {onBack ? (
+            <button type="button" className="frog-auth-cta-btn" onClick={onBack}>
+              К состязаниям
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={pageRef}
+      className={`frog-page${partnerSlug ? " frog-page--partner" : ""}${
+        showEntryGate ? " frog-page--entry-gate" : ""
+      }${contestSettled ? " frog-page--settled" : ""}${
+        settleCeremony?.phase === "announce" || settleCeremony?.phase === "fly"
+          ? " frog-page--settle-ceremony"
+          : ""
+      } frog-page--ui-hidden${swipeBusy ? " is-swipe-settling" : ""}${
+        partnerSlug && swipeX !== 0 ? " is-swiping" : ""
+      }`}
+      style={partnerSlug ? ({ ["--frog-swipe-x"]: `${swipeX}px` } as CSSProperties) : undefined}
+      data-testid="frog-page"
+    >
+      <FrogTelegramDebug />
+      {ready && partnerSlug && swipeEnabled ? (
+        <div className="frog-swipe-reveals" aria-hidden>
+          {swipeOlder ? (
+            <div
+              className={`frog-swipe-reveal frog-swipe-reveal--prev${swipeX > 12 ? " is-visible" : ""}`}
+              style={{ opacity: swipeX > 0 ? Math.min(1, swipeX / 140) : 0 }}
+            >
+              <FrogPartnerPeek partner={swipeOlder} />
+            </div>
+          ) : null}
+          {swipeNewer ? (
+            <div
+              className={`frog-swipe-reveal frog-swipe-reveal--next${swipeX < -12 ? " is-visible" : ""}`}
+              style={{ opacity: swipeX < 0 ? Math.min(1, -swipeX / 140) : 0 }}
+            >
+              <FrogPartnerPeek partner={swipeNewer} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {ready && partnerSlug && live ? (
+        <>
+          <div className="frog-campaign-header">
+            <div className="frog-campaign-header-slot frog-campaign-header-slot--start" />
+            <div className="frog-campaign-header-slot frog-campaign-header-slot--center">
+              <div className="frog-top-chips" aria-label="Кошелёк, друзья и подарки">
+                <div className="frog-top-chip-wrap">
+                  {rewardToast?.type === "credit" ? (
+                    <div className="frog-top-chip-toast" role="status">
+                      {rewardToast.text}
+                    </div>
+                  ) : null}
+                  <button
+                    ref={walletBtnRef}
+                    type="button"
+                    className={`frog-top-chip${sheet === "wallet" ? " is-open" : ""}`}
+                    aria-label={`Кошелёк, ${displayCredits} кредитов`}
+                    onClick={() => (sheet === "wallet" ? closeSheet() : openSheet("wallet"))}
+                  >
+                    <span className="frog-top-chip-emoji" aria-hidden>
+                      🪙
+                    </span>
+                    <span>{displayCredits}</span>
+                  </button>
+                </div>
+                <div className="frog-top-chip-wrap">
+                  <button
+                    type="button"
+                    className={`frog-top-chip frog-top-chip--friends${sheet === "friends" ? " is-open" : ""}`}
+                    aria-label={`Друзья, ${friends?.friends.length ?? 0}`}
+                    onClick={() => (sheet === "friends" ? closeSheet() : openSheet("friends"))}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <circle cx="9" cy="8" r="3.55" />
+                      <ellipse cx="9" cy="17.15" rx="6.15" ry="3.55" />
+                      <circle cx="16.55" cy="8.55" r="2.85" />
+                      <path d="M16.55 12.5c2.5 0 4.55 1.3 4.55 3.35 0 .7-.55 1.25-1.25 1.25h-3.6a5.6 5.6 0 0 0 .3-4.6Z" />
+                    </svg>
+                    <span>{friends?.friends.length ?? 0}</span>
+                  </button>
+                </div>
+                <div className="frog-top-chip-wrap">
+                  {rewardToast?.type === "gift" ? (
+                    <div className="frog-top-chip-toast" role="status">
+                      {rewardToast.text}
+                    </div>
+                  ) : null}
+                  <button
+                    ref={giftsBtnRef}
+                    type="button"
+                    className={`frog-top-chip${sheet === "gifts" ? " is-open" : ""}`}
+                    aria-label={`Подарки, ${gifts.length}`}
+                    onClick={() => (sheet === "gifts" ? closeSheet() : openSheet("gifts"))}
+                  >
+                    <span className="frog-top-chip-emoji" aria-hidden>
+                      🎁
+                    </span>
+                    <span>{gifts.length}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="frog-campaign-header-slot frog-campaign-header-slot--end">
+              <button
+                type="button"
+                className={`frog-tug-profile${sheet === "profile" ? " is-open" : ""}`}
+                aria-label="Профиль"
+                onClick={() => (sheet === "profile" ? closeSheet() : openSheet("profile"))}
+              >
+                {user ? (
+                  <UserAvatar user={user} className="frog-tug-profile-avatar" size={28} />
+                ) : (
+                  <UserAvatar
+                    user={{
+                      id: 0,
+                      email: "",
+                      display_name: "Гость",
+                      created_at: "",
+                    }}
+                    className="frog-tug-profile-avatar frog-tug-profile-avatar--guest"
+                    size={28}
+                  />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={swipeViewportRef}
+            className={`frog-tug frog-swipe-layer${(live.pressers_count ?? 0) > 0 ? " is-pulling" : ""}${
+              atFloorNow ? " is-bar-flat is-at-floor" : ""
+            }${floorHitActive ? " is-floor-hit" : ""}`}
+            aria-label={`Остаток фонда ${formatCreditsExact(displayPartnerAmount)}, общий вклад ${formatCreditsExact(displayContributionAmount)} кр., вы ${displayBonusAmount}${
+              campaignCountdown ? `, осталось ${campaignCountdown}` : ""
+            }`}
+          >
+            <div className="frog-tug-board">
+              <button
+                type="button"
+                className="frog-tug-col frog-tug-col--partner"
+                aria-label={`${partnerName || "Состязание"}, остаток фонда ${formatCreditsExact(displayPartnerAmount)} кр.`}
+                onClick={() => (sheet === "info" ? closeSheet() : openSheet("info"))}
+              >
+                <div
+                  className={`frog-tug-face frog-tug-face--logo${partnerLogo ? " has-image" : ""}`}
+                  aria-hidden
+                >
+                  {partnerLogo ? (
+                    <img src={partnerLogo} alt="" />
+                  ) : (
+                    <span>{partnerInitial(partnerName)}</span>
+                  )}
+                </div>
+                <div className="frog-tug-partner-copy">
+                  <div className="frog-tug-col-name" title={partnerName || undefined}>
+                    {partnerName || "Состязание"}
+                  </div>
+                  <FrogMoneyOdometer
+                    value={displayPartnerAmount}
+                    trend={tugTrends.partner}
+                    instant={campaignTransit}
+                    mode="bidirectional"
+                    signStyle="none"
+                    format="header"
+                    suffix=""
+                    className="frog-tug-amount--bank"
+                  />
+                </div>
+              </button>
+
+              {campaignTimer ? (
+                <FrogStatusSticker
+                  emoji={campaignTimer.mode === "over" ? "🏁" : "⏰"}
+                  text={campaignTimer.label}
+                  toneColor={
+                    campaignTimer.mode === "urgent"
+                      ? "#dc2626"
+                      : campaignTimer.mode === "over"
+                        ? "#0f172a"
+                        : "#15803d"
+                  }
+                  className={`frog-tug-timer-sticker is-${campaignTimer.mode}`}
+                  label={
+                    campaignTimer.mode === "over"
+                      ? "Стоп"
+                      : `Осталось ${campaignTimer.label}`
+                  }
+                  timer
+                />
+              ) : (
+                <div className="frog-tug-timer-sticker is-spacer" aria-hidden />
+              )}
+
+              <button
+                type="button"
+                className="frog-tug-col frog-tug-col--players"
+                aria-label={`Общий вклад ${formatCreditsExact(displayContributionAmount)} кр. Открыть список`}
+                onClick={() => {
+                  if (sheet === "players") {
+                    closeSheet();
+                  } else if (partnerSlug) {
+                    openSheet("players");
+                  } else if (sheet === "board") {
+                    closeSheet();
+                  } else {
+                    openSheet("board");
+                  }
+                }}
+              >
+                {(() => {
+                  // Roster of who entered the contest — not who is pressing right now.
+                  const roster = [...(live.participants ?? [])];
+                  if (
+                    hasEntered &&
+                    user?.id != null &&
+                    !roster.some((p) => p.user_id === user.id || p.is_me)
+                  ) {
+                    roster.unshift({
+                      user_id: user.id,
+                      display_name:
+                        (user.display_name || user.email || "Вы").trim().slice(0, 80) || "Вы",
+                      photo_url: user.telegram_photo_url || null,
+                      is_me: true,
+                    });
+                  }
+                  const count = Math.max(
+                    live.participants_count ?? 0,
+                    roster.length,
+                    hasEntered && user ? 1 : 0,
+                  );
+                  const limit = Math.min(6, Math.max(count, roster.length));
+                  const me =
+                    roster.find((p) => p.is_me) ??
+                    (user?.id != null ? roster.find((p) => p.user_id === user.id) : undefined);
+                  // Me last in DOM → paints above others; CSS .is-me also boosts z-index.
+                  let shown = roster.slice(0, limit);
+                  if (me) {
+                    shown = [
+                      ...shown
+                        .filter((p) => p.user_id !== me.user_id)
+                        .slice(0, Math.max(0, limit - 1)),
+                      me,
+                    ];
+                  }
+                  if (count <= 0 || shown.length === 0) {
+                    return (
+                      <>
+                        <div className="frog-tug-players-copy">
+                          <div className="frog-tug-col-name">Общий вклад</div>
+                          <FrogMoneyOdometer
+                            value={displayContributionAmount}
+                            trend={tugTrends.players}
+                            instant={campaignTransit}
+                            mode="bidirectional"
+                            signStyle="none"
+                            format="header"
+                            suffix=""
+                          />
+                        </div>
+                        <div className="frog-tug-face frog-tug-face--empty" aria-hidden>
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                            <path
+                              d="M16 11c1.66 0 3-1.57 3-3.5S17.66 4 16 4s-3 1.57-3 3.5 1.34 3.5 3 3.5ZM8 11c1.66 0 3-1.57 3-3.5S9.66 4 8 4 5 5.57 5 7.5 6.34 11 8 11Zm0 2c-2.33 0-7 1.17-7 3.5V20h14v-3.5C15 14.17 10.33 13 8 13Zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V20h6v-3.5c0-2.33-4.67-3.5-7-3.5Z"
+                              fill="currentColor"
+                            />
+                          </svg>
+                        </div>
+                      </>
+                    );
+                  }
+                  const n = Math.min(6, shown.length);
+                  return (
+                    <>
+                      <div className="frog-tug-players-copy">
+                        <div className="frog-tug-col-name">Общий вклад</div>
+                        <FrogMoneyOdometer
+                          value={displayContributionAmount}
+                          trend={tugTrends.players}
+                          instant={campaignTransit}
+                          mode="bidirectional"
+                          signStyle="none"
+                          format="header"
+                          suffix=""
+                        />
+                      </div>
+                      <div className={`frog-tug-cluster is-n${n}`} aria-hidden>
+                        {shown.slice(0, n).map((p) => {
+                          const isMe = Boolean(
+                            p.is_me || (user?.id != null && p.user_id === user.id),
+                          );
+                          return (
+                          <FrogUserFace
+                            key={p.user_id}
+                            className={`frog-tug-face frog-tug-face--user${isMe ? " is-me" : ""}`}
+                            name={p.display_name}
+                            photoUrl={p.photo_url}
+                            userId={p.user_id}
+                          />
+                          );
+                        })}
+                      </div>
+                    </>
+                  );
+                })()}
+              </button>
+            </div>
+
+            <div
+              className={`frog-tug-bar${tugFlowing ? " is-flowing" : ""}`}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={campaignCap}
+              aria-valuenow={Math.min(campaignCap, Math.floor(displayContributionAmount))}
+              aria-label={`Бонусный фонд ${campaignCap} кр., общий вклад ${formatCreditsExact(displayContributionAmount)} кр.${
+                tugFlowPerSec > 0 ? `, течёт ${tugFlowLabel}` : ""
+              }`}
+            >
+              <div
+                className={`frog-tug-bar-track${tugFlowing ? " is-flowing" : ""}${
+                  tugBar.floorMarkPct != null ? " has-floor" : ""
+                }${atFloorNow ? " is-at-floor" : ""}${floorHitActive ? " is-floor-hit" : ""}`}
+                style={
+                  tugBar.floorMarkPct != null
+                    ? ({ ["--floor-pct" as string]: `${tugBar.floorMarkPct}%` } as CSSProperties)
+                    : undefined
+                }
+                aria-hidden
+              >
+                <div className="frog-tug-bar-fill" style={{ width: `${visualTugPct}%` }} />
+                {tugFlowing ? (
+                  <div className="frog-tug-bar-flow">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                ) : null}
+              </div>
+              {tugMarks.map((mark) => (
+                <span
+                  key={mark.key}
+                  className={`frog-tug-mark${
+                    mark.key === "floor" && atFloorNow ? " is-at-floor" : ""
+                  }${mark.key === "floor" && floorHitActive ? " is-floor-hit" : ""}`}
+                  style={{ left: `${mark.pct}%` }}
+                  title={mark.title}
+                  aria-hidden
+                >
+                  {mark.emoji}
+                </span>
+              ))}
+              <div
+                ref={tugCoinRef}
+                className={`frog-tug-coin${tugFlowing ? " is-flowing" : ""}${
+                  tugFlowLabel ? " has-rate" : ""
+                }${atFloorNow ? " is-at-floor" : ""}`}
+                style={{
+                  left: `${Math.min(
+                    tugBar.floorMarkPct != null ? tugBar.floorMarkPct : 96,
+                    Math.max(4, visualTugPct),
+                  )}%`,
+                }}
+                aria-hidden
+              >
+                <span className="frog-tug-coin-emoji">{tugThumbEmoji}</span>
+                {tugFlowLabel ? (
+                  <span className="frog-tug-flow-rate">{tugFlowLabel}</span>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </>
+      ) : null}
+
+      {showEntryGate ? (
+        <div className="frog-sheet-root frog-sheet-root--entry" role="presentation">
+          <div className="frog-sheet-backdrop frog-sheet-backdrop--entry" aria-hidden />
+          <div
+            className="frog-sheet frog-sheet--entry frog-swipe-layer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Правила и вход. Свайп влево или вправо — другое состязание"
+            onPointerDown={onBannerSwipePointerDown}
+            onPointerMove={onBannerSwipePointerMove}
+            onPointerUp={onBannerSwipePointerUp}
+            onPointerCancel={onBannerSwipePointerUp}
+          >
+            <div className="frog-sheet-handle" aria-hidden />
+            <div className="frog-sheet-head">
+              <h2>{partnerName || "Состязание"}</h2>
+            </div>
+            <div className="frog-sheet-body frog-entry-body">
+              <div className="frog-entry-scroll">
+                {partnerDescription.trim() ? (
+                  <div className="frog-entry-messages">
+                    <PartnerRichText text={partnerDescription} />
+                  </div>
+                ) : (
+                  <p className="frog-entry-messages frog-entry-messages--empty">
+                    Сообщения от организатора появятся здесь.
+                  </p>
+                )}
+                {contestTerms}
+                {entryError ? <p className="error-message">{entryError}</p> : null}
+              </div>
+              <div className="frog-entry-footer">
+                <button
+                  ref={entryPlayBtnRef}
+                  type="button"
+                  className="primary-button frog-entry-play"
+                  disabled={entryBusy || entryBurst}
+                  onClick={() => void confirmEntry()}
+                >
+                  {entryBurst
+                    ? "Входим…"
+                    : entryBusy
+                      ? "…"
+                      : !user && entryFee > 0
+                        ? `Войти и играть · ${entryFee} кр.`
+                        : entryFee > 0
+                          ? `Играть · ${entryFee} кр.`
+                          : "Играть"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <FrogWalletCoinBurst
+        active={entryBurst}
+        sourceRef={walletBtnRef}
+        targetRef={entryPlayBtnRef}
+        count={Math.min(12, Math.max(6, entryFee > 0 ? Math.ceil(entryFee / 2) : 8))}
+        onDone={() => setEntryBurst(false)}
+      />
+
+      <FrogRewardFlyToChip
+        burst={rewardFly}
+        targetRef={rewardFly?.type === "gift" ? giftsBtnRef : walletBtnRef}
+        sourceRef={
+          settleCeremony?.phase === "fly" ? tugMeRef : sceneRef
+        }
+        onDone={() => {
+          setRewardFly(null);
+          if (settleCeremonyRef.current?.phase === "fly") {
+            completeSettleCeremony();
+          }
+        }}
+      />
+
+      {sheet ? (
+        <div
+          className={`frog-sheet-root${sheetClosing ? " is-closing" : ""}`}
+          role="presentation"
+        >
+          <button
+            type="button"
+            className="frog-sheet-backdrop"
+            aria-label="Закрыть"
+            onClick={closeSheet}
+          />
+          <div
+            id="frog-sheet"
+            className={`frog-sheet${
+              sheet === "chat" || sheet === "partners" ? " frog-sheet--tall" : ""
+            }`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={sheetTitle(sheet)}
+            onAnimationEnd={onSheetAnimEnd}
+          >
+            <div className="frog-sheet-handle" aria-hidden />
+            <div className="frog-sheet-head">
+              <h2>{sheetTitle(sheet)}</h2>
+              <div className="frog-sheet-head-actions">
+                {sheet === "info" && isContestOwner && !infoEditing ? (
+                  <button
+                    type="button"
+                    className="frog-sheet-edit"
+                    aria-label="Редактировать"
+                    title="Редактировать"
+                    onClick={startInfoEdit}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+                      <path
+                        d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="frog-sheet-close"
+                  aria-label="Закрыть"
+                  onClick={closeSheet}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+            <div className="frog-sheet-body">
+              {sheet === "info" ? (
+                infoEditing ? (
+                  <form
+                    className="frog-info-edit"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void saveInfoEdit();
+                    }}
+                  >
+                    <label>
+                      Название
+                      <input
+                        value={infoEditName}
+                        onChange={(e) => setInfoEditName(e.target.value)}
+                        required
+                        minLength={2}
+                        maxLength={120}
+                        autoFocus
+                      />
+                    </label>
+                    <label>
+                      Описание
+                      <textarea
+                        value={infoEditDescription}
+                        onChange={(e) => setInfoEditDescription(e.target.value)}
+                        maxLength={1000}
+                        rows={7}
+                        placeholder="Текст, ссылки и @username"
+                      />
+                    </label>
+                    <label>
+                      Вход в игру (кредиты, 0 = бесплатно)
+                      <input
+                        type="number"
+                        min={0}
+                        max={100_000}
+                        value={infoEditEntryFee}
+                        onChange={(e) =>
+                          setInfoEditEntryFee(Math.max(0, Number(e.target.value) || 0))
+                        }
+                      />
+                    </label>
+                    {infoError ? <p className="error-message">{infoError}</p> : null}
+                    <div className="frog-info-edit-actions">
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        disabled={infoSaving}
+                        onClick={() => {
+                          setInfoEditing(false);
+                          setInfoError(null);
+                        }}
+                      >
+                        Отмена
+                      </button>
+                      <button
+                        type="submit"
+                        className="primary-button"
+                        disabled={infoSaving || infoEditName.trim().length < 2}
+                      >
+                        {infoSaving ? "Сохраняем…" : "Сохранить"}
+                      </button>
+                    </div>
+                    <FrogContestTerms
+                      entryFee={infoEditEntryFee}
+                      poolSize={live?.pool_cap ?? partnerMeta?.pool_size}
+                      guaranteed={live?.guaranteed ?? partnerMeta?.guaranteed_amount}
+                      minHoldMs={live?.min_hold_ms_for_payout ?? 0}
+                      durationLabel={contestDurationLabel}
+                    />
+                  </form>
+                ) : (
+                  <>
+                    {partnerDescription.trim() ? (
+                      <PartnerRichText text={partnerDescription} />
+                    ) : (
+                      <p>Описание состязания пока не добавлено.</p>
+                    )}
+                    {contestTerms}
+                  </>
+                )
+              ) : null}
+              {sheet === "wallet" ? (
+                <div className="frog-wallet-sheet">
+                  <div className="frog-wallet-summary">
+                    <span className="frog-wallet-summary-label">Общая сумма</span>
+                    <div className="frog-wallet-balance">
+                      <span className="credit-coin-icon is-emoji" aria-hidden>
+                        🪙
+                      </span>
+                      <strong>{displayCredits}</strong>
+                      <span>кр.</span>
+                    </div>
+                    {user && walletLifetime > 0 ? (
+                      <p className="frog-wallet-meta">Всего получено: {walletLifetime} кр.</p>
+                    ) : null}
+                  </div>
+                  <p className="frog-wallet-note">
+                    1 кредит = 5 минут удержания лягушки. До следующего кредита:{" "}
+                    {creditRemainLabel}.
+                  </p>
+                  {walletMsg ? <p className="frog-wallet-msg">{walletMsg}</p> : null}
+                  {!user ? (
+                    <>
+                      {pendingCredits > 0 ? (
+                        <p className="frog-wallet-note">
+                          У вас есть незарегистрированные кредиты —{" "}
+                          <button
+                            type="button"
+                            className="frog-board-link"
+                            onClick={() => requestLogin("Войдите, чтобы сохранить кредиты")}
+                          >
+                            войдите
+                          </button>
+                          , чтобы сохранить их.
+                        </p>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="frog-sheet-primary"
+                        onClick={() => requestLogin()}
+                      >
+                        Войти
+                      </button>
+                    </>
+                  ) : walletPanel === "deposit" ? (
+                    <div className="frog-wallet-panel">
+                      <button
+                        type="button"
+                        className="frog-wallet-back"
+                        onClick={() => {
+                          setWalletPanel("main");
+                          setWalletMsg(null);
+                        }}
+                      >
+                        ← Назад
+                      </button>
+                      <p className="frog-wallet-note">Пополнение (демо) — кредиты зачисляются сразу.</p>
+                      <div className="frog-wallet-packs">
+                        {walletPacks.map((pack) => (
+                          <button
+                            key={pack.id}
+                            type="button"
+                            className="frog-wallet-pack"
+                            disabled={walletBusy}
+                            onClick={() => void onWalletBuy(pack.id)}
+                          >
+                            <strong>{pack.label}</strong>
+                            <span>{pack.credits} кр.</span>
+                            <span>{walletBusy ? "…" : `${pack.price_rub} ₽`}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : walletPanel === "withdraw" ? (
+                    <div className="frog-wallet-panel">
+                      <button
+                        type="button"
+                        className="frog-wallet-back"
+                        onClick={() => {
+                          setWalletPanel("main");
+                          setWalletMsg(null);
+                        }}
+                      >
+                        ← Назад
+                      </button>
+                      <p className="frog-wallet-note">
+                        Вывод пока обрабатывается вручную. Кредиты останутся на балансе до выплаты.
+                      </p>
+                      <label className="frog-wallet-field">
+                        <span>Сумма, кр.</span>
+                        <input
+                          type="number"
+                          min={1}
+                          inputMode="numeric"
+                          value={walletAmount}
+                          onChange={(e) => setWalletAmount(e.target.value)}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="frog-sheet-primary"
+                        disabled={walletBusy}
+                        onClick={() => void onWalletWithdraw()}
+                      >
+                        {walletBusy ? "…" : "Оставить заявку"}
+                      </button>
+                    </div>
+                  ) : walletPanel === "donate" ? (
+                    <div className="frog-wallet-panel">
+                      <button
+                        type="button"
+                        className="frog-wallet-back"
+                        onClick={() => {
+                          setWalletPanel("main");
+                          setWalletMsg(null);
+                        }}
+                      >
+                        ← Назад
+                      </button>
+                      <p className="frog-wallet-note">
+                        Кредиты спишутся с баланса и пойдут на развитие Скачухи.
+                      </p>
+                      <label className="frog-wallet-field">
+                        <span>Сумма, кр.</span>
+                        <input
+                          type="number"
+                          min={1}
+                          inputMode="numeric"
+                          value={walletAmount}
+                          onChange={(e) => setWalletAmount(e.target.value)}
+                        />
+                      </label>
+                      <div className="frog-wallet-quick-amounts">
+                        {[5, 10, 25, 50].map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            className="frog-wallet-chip"
+                            onClick={() => setWalletAmount(String(n))}
+                          >
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        className="frog-sheet-primary"
+                        disabled={walletBusy}
+                        onClick={() => void onWalletDonate()}
+                      >
+                        {walletBusy ? "…" : "Отправить"}
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="frog-wallet-actions">
+                        <button
+                          type="button"
+                          className="frog-sheet-primary"
+                          onClick={() => {
+                            setWalletMsg(null);
+                            setWalletPanel("deposit");
+                          }}
+                        >
+                          Внести
+                        </button>
+                        <button
+                          type="button"
+                          className="frog-sheet-secondary"
+                          onClick={() => {
+                            setWalletMsg(null);
+                            setWalletAmount("10");
+                            setWalletPanel("withdraw");
+                          }}
+                        >
+                          Вывести
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        className="frog-sheet-ghost"
+                        onClick={() => {
+                          setWalletMsg(null);
+                          setWalletAmount("10");
+                          setWalletPanel("donate");
+                        }}
+                      >
+                        На развитие сервиса
+                      </button>
+                      <div className="frog-wallet-history">
+                        <h3>История</h3>
+                        {walletLoading ? (
+                          <p className="frog-wallet-note">Загружаем…</p>
+                        ) : walletTxs.length === 0 ? (
+                          <p className="frog-wallet-note">Пока нет операций.</p>
+                        ) : (
+                          <ul className="frog-wallet-tx-list">
+                            {walletTxs.slice(0, 12).map((tx) => (
+                              <li key={tx.id}>
+                                <div>
+                                  <strong>{walletHistoryTitle(tx)}</strong>
+                                  <span>
+                                    {formatLocalDateTime(tx.created_at, { year: "numeric" }) ??
+                                      tx.created_at}
+                                  </span>
+                                </div>
+                                <em className={tx.amount < 0 ? "is-out" : "is-in"}>
+                                  {formatWalletDelta(tx.amount)}
+                                </em>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : null}
+              {sheet === "gifts" ? (
+                gifts.length === 0 ? (
+                  <p>Пока пусто — подержите лягушку подольше.</p>
+                ) : (
+                  <ul className="frog-gift-list">
+                    {gifts.map((gift) => (
+                      <li key={gift.client_id}>
+                        <strong>
+                          {gift.partner ? `${gift.partner}: ` : ""}
+                          {gift.title}
+                        </strong>
+                        <code>{gift.promo_code}</code>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              ) : null}
+              {sheet === "chat" ? (
+                <div className="frog-sheet-chat">
+                  <div className="frog-chat-log" ref={chatLogRef}>
+                    {chatMessages.length === 0 ? (
+                      <p className="frog-board-note">Пока тихо — напишите первым.</p>
+                    ) : (
+                      chatMessages.map((m) => {
+                        const mine = user?.id != null && m.user_id === user.id;
+                        return (
+                          <div
+                            key={m.id}
+                            className={`frog-chat-row${mine ? " is-mine" : ""}`}
+                          >
+                            {!mine ? (
+                              <FrogUserFace
+                                className="frog-chat-avatar"
+                                name={m.display_name}
+                                photoUrl={resolveChatPhoto(m)}
+                                userId={m.user_id ?? m.display_name}
+                              />
+                            ) : null}
+                            <div className="frog-chat-col">
+                              {!mine ? (
+                                <div className="frog-chat-name">{m.display_name}</div>
+                              ) : null}
+                              <FrogStatusSticker
+                                text={m.text}
+                                toneColor={mine ? "#5fe08a" : "#ffffff"}
+                                className="frog-chat-sticker"
+                                label={m.text}
+                                compact
+                              />
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                  <div className="frog-chat-quick" aria-label="Быстрые ответы">
+                    {FROG_CHAT_QUICK_REPLIES.map((reply) => (
+                      <button
+                        key={reply}
+                        type="button"
+                        className="frog-chat-quick-chip"
+                        disabled={chatSending}
+                        onClick={() => sendChatMessage(reply)}
+                      >
+                        {reply}
+                      </button>
+                    ))}
+                  </div>
+                  <form
+                    className="frog-chat-form"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      sendChatMessage(chatText);
+                    }}
+                  >
+                    <input
+                      value={chatText}
+                      onChange={(e) => setChatText(e.target.value)}
+                      maxLength={400}
+                      placeholder="Сообщение в пруд…"
+                      aria-label="Сообщение чата"
+                    />
+                    <button type="submit" disabled={chatSending || !chatText.trim()}>
+                      →
+                    </button>
+                  </form>
+                </div>
+              ) : null}
+              {sheet === "board" ? (
+                <>
+                  <div className="frog-partners-tabs" role="tablist" aria-label="Топ">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={boardTab === "game"}
+                      className={`frog-partners-tab${boardTab === "game" ? " is-active" : ""}`}
+                      onClick={() => {
+                        if (boardTab === "game") return;
+                        setBoard(null);
+                        setBoardTab("game");
+                      }}
+                    >
+                      Игра
+                      {gamePlayersCount != null ? ` · ${gamePlayersCount}` : ""}
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={boardTab === "global"}
+                      className={`frog-partners-tab${boardTab === "global" ? " is-active" : ""}`}
+                      onClick={() => {
+                        if (boardTab === "global") return;
+                        setBoard(null);
+                        setBoardTab("global");
+                      }}
+                    >
+                      Общий
+                    </button>
+                  </div>
+                  {panelLoading ? <p className="frog-board-note">Загружаем…</p> : null}
+                  {panelError ? <p className="frog-board-error">{panelError}</p> : null}
+                  {!user ? (
+                    <p className="frog-board-note">
+                      Войдите, чтобы попасть в рейтинг.{" "}
+                      <button type="button" className="frog-board-link" onClick={() => requestLogin()}>
+                        Войти
+                      </button>
+                    </p>
+                  ) : null}
+                  {board ? (
+                    <>
+                      {boardTab === "global" ? (
+                        <p className="frog-board-global">
+                          Всего: {board.global_press_count} нажатий ·{" "}
+                          {formatHold(board.global_hold_ms)}
+                        </p>
+                      ) : null}
+                      {board.entries.length === 0 ? (
+                        <p className="frog-board-note">
+                          {boardTab === "game"
+                            ? "Пока никто не давил в этой игре"
+                            : "Пока пусто"}
+                        </p>
+                      ) : (
+                        <ol className="frog-board-list">
+                          {board.entries.map((entry) => (
+                            <li
+                              key={entry.user_id}
+                              className={entry.is_me ? "is-me" : undefined}
+                            >
+                              <span className="frog-board-rank">{entry.rank}</span>
+                              <FrogBoardAvatar
+                                name={entry.display_name}
+                                photoUrl={entry.photo_url}
+                                userId={entry.user_id}
+                              />
+                              <span className="frog-board-name">
+                                {entry.display_name}
+                                <small>{entry.status.title}</small>
+                              </span>
+                              {board.sort === "hold" ? (
+                                <span className="frog-board-metrics">
+                                  <span className="frog-board-score">
+                                    {formatHold(entry.hold_ms)}
+                                    {typeof entry.contribution_pct === "number" ? (
+                                      <small>
+                                        вклад {entry.contribution_pct.toFixed(1).replace(/\.0$/, "")}%
+                                      </small>
+                                    ) : (
+                                      <small>вклад</small>
+                                    )}
+                                  </span>
+                                  <span className="frog-board-score frog-board-score--reward">
+                                    {typeof entry.estimated_share === "number" &&
+                                    entry.estimated_share > 0
+                                      ? `${formatCreditsExact(entry.estimated_share)}\u00a0кр.`
+                                      : "—"}
+                                    <small>награда</small>
+                                  </span>
+                                </span>
+                              ) : (
+                                <span className="frog-board-score">
+                                  {entry.score}
+                                  <small>
+                                    {entry.press_count} · {formatHold(entry.hold_ms)}
+                                  </small>
+                                </span>
+                              )}
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </>
+                  ) : null}
+                </>
+              ) : null}
+              {sheet === "players" ? (
+                <div className="frog-players-sheet">
+                  <button type="button" className="frog-invite-btn" onClick={openShareModal}>
+                    Пригласить
+                  </button>
+                  {panelLoading ? <p className="frog-board-note">Загружаем…</p> : null}
+                  {panelError ? <p className="frog-board-error">{panelError}</p> : null}
+                  {!panelLoading && partnerPlayers && partnerPlayers.players.length === 0 ? (
+                    <p className="frog-board-note">Пока никто не вошёл в состязание.</p>
+                  ) : null}
+                  {partnerPlayers && partnerPlayers.players.length > 0 ? (
+                    <ol className="frog-players-list">
+                      {partnerPlayers.players.map((p, idx) => (
+                        <li key={p.user_id} className={p.is_me ? "is-me" : undefined}>
+                          <button
+                            type="button"
+                            className="frog-players-row"
+                            onClick={() => openPlayerSheet(p)}
+                          >
+                            <span className="frog-players-rank">{idx + 1}</span>
+                            <FrogUserFace
+                              className="frog-players-avatar"
+                              name={p.display_name}
+                              photoUrl={p.photo_url}
+                              userId={p.user_id}
+                            />
+                            <span className="frog-players-meta">
+                              <strong>
+                                {p.display_name}
+                                {p.is_bot ? <em className="frog-players-bot">бот</em> : null}
+                                {p.is_me ? <em className="frog-players-you">вы</em> : null}
+                              </strong>
+                              <small>
+                                {formatHold(p.hold_ms)}
+                                {typeof p.contribution_pct === "number"
+                                  ? ` · вклад ${p.contribution_pct.toFixed(1).replace(/\.0$/, "")}%`
+                                  : ""}
+                              </small>
+                            </span>
+                            <span className="frog-players-reward">
+                              {typeof p.estimated_share === "number" && p.estimated_share > 0
+                                ? `${formatCreditsExact(p.estimated_share)}\u00a0кр.`
+                                : "—"}
+                              <small>награда</small>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : null}
+                </div>
+              ) : null}
+              {sheet === "friends" ? (
+                <>
+                  {!user ? (
+                    <p className="frog-board-note">
+                      После регистрации здесь появятся ваши рефералы.{" "}
+                      <button type="button" className="frog-board-link" onClick={() => requestLogin()}>
+                        Войти
+                      </button>
+                    </p>
+                  ) : null}
+                  {panelLoading ? <p className="frog-board-note">Загружаем…</p> : null}
+                  {panelError ? <p className="frog-board-error">{panelError}</p> : null}
+                  {user && friends ? (
+                    <>
+                      <p className="frog-board-global">
+                        Ваша ссылка · {friends.referral_percent}% с заработков друзей
+                        {friends.partner_referral_percent
+                          ? ` · ${friends.partner_referral_percent}% с пула состязания`
+                          : ""}{" "}
+                        · всего {friends.total_referral_credits} кр.
+                      </p>
+                      <button
+                        type="button"
+                        className="frog-invite-btn"
+                        onClick={() => (partnerSlug ? openInviteShare() : openShareModal())}
+                      >
+                        Пригласить друга
+                      </button>
+                      {friends.friends.length === 0 ? (
+                        <p className="frog-board-note">Пока никого — поделитесь ссылкой.</p>
+                      ) : (
+                        <ol className="frog-board-list">
+                          {friends.friends.map((friend, idx) => (
+                            <li key={friend.user_id}>
+                              <span className="frog-board-rank">{idx + 1}</span>
+                              <span className="frog-board-name">
+                                {friend.display_name}
+                                <small>{friend.status.title}</small>
+                              </span>
+                              <span className="frog-board-score">
+                                {friend.score}
+                                <small>
+                                  {friend.press_count} · {formatHold(friend.hold_ms)}
+                                </small>
+                              </span>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </>
+                  ) : null}
+                </>
+              ) : null}
+              {sheet === "partners" ? (
+                <div className="frog-partners-sheet">
+                  {catalogLoading ? <p className="frog-wallet-note">Загружаем…</p> : null}
+                  {catalogError ? <p className="frog-wallet-note">{catalogError}</p> : null}
+                  {!catalogLoading && !catalogError ? (
+                    <>
+                      <div className="frog-partners-tabs" role="tablist" aria-label="Состязания">
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={catalogTab === "current"}
+                          className={`frog-partners-tab${catalogTab === "current" ? " is-active" : ""}`}
+                          onClick={() => setCatalogTab("current")}
+                        >
+                          Текущие
+                          <span className="frog-partners-tab-count">
+                            {catalogPartners.filter((p) => p.status === "active").length}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={catalogTab === "past"}
+                          className={`frog-partners-tab${catalogTab === "past" ? " is-active" : ""}`}
+                          onClick={() => setCatalogTab("past")}
+                        >
+                          Прошедшие
+                          <span className="frog-partners-tab-count">
+                            {catalogPartners.filter((p) => p.status !== "active").length}
+                          </span>
+                        </button>
+                      </div>
+                      {(() => {
+                        const rows =
+                          catalogTab === "current"
+                            ? catalogPartners.filter((p) => p.status === "active")
+                            : catalogPartners.filter((p) => p.status !== "active");
+                        if (rows.length === 0) {
+                          return (
+                            <p className="frog-wallet-note">
+                              {catalogTab === "current"
+                                ? "Сейчас нет активных состязаний"
+                                : "Пока нет завершённых состязаний"}
+                            </p>
+                          );
+                        }
+                        return (
+                          <ul className="frog-partners-sheet-list" role="tabpanel">
+                            {rows.map((p) => (
+                              <li key={p.id}>
+                                <button
+                                  type="button"
+                                  className={`frog-partners-sheet-item${
+                                    catalogTab === "past" ? " is-past" : ""
+                                  }`}
+                                  onClick={() => {
+                                    closeSheet();
+                                    if (onOpenPartner) onOpenPartner(p.slug);
+                                    else if (onOpenPartners) onOpenPartners();
+                                  }}
+                                >
+                                  <span className="frog-partners-sheet-logo" aria-hidden>
+                                    {p.logo_url ? (
+                                      <img src={p.logo_url} alt="" />
+                                    ) : (
+                                      partnerInitial(p.name)
+                                    )}
+                                  </span>
+                                  <span className="frog-partners-sheet-meta">
+                                    <strong>{p.name}</strong>
+                                    <span>
+                                      {catalogTab === "current" ? (
+                                        <>
+                                          {formatCreditsAmount(Math.floor(p.pool_value))} /{" "}
+                                          {formatCreditsAmount(p.pool_size)} кр.
+                                        </>
+                                      ) : (
+                                        <>
+                                          {formatCreditsAmount(Math.floor(p.pool_value))} кр. ·
+                                          завершена
+                                        </>
+                                      )}
+                                    </span>
+                                  </span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        );
+                      })()}
+                      {onOpenPartners ? (
+                        <button
+                          type="button"
+                          className="frog-sheet-secondary"
+                          onClick={() => {
+                            closeSheet();
+                            onOpenPartners();
+                          }}
+                        >
+                          Создать состязание
+                        </button>
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
+              {sheet === "player" && selectedPlayer ? (
+                <div className="frog-player-sheet">
+                  <div className="frog-profile-sheet-row">
+                    <span
+                      className="frog-players-avatar frog-players-avatar--lg"
+                      style={selectedPlayer.photo_url ? undefined : { background: "#ff7a18" }}
+                    >
+                      {selectedPlayer.photo_url ? (
+                        <img
+                          src={selectedPlayer.photo_url}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        (selectedPlayer.display_name || "?").slice(0, 2).toUpperCase()
+                      )}
+                    </span>
+                    <div>
+                      <strong>
+                        {selectedPlayer.display_name}
+                        {selectedPlayer.is_bot ? (
+                          <em className="frog-players-bot">бот</em>
+                        ) : null}
+                        {selectedPlayer.is_me ? (
+                          <em className="frog-players-you">вы</em>
+                        ) : null}
+                      </strong>
+                      <p className="frog-wallet-note">В этом состязании</p>
+                    </div>
+                  </div>
+                  <dl className="frog-player-stats">
+                    <div>
+                      <dt>Удержание</dt>
+                      <dd>{formatHold(selectedPlayer.hold_ms)}</dd>
+                    </div>
+                    <div>
+                      <dt>Вклад</dt>
+                      <dd>
+                        {typeof selectedPlayer.contribution_pct === "number"
+                          ? `${selectedPlayer.contribution_pct.toFixed(1).replace(/\.0$/, "")}%`
+                          : "—"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Награда</dt>
+                      <dd>
+                        {typeof selectedPlayer.estimated_share === "number" &&
+                        selectedPlayer.estimated_share > 0
+                          ? `${formatCreditsExact(selectedPlayer.estimated_share)}\u00a0кр.`
+                          : "—"}
+                      </dd>
+                    </div>
+                  </dl>
+                  <button
+                    type="button"
+                    className="frog-sheet-secondary"
+                    onClick={() => openSheet("players")}
+                  >
+                    ← К участникам
+                  </button>
+                  {!selectedPlayer.is_bot && onOpenUserProfile ? (
+                    <button
+                      type="button"
+                      className="frog-board-link frog-player-site-link"
+                      onClick={() => {
+                        closeSheet();
+                        onOpenUserProfile(selectedPlayer.user_id);
+                      }}
+                    >
+                      Профиль на сайте Скачуха
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+              {sheet === "profile" ? (
+                <div className="frog-wallet-sheet">
+                  {user ? (
+                    <>
+                      <div className="frog-profile-sheet-row">
+                        <UserAvatar user={user} className="site-header-avatar" size={48} />
+                        <div>
+                          <strong>{user.display_name || user.email}</strong>
+                          <p className="frog-wallet-note">{user.email}</p>
+                        </div>
+                      </div>
+                      <div className="frog-wallet-balance">
+                        <span className="credit-coin-icon is-emoji" aria-hidden>
+                          🪙
+                        </span>
+                        <strong>{displayCredits}</strong>
+                        <span>кр.</span>
+                      </div>
+                      {onOpenProfile ? (
+                        <button
+                          type="button"
+                          className="frog-sheet-primary"
+                          onClick={() => {
+                            closeSheet();
+                            onOpenProfile();
+                          }}
+                        >
+                          Открыть аккаунт
+                        </button>
+                      ) : null}
+                    </>
+                  ) : (
+                    <>
+                      <p className="frog-wallet-note">
+                        Войдите, чтобы сохранить кредиты, подарки и место в топе.
+                      </p>
+                      <button
+                        type="button"
+                        className="frog-sheet-primary"
+                        onClick={() => {
+                          closeSheet();
+                          requestLogin();
+                        }}
+                      >
+                        Войти
+                      </button>
+                    </>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {ready && !partnerSlug ? (
+        <nav className="frog-actions-bar" aria-label="Кошелёк и подарки">
+          <div className="frog-actions-slot">
+            {rewardToast?.type === "credit" ? (
+              <div className="frog-actions-toast" role="status">
+                {rewardToast.text}
+              </div>
+            ) : null}
+            <button
+              ref={walletBtnRef}
+              type="button"
+              className={`frog-actions-btn${sheet === "wallet" ? " is-open" : ""}`}
+              aria-label={`Кошелёк, ${displayCredits} кредитов`}
+              onClick={() => (sheet === "wallet" ? closeSheet() : openSheet("wallet"))}
+            >
+              <span className="frog-actions-icon" aria-hidden>
+                🪙
+              </span>
+              <span className="frog-actions-label">{displayCredits}</span>
+            </button>
+          </div>
+          <div className="frog-actions-slot">
+            {rewardToast?.type === "gift" ? (
+              <div className="frog-actions-toast" role="status">
+                {rewardToast.text}
+              </div>
+            ) : null}
+            <button
+              ref={giftsBtnRef}
+              type="button"
+              className={`frog-actions-btn${sheet === "gifts" ? " is-open" : ""}`}
+              aria-label={`Подарки, ${gifts.length}`}
+              onClick={() => (sheet === "gifts" ? closeSheet() : openSheet("gifts"))}
+            >
+              <span className="frog-actions-icon" aria-hidden>
+                🎁
+              </span>
+              <span className="frog-actions-label">{gifts.length}</span>
+            </button>
+          </div>
+        </nav>
+      ) : null}
+
+      {ready ? (
+        <>
+          <header className="frog-zone-header">
+            <div className="frog-zone-header-row">
+              <div className="frog-zone-header-brand">
+                {partnerSlug && partnerLogo ? (
+                  <img
+                    className="frog-partner-logo-corner"
+                    src={partnerLogo}
+                    alt=""
+                    width={40}
+                    height={40}
+                  />
+                ) : null}
+                {partnerSlug && partnerName ? (
+                  <h1 className="frog-partner-brand-name frog-partner-brand-name--compact">
+                    {partnerName}
+                  </h1>
+                ) : null}
+              </div>
+              <div className="frog-topbar">
+                <button
+                  type="button"
+                  className="frog-credits-chip header-balance"
+                  data-testid="frog-credits-chip"
+                  title={
+                    user
+                      ? `Баланс кредитов. 1 кр. = 5 мин удержания. До следующего: ${creditRemainLabel}`
+                      : `Нафармленные кредиты. 1 кр. = 5 мин удержания. До следующего: ${creditRemainLabel}`
+                  }
+                  onClick={() =>
+                    user ? (onOpenProfile ?? onBack)?.() : requestLogin()
+                  }
+                >
+                  <span className="credit-coin-icon is-emoji" aria-hidden>
+                    🪙
+                  </span>
+                  <span>{displayCredits}</span>
+                </button>
+                {user ? (
+                  <button
+                    type="button"
+                    className="frog-topbar-profile site-header-profile"
+                    data-testid="frog-user-avatar"
+                    title={user.display_name || user.email}
+                    aria-label="Профиль"
+                    onClick={() => (onOpenProfile ?? onBack)?.()}
+                  >
+                    <UserAvatar user={user} className="site-header-avatar" size={36} />
+                  </button>
+                ) : null}
+              </div>
+            </div>
+            <div className="frog-credit-hint" aria-hidden>
+              до кр. {creditRemainLabel}
+            </div>
+
+            <div className="frog-stats" aria-live="polite">
+              <div className="frog-stat">
+                <span className="frog-stat-value">{pressCount}</span>
+                <span className="frog-stat-label">нажатий</span>
+              </div>
+              <div className="frog-stat">
+                <span className="frog-stat-value">{formatHold(holdMs)}</span>
+                <span className="frog-stat-label">удержание</span>
+              </div>
+            </div>
+
+            {partnerSlug && partnerName ? (
+              <div
+                className={`frog-partner-brand${brandExpanded ? " is-expanded" : ""}`}
+                onPointerDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
+              >
+                <div className="frog-partner-brand-text">
+                  <h1 className="frog-partner-brand-name frog-partner-brand-name--overlay">
+                    {partnerName}
+                  </h1>
+                  {partnerDescription ? (
+                    <>
+                      <div className="frog-partner-brand-desc">
+                        <PartnerRichText text={partnerDescription} />
+                      </div>
+                      {partnerDescription.trim().length > 90 ? (
+                        <button
+                          type="button"
+                          className="frog-partner-brand-more"
+                          onClick={() => setBrandExpanded((v) => !v)}
+                        >
+                          {brandExpanded ? "Свернуть" : "Ещё"}
+                        </button>
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <div className="frog-status-card">
+                <div className="frog-status-title">{status.title}</div>
+                <div className="frog-status-desc">{status.description}</div>
+                {status.next_title ? (
+                  <div className="frog-status-bar" aria-hidden>
+                    <span style={{ width: `${Math.round(status.progress * 100)}%` }} />
+                  </div>
+                ) : null}
+                {status.next_title ? (
+                  <div className="frog-status-next">
+                    до «{status.next_title}»: {Math.max(0, (status.next_min_score ?? 0) - score)}
+                  </div>
+                ) : (
+                  <div className="frog-status-next">максимум достигнут</div>
+                )}
+              </div>
+            )}
+
+            <div className="frog-dock">
+              {shareNudge ? <p className="frog-share-nudge">Рассказать друзьям</p> : null}
+              <div className="frog-dock-row">
+                <button type="button" className="frog-dock-btn" onClick={() => togglePanel("board")}>
+                  Топ
+                </button>
+                <button type="button" className="frog-dock-btn" onClick={() => togglePanel("gifts")}>
+                  Подарки{gifts.length ? ` · ${gifts.length}` : ""}
+                </button>
+                <button type="button" className="frog-dock-btn" onClick={() => togglePanel("friends")}>
+                  Друзья
+                </button>
+                {onOpenPartners ? (
+                  <button type="button" className="frog-dock-btn" onClick={onOpenPartners}>
+                    Состязания
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="frog-dock-btn frog-dock-btn--share"
+                  onClick={openShareModal}
+                >
+                  Поделиться
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <section className="frog-zone-panels">
+          <aside
+            className="frog-side-stack"
+            onPointerDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+          >
+            {live ? (
+              <div className="frog-live-rank" aria-label="Сейчас жмут">
+                <div className="frog-live-rank-head">
+                  <strong>Сейчас жмут</strong>
+                  <span>
+                    {live.pressers_count > 0
+                      ? peopleCountLabel(live.pressers_count)
+                      : "пока никого"}
+                  </span>
+                </div>
+                {live.pressers.length > 0 ? (
+                  <ol className="frog-live-rank-list">
+                    {live.pressers.map((p, idx) => (
+                      <li key={p.session_key} className={p.is_me ? "is-me" : undefined}>
+                        <span className="frog-live-rank-pos">{idx + 1}</span>
+                        <span className="frog-live-rank-name">
+                          {p.display_name}
+                          {p.is_me ? " · вы" : ""}
+                        </span>
+                        <span className="frog-live-rank-hold">{formatHold(p.hold_ms ?? 0)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="frog-live-rank-empty">Зажмите лягушку — попадёте в список</p>
+                )}
+              </div>
+            ) : null}
+
+            <div className="frog-chat-block" aria-label="Чат пруда">
+              <div className="frog-chat-block-head">Чат</div>
+              <div className="frog-chat-log" ref={chatLogRef}>
+                {chatMessages.length === 0 ? (
+                  <p className="frog-board-note">Пока тихо — напишите первым.</p>
+                ) : (
+                  chatMessages.map((m) => {
+                    const mine =
+                      (user?.id != null && m.user_id === user.id) ||
+                      false;
+                    const liked = Boolean(m.liked_by_me);
+                    const likes = m.likes_count ?? 0;
+                    return (
+                      <div
+                        key={m.id}
+                        className={`frog-chat-row${mine ? " is-mine" : ""}`}
+                      >
+                        {!mine ? (
+                          <FrogUserFace
+                            className="frog-chat-avatar"
+                            name={m.display_name}
+                            photoUrl={resolveChatPhoto(m)}
+                            userId={m.user_id ?? m.display_name}
+                          />
+                        ) : null}
+                        <div className="frog-chat-col">
+                          {!mine ? (
+                            <div className="frog-chat-name">{m.display_name}</div>
+                          ) : null}
+                          <div className="frog-chat-bubble-row">
+                            <FrogStatusSticker
+                              text={m.text}
+                              toneColor={mine ? "#5fe08a" : "#ffffff"}
+                              className="frog-chat-sticker"
+                              label={m.text}
+                              compact
+                            />
+                            <button
+                              type="button"
+                              className={`frog-chat-like${liked ? " is-liked" : ""}`}
+                              aria-label={liked ? "Убрать лайк" : "Лайкнуть"}
+                              aria-pressed={liked}
+                              disabled={likingIds.has(m.id)}
+                              onClick={() => {
+                                if (likingIds.has(m.id)) return;
+                                setLikingIds((prev) => new Set(prev).add(m.id));
+                                const sk = sessionKeyRef.current;
+                                const req = partnerSlug
+                                  ? likeFrogPartnerChat(partnerSlug, m.id, sk)
+                                  : likeFrogChat(m.id, sk);
+                                void req
+                                  .then((updated) => {
+                                    setChatMessages((prev) =>
+                                      prev.map((row) => (row.id === updated.id ? updated : row)),
+                                    );
+                                  })
+                                  .catch((err: unknown) => {
+                                    showToast(
+                                      err instanceof Error ? err.message : "Не удалось лайкнуть",
+                                    );
+                                  })
+                                  .finally(() => {
+                                    setLikingIds((prev) => {
+                                      const next = new Set(prev);
+                                      next.delete(m.id);
+                                      return next;
+                                    });
+                                  });
+                              }}
+                            >
+                              <span aria-hidden>♥</span>
+                              {likes > 0 ? <em>{likes}</em> : null}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+              <form
+                className="frog-chat-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const text = chatText.trim();
+                  if (!text || chatSending) return;
+                  setChatSending(true);
+                  const send = partnerSlug
+                    ? postFrogPartnerChat(partnerSlug, {
+                        text,
+                        session_key: sessionKeyRef.current,
+                        display_name: user?.display_name || undefined,
+                      })
+                    : postFrogChat({
+                        text,
+                        session_key: sessionKeyRef.current,
+                        display_name: user?.display_name || undefined,
+                      });
+                  void send
+                    .then((msg) => {
+                      setChatMessages((prev) => [...prev, msg].slice(-100));
+                      chatAfterIdRef.current = msg.id;
+                      publishChatToStatus(msg);
+                      setChatText("");
+                      requestAnimationFrame(() => {
+                        const el = chatLogRef.current;
+                        if (el) el.scrollTop = el.scrollHeight;
+                      });
+                    })
+                    .catch((err: unknown) => {
+                      showToast(err instanceof Error ? err.message : "Не отправилось");
+                    })
+                    .finally(() => setChatSending(false));
+                }}
+              >
+                <input
+                  value={chatText}
+                  onChange={(e) => setChatText(e.target.value)}
+                  maxLength={400}
+                  placeholder="Сообщение в пруд…"
+                  aria-label="Сообщение чата"
+                />
+                <button type="submit" disabled={chatSending || !chatText.trim()}>
+                  →
+                </button>
+              </form>
+            </div>
+          </aside>
+
+          {live ? (
+            <div className={`frog-pool${partnerSlug ? " frog-pool--partner" : ""}`}>
+              {partnerSlug ? (
+                <>
+                  <div className="frog-pool-label">
+                    {live.status === "settled"
+                      ? `Бонусный фонд ${partnerName || live.title || ""}`.trim()
+                      : live.status === "cancelled"
+                        ? `Отменено · ${partnerName || live.title || ""}`.trim()
+                        : `Бонусный фонд ${partnerName || live.title || "состязания"}`}
+                  </div>
+                  {(() => {
+                    const cap = Math.max(1, live.pool_cap ?? (Math.floor(live.pool_value) || 1));
+                    const value = cap;
+                    const pct = 100;
+                    const floor = frogEffectiveGuaranteed(live.guaranteed);
+                    const floorPct =
+                      floor > 0 ? Math.min(100, Math.round((floor / cap) * 1000) / 10) : null;
+                    return (
+                      <>
+                      <div
+                        className="frog-pool-meter"
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={cap}
+                        aria-valuenow={value}
+                        aria-label={`Бонусный фонд ${cap} кр.`}
+                      >
+                        <div className="frog-pool-meter-track">
+                          <div className="frog-pool-meter-fill" style={{ width: `${pct}%` }} />
+                          {floorPct != null ? (
+                            <span
+                              className="frog-pool-meter-floor"
+                              style={{ left: `${floorPct}%` }}
+                              title={`Из них ${floor} кр. — несгораемая часть`}
+                            />
+                          ) : null}
+                        </div>
+                        <div className="frog-pool-meter-readout">
+                          <span className="credit-coin-icon is-emoji" aria-hidden>
+                            🪙
+                          </span>
+                          <strong>{formatCreditsAmount(value)}</strong>
+                          <span className="frog-pool-meter-cap">кр.</span>
+                        </div>
+                      </div>
+                      {floor > 0 ? (
+                        <div className="frog-pool-meta frog-pool-campaign-line">
+                          Из них {formatCreditsAmount(floor)} кр. — несгораемая часть
+                        </div>
+                      ) : null}
+                      </>
+                    );
+                  })()}
+                  {live.status === "settled" ? (
+                    <div className="frog-pool-meta frog-pool-campaign-line">
+                      Распределено: {formatCreditsAmount(Math.floor(live.pool_value))} кр.
+                    </div>
+                  ) : null}
+                  {live.status === "cancelled" ? (
+                    <div className="frog-pool-meta frog-pool-campaign-line">
+                      Игра не состоялась — фонд возвращён владельцу.
+                    </div>
+                  ) : null}
+                  {campaignPoolLines(live, Date.now()).map((line) => (
+                    <div key={line} className="frog-pool-meta frog-pool-campaign-line">
+                      {line}
+                    </div>
+                  ))}
+                  {live.status === "settled" ? (
+                    <div className="frog-pool-payouts">
+                      {(live.payouts?.length ?? 0) > 0 ? (
+                        live.payouts!.map((row) => (
+                          <div
+                            key={row.user_id}
+                            className={`frog-pool-payout${row.is_me ? " is-me" : ""}`}
+                          >
+                            <span className="frog-pool-payout-name">{row.display_name}</span>
+                            <span className="frog-pool-payout-amount">
+                              +{formatCreditsAmount(row.payout_credits)} кр.
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="frog-pool-meta frog-pool-campaign-line">
+                          Начисление завершено — бонусы уже у участников.
+                        </div>
+                      )}
+                      <div className="frog-pool-legal">
+                        Бонусы нельзя вывести деньгами. Их можно использовать только для
+                        покупок у партнёров платформы.
+                      </div>
+                      <a className="frog-pool-spend-cta" href="/partners">
+                        Потратить бонусы у партнёров
+                      </a>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <div className="frog-pool-value">
+                    {Math.floor(live.pool_value)}
+                    {live.pool_cap != null ? (
+                      <span className="frog-pool-cap">/{live.pool_cap}</span>
+                    ) : null}
+                  </div>
+                  <div className="frog-pool-label">{live.title}</div>
+                  <div className="frog-pool-meta">{live.subtitle}</div>
+                  <div className="frog-pool-meta">{poolActivityText(live)}</div>
+                  <div className="frog-pool-week">{poolHoldText(live)}</div>
+                </>
+              )}
+            </div>
+            ) : null}
+          </section>
+        </>
+      ) : null}
+
+
+      {showAuthCta ? (
+        <div className="frog-auth-cta">
+          <p>
+            У вас уже {pendingCredits} кр. и {gifts.length} подарков — сохраните их в аккаунте.
+          </p>
+          <button
+            type="button"
+            className="frog-auth-cta-btn"
+            onClick={() => requestLogin("Зарегистрируйтесь, чтобы сохранить награды")}
+          >
+            Зарегистрироваться
+          </button>
+        </div>
+      ) : null}
+
+      {!ready || campaignTransit ? (
+        <div className="frog-page-loader" role="status" aria-live="polite">
+          <div className="frog-page-loader-bar" style={{ width: `${Math.round(loadProgress * 100)}%` }} />
+          <p>{partnerSlug ? "Скоро начнётся…" : "Загружаем игру…"}</p>
+        </div>
+      ) : null}
+
+      <section
+        ref={sceneRef}
+        className={`frog-scene frog-scene--${squeezeTheme}${ready ? " frog-scene--ready" : ""}${partnerSlug ? " frog-swipe-layer" : ""}`}
+        tabIndex={0}
+        role="application"
+        aria-label="Интерактивная лягушка-антистресс. Зажмите, чтобы сжать."
+      >
+        {ready && partnerSlug && live ? (
+          <button
+            ref={tugMeRef}
+            type="button"
+            className={`frog-me-center${
+              settleCeremony?.phase === "fly" ? " is-draining" : ""
+            }${tugMeCashed ? " is-cashed" : ""}`}
+            data-frog-magnet
+            aria-label={
+              scoreIdleCta
+                ? scoreIdleCtaText
+                : liveContributionPct != null
+                  ? `Счёт ${resultRewardLabel}, вклад ${liveContributionPct.toFixed(1).replace(/\.0$/, "")}%, удержание ${formatHold(rewardHoldMs)}`
+                  : `Счёт ${resultRewardLabel}`
+            }
+            onClick={(e) => {
+              e.stopPropagation();
+              if (scoreIdleCta) return;
+              openResultModal();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            {scoreIdleCta ? (
+              <span className="frog-me-center-cta">{scoreIdleCtaText}</span>
+            ) : (
+              <>
+            <span ref={prelimScoreRef} className="frog-me-center-score">
+              <FrogMoneyOdometer
+                value={displayBonusAmount}
+                trend={prelimTone}
+                instant={campaignTransit || scoreInstant}
+                mode="upOnly"
+                signStyle={scoreEarly ? "reward" : "none"}
+                format="score"
+                suffix="кр."
+                className={`frog-odometer--fixed${tugMeCashed ? " is-cashed-amount" : ""}`}
+              />
+            </span>
+            <div className="frog-me-center-meta">
+              <span className="frog-me-center-hold">{formatHold(rewardHoldMs)}</span>
+              <span className="frog-me-center-pct">
+                {liveContributionPct != null
+                  ? `${liveContributionPct.toFixed(1).replace(/\.0$/, "")}%`
+                  : "—"}
+              </span>
+              {scoreOrientLabel ? (
+                <span
+                  className={`frog-me-center-orient${
+                    scoreEarly && (pressingUi || prelimTone === "up") ? " is-growing" : ""
+                  }`}
+                >
+                  {scoreOrientLabel}
+                </span>
+              ) : null}
+            </div>
+              </>
+            )}
+          </button>
+        ) : null}
+        {pressingUi ? (
+          <FrogCoinFountain
+            targetRef={scoreIdleCta ? tugMeRef : prelimScoreRef}
+            sceneRef={sceneRef}
+            fingerPoint={cursorPos}
+          />
+        ) : null}
+        {pressingUi ? (
+          <FrogFloatPops
+            sceneRef={sceneRef}
+            point={cursorPos ?? { x: 0.5, y: 0.52 }}
+            rewardLabel={cursorReward > 0 ? `+${cursorReward.toFixed(2)}` : ""}
+            pctLabel={
+              unlockingReward
+                ? formatRemainSeconds(rewardRemainMs)
+                : liveContributionPct != null
+                  ? `${liveContributionPct.toFixed(1).replace(/\.0$/, "")}%`
+                  : ""
+            }
+            burstEmoji={floorHitActive || atFloorNow ? "🛡️" : ""}
+          />
+        ) : null}
+        <img
+          ref={imgRef}
+          className="frog-frame"
+          src={frogSqueezeFrameUrl(squeezeTheme, frameIndex)}
+          alt=""
+          draggable={false}
+          decoding="sync"
+        />
+        {contestSettled ? (
+          <div className="frog-settled-cross" aria-hidden>
+            <span className="frog-settled-cross-flag">🏁</span>
+          </div>
+        ) : null}
+        {live ? (
+          <FrogCursorCanvas
+            ref={cursorCanvasRef}
+            onComboChange={(next) => {
+              if (next.sig === comboUiRef.current.sig) return;
+              comboUiRef.current = next;
+              setComboUi(next);
+            }}
+          />
+        ) : null}
+        {pressingUi && cursorPos ? (
+          <div
+            className={`frog-press-ring is-${pressRingTone}`}
+            style={{ left: `${cursorPos.x * 100}%`, top: `${cursorPos.y * 100}%` }}
+            aria-hidden
+          />
+        ) : null}
+        {partnerSlug && live ? (
+          <div className="frog-status-dock" data-frog-magnet aria-live="polite">
+            <div className="frog-cursor-stack is-dock">
+              <div
+                ref={cursorChipRef}
+                className={`frog-cursor-chip${liveStatus ? ` is-${liveStatus.tone}` : ""}${
+                  pressingUi ? " is-pressing" : ""
+                }${comboActive ? " is-combo" : ""}${
+                  holdCoachPhaseNow === "half" || holdCoachPhaseNow === "last10"
+                    ? " is-hold-milestone"
+                    : ""
+                }${holdCoachPhaseNow === "unlocked" ? " is-hold-unlocked" : ""}`}
+              >
+                {comboActive ? (
+                  <div className="frog-combo-badge frog-combo-badge--chip" key={comboPopKey} aria-hidden>
+                    <strong>×{comboMult}</strong>
+                    <span>буст</span>
+                  </div>
+                ) : null}
+                {liveStatus ? (
+                  <button
+                    type="button"
+                    ref={liveStatusRef}
+                    className="frog-cursor-chip-status frog-status-sticker"
+                    data-tone={liveStatus.tone}
+                    aria-label="Открыть сообщения"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (sheet === "chat") closeSheet();
+                      else openSheet("chat");
+                    }}
+                    onPointerDown={(e) => e.stopPropagation()}
+                  >
+                    {liveStatus.photoUrl || liveStatus.avatarName ? (
+                      <>
+                        <span
+                          className="frog-live-status-emoji frog-live-status-avatar frog-sticker-face"
+                          style={
+                            liveStatus.photoUrl
+                              ? undefined
+                              : {
+                                  background: cursorColor(
+                                    liveStatus.avatarName || liveStatus.text,
+                                  ),
+                                }
+                          }
+                          aria-hidden
+                        >
+                          {liveStatus.photoUrl ? (
+                            <img
+                              src={liveStatus.photoUrl}
+                              alt=""
+                              referrerPolicy="no-referrer"
+                            />
+                          ) : (
+                            frogAvatarInitials(liveStatus.avatarName || "Гость")
+                          )}
+                        </span>
+                        <FrogStatusSticker
+                          text={liveStatus.text}
+                          toneColor={stickerToneColor(liveStatus.tone)}
+                          className="frog-status-sticker-img frog-live-status-chat-sticker"
+                          label={liveStatus.text}
+                          compact
+                        />
+                      </>
+                    ) : liveStatus.emoji ? (
+                      <FrogStatusSticker
+                        emoji={liveStatus.emoji}
+                        text={liveStatus.text}
+                        toneColor={stickerToneColor(liveStatus.tone)}
+                        className="frog-live-status-emoji frog-status-sticker-img"
+                        label={liveStatus.text}
+                      />
+                    ) : (
+                      <FrogStatusSticker
+                        text={liveStatus.text}
+                        toneColor={stickerToneColor(liveStatus.tone)}
+                        className="frog-status-sticker-img"
+                        label={liveStatus.text}
+                      />
+                    )}
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        ) : null}
+        {ready && hintVisible ? <p className="frog-hint">Зажми</p> : null}
+        {ready && partnerSlug && swipeOlder ? (
+          <button
+            type="button"
+            className={`frog-menu-campaign frog-menu-campaign--prev${
+              edgePull.side === "older" ? " is-pulling" : ""
+            }`}
+            data-frog-magnet
+            style={
+              edgePull.side === "older"
+                ? ({ ["--frog-edge-pull"]: `${edgePull.px}px` } as CSSProperties)
+                : undefined
+            }
+            aria-label={`Потяните, чтобы открыть ${swipeOlder.name}`}
+            disabled={swipeBusy || campaignTransit}
+            onPointerDown={(e) => onEdgePointerDown("older", e)}
+            onPointerMove={onEdgePointerMove}
+            onPointerUp={onEdgePointerUp}
+            onPointerCancel={onEdgePointerUp}
+          >
+            {swipeOlder.logo_url ? (
+              <img src={swipeOlder.logo_url} alt="" draggable={false} />
+            ) : (
+              <span aria-hidden>{partnerInitial(swipeOlder.name)}</span>
+            )}
+          </button>
+        ) : null}
+        {ready && partnerSlug && swipeNewer ? (
+          <button
+            type="button"
+            className={`frog-menu-campaign frog-menu-campaign--next${
+              edgePull.side === "newer" ? " is-pulling" : ""
+            }`}
+            data-frog-magnet
+            style={
+              edgePull.side === "newer"
+                ? ({ ["--frog-edge-pull"]: `${edgePull.px}px` } as CSSProperties)
+                : undefined
+            }
+            aria-label={`Потяните, чтобы открыть ${swipeNewer.name}`}
+            disabled={swipeBusy || campaignTransit}
+            onPointerDown={(e) => onEdgePointerDown("newer", e)}
+            onPointerMove={onEdgePointerMove}
+            onPointerUp={onEdgePointerUp}
+            onPointerCancel={onEdgePointerUp}
+          >
+            {swipeNewer.logo_url ? (
+              <img src={swipeNewer.logo_url} alt="" draggable={false} />
+            ) : (
+              <span aria-hidden>{partnerInitial(swipeNewer.name)}</span>
+            )}
+          </button>
+        ) : ready && partnerSlug && onOpenPartners ? (
+          <button
+            type="button"
+            className="frog-menu-campaign frog-menu-campaign--next frog-menu-campaign--create"
+            data-frog-magnet
+            aria-label="Создать состязание"
+            disabled={swipeBusy || campaignTransit}
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenPartners();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            <span aria-hidden>+</span>
+          </button>
+        ) : null}
+      </section>
+
+      {ready ? (
+            <div className={`frog-bottom-chrome${partnerSlug ? " frog-swipe-layer" : ""}`}>
+            <nav className="frog-menu-bar" aria-label="Меню">
+              <button
+                type="button"
+                className={`frog-menu-btn frog-menu-btn--chat${sheet === "chat" ? " is-open" : ""}`}
+                aria-label="Чат"
+                onClick={() => {
+                  if (sheet === "chat") closeSheet();
+                  else openSheet("chat");
+                }}
+              >
+                <span className="frog-menu-icon" aria-hidden>
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3c4.75 0 8.6 3.15 8.6 7.05S16.75 17.1 12 17.1c-.85 0-1.65-.1-2.4-.28l-3.75 1.95a.85.85 0 0 1-1.2-1.05l1.2-3.05A6.7 6.7 0 0 1 3.4 10.05C3.4 6.15 7.25 3 12 3Zm-3.35 6.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm3.35 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm3.35 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z" />
+                  </svg>
+                </span>
+              </button>
+              {partnerSlug ? (
+                <button
+                  type="button"
+                  className={`frog-menu-btn frog-menu-btn--sos${sosBusy ? " is-busy" : ""}${
+                    sosCooldownRatio > 0 ? " is-cooling" : ""
+                  }`}
+                  aria-label={
+                    sosRemainingSec > 0
+                      ? `Позвать жать лягушку — через ${formatSosWait(sosRemainingSec)}`
+                      : "Позвать жать лягушку"
+                  }
+                  disabled={sosBusy}
+                  onClick={() => void sendPartnerSos()}
+                >
+                  {sosCooldownRatio > 0 ? (
+                    <svg className="frog-sos-ring" viewBox="0 0 56 56" aria-hidden>
+                      <circle
+                        className="frog-sos-ring-track"
+                        cx="28"
+                        cy="28"
+                        r={FROG_SOS_RING_R}
+                      />
+                      <circle
+                        className="frog-sos-ring-progress"
+                        cx="28"
+                        cy="28"
+                        r={FROG_SOS_RING_R}
+                        strokeDasharray={FROG_SOS_RING_C}
+                        strokeDashoffset={FROG_SOS_RING_C * (1 - sosCooldownRatio)}
+                      />
+                    </svg>
+                  ) : null}
+                  <span className="frog-menu-icon frog-menu-icon--sos-label" aria-hidden>
+                    sos
+                  </span>
+                </button>
+              ) : null}
+              {partnerSlug ? (
+                <button
+                  type="button"
+                  className={`frog-menu-btn frog-menu-btn--notify${
+                    live?.notify_enabled ? " is-on" : " is-off"
+                  }${notifyBusy ? " is-busy" : ""}`}
+                  aria-label={
+                    live?.notify_enabled ? "Уведомления включены" : "Уведомления выключены"
+                  }
+                  aria-pressed={Boolean(live?.notify_enabled)}
+                  disabled={notifyBusy}
+                  onClick={() => void togglePartnerNotify()}
+                >
+                  <span className="frog-menu-icon" aria-hidden>
+                    {live?.notify_enabled ? (
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 22a2.4 2.4 0 0 0 2.35-1.9h-4.7A2.4 2.4 0 0 0 12 22Zm7.2-6.35V11a7.2 7.2 0 1 0-14.4 0v4.65L3 17.5V19h18v-1.5l-1.8-1.85Z" />
+                      </svg>
+                    ) : (
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 22a2.4 2.4 0 0 0 2.35-1.9h-4.7A2.4 2.4 0 0 0 12 22Zm7.2-6.35V11c0-1.55-.5-2.98-1.33-4.15L20.5 4.22 19.08 2.8 3.3 18.58 4.72 20l2.2-2.2H21V17.5l-1.8-1.85ZM6.8 15.18 16.55 5.43A7.15 7.15 0 0 0 4.8 11v4.18Z" />
+                      </svg>
+                    )}
+                  </span>
+                </button>
+              ) : null}
+            </nav>
+          </div>
+        ) : null}
+
+      {panel ? (
+        <aside className="frog-board" aria-label="Панель лягушки">
+          <div className="frog-board-head">
+            <h2>
+              {panel === "board"
+                ? "Топ давильщиков"
+                : panel === "gifts"
+                  ? "Мои подарки"
+                  : "Мои друзья"}
+            </h2>
+            <button type="button" className="frog-board-close" onClick={() => setPanel(null)}>
+              ✕
+            </button>
+          </div>
+
+          {panel !== "gifts" && !user ? (
+            <p className="frog-board-note">
+              Войдите, чтобы сохранить прогресс и попасть в рейтинг.{" "}
+              <button type="button" className="frog-board-link" onClick={() => requestLogin()}>
+                Войти
+              </button>
+            </p>
+          ) : null}
+
+          {panelLoading ? <p className="frog-board-note">Загружаем…</p> : null}
+          {panelError ? <p className="frog-board-error">{panelError}</p> : null}
+
+          {panel === "board" && board ? (
+            <>
+              <p className="frog-board-global">
+                Всего: {board.global_press_count} нажатий · {formatHold(board.global_hold_ms)}
+              </p>
+              <ol className="frog-board-list">
+                {board.entries.map((entry) => (
+                  <li key={entry.user_id} className={entry.is_me ? "is-me" : undefined}>
+                    <span className="frog-board-rank">{entry.rank}</span>
+                    <FrogBoardAvatar
+                      name={entry.display_name}
+                      photoUrl={entry.photo_url}
+                      userId={entry.user_id}
+                    />
+                    <span className="frog-board-name">
+                      {entry.display_name}
+                      <small>{entry.status.title}</small>
+                    </span>
+                    <span className="frog-board-score">
+                      {entry.score}
+                      <small>
+                        {entry.press_count} · {formatHold(entry.hold_ms)}
+                      </small>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : null}
+
+          {panel === "gifts" ? (
+            gifts.length === 0 ? (
+              <p className="frog-board-note">Пока пусто — подержите лягушку подольше.</p>
+            ) : (
+              <ul className="frog-gift-list">
+                {gifts.map((gift) => (
+                  <li key={gift.client_id}>
+                    <strong>
+                      {gift.partner ? `${gift.partner}: ` : ""}
+                      {gift.title}
+                    </strong>
+                    <code>{gift.promo_code}</code>
+                  </li>
+                ))}
+              </ul>
+            )
+          ) : null}
+
+          {panel === "friends" && user && friends ? (
+            <>
+              <p className="frog-board-global">
+                Ваша ссылка · {friends.referral_percent}% с заработков друзей
+                {friends.partner_referral_percent
+                  ? ` · ${friends.partner_referral_percent}% с пула состязания`
+                  : ""}{" "}
+                · всего {friends.total_referral_credits} кр.
+              </p>
+              <button type="button" className="frog-invite-btn" onClick={openShareModal}>
+                Пригласить друга
+              </button>
+              {friends.friends.length === 0 ? (
+                <p className="frog-board-note">Пока никого — поделитесь ссылкой.</p>
+              ) : (
+                <ol className="frog-board-list">
+                  {friends.friends.map((friend, idx) => (
+                    <li key={friend.user_id}>
+                      <span className="frog-board-rank">{idx + 1}</span>
+                      <span className="frog-board-name">
+                        {friend.display_name}
+                        <small>{friend.status.title}</small>
+                      </span>
+                      <span className="frog-board-score">
+                        {friend.frog_credits_earned} кр.
+                        <small>
+                          {friend.press_count} · {formatHold(friend.hold_ms)}
+                        </small>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </>
+          ) : null}
+
+          {panel === "friends" && !user ? (
+            <p className="frog-board-note">После регистрации здесь появятся ваши рефералы.</p>
+          ) : null}
+        </aside>
+      ) : null}
+
+      {shareOpen ? (
+        <div
+          className="frog-share-modal-root"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="frog-share-title"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="frog-share-modal-backdrop"
+            aria-label="Закрыть"
+            onClick={() => setShareOpen(false)}
+          />
+          <div className="frog-share-modal">
+            <div className="frog-share-modal-head">
+              <h2 id="frog-share-title">Поделиться</h2>
+              <button
+                type="button"
+                className="frog-share-modal-close"
+                aria-label="Закрыть"
+                onClick={() => setShareOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <p className="frog-share-modal-lead">
+              Отправьте ссылку на ваш профиль. Если друг откроет её и зарегистрируется — станет вашим
+              рефералом.
+            </p>
+            <div className="frog-share-link-box">
+              <code className="frog-share-link">{shareUrl}</code>
+              <button type="button" className="frog-share-copy" onClick={() => void copyShareLink()}>
+                {copied ? "Скопировано" : "Копировать"}
+              </button>
+            </div>
+            {!referralCode && user ? (
+              <p className="frog-share-note">Ссылка без кода — зайдите в «Друзья», код появится после синка.</p>
+            ) : null}
+            {!user ? (
+              <p className="frog-share-note">
+                Чтобы получать бонусы с рефералов,{" "}
+                <button type="button" className="link-button" onClick={() => requestLogin()}>
+                  войдите
+                </button>
+                .
+              </p>
+            ) : null}
+            <div className="frog-share-rules">
+              <h3>Что вы получаете</h3>
+              <ul>
+                <li>
+                  <strong>{referralPercent}%</strong> от кредитов, которые друг заработает удержанием лягушки.
+                </li>
+                <li>
+                  <strong>{partnerReferralPercent}%</strong> от раздачи пула, если друг создаст
+                  состязание и пул будет выплачен.
+                </li>
+              </ul>
+              <h3>Условия</h3>
+              <ul>
+                <li>Друг должен перейти именно по вашей ссылке (в ней код <code>ref</code>).</li>
+                <li>Реферал закрепляется один раз — при первой привязке к аккаунту.</li>
+                <li>Бонус с пула состязания начисляется после завершения, от фактически выплаченной суммы.</li>
+                <li>Свои действия сами себе рефералом не считаются.</li>
+              </ul>
+            </div>
+            <div className="frog-share-modal-actions">
+              {typeof navigator !== "undefined" && typeof navigator.share === "function" ? (
+                <button type="button" className="frog-share-primary" onClick={() => void onNativeShare()}>
+                  Отправить…
+                </button>
+              ) : null}
+              <button type="button" className="frog-share-secondary" onClick={() => setShareOpen(false)}>
+                Закрыть
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {resultOpen ? (
+        <div
+          className={`frog-sheet-root frog-result-sheet-root${resultClosing ? " is-closing" : ""}`}
+          role="presentation"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="frog-sheet-backdrop"
+            aria-label="Закрыть"
+            onClick={closeResultModal}
+          />
+          <div
+            className="frog-sheet frog-result-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="frog-result-title"
+            onAnimationEnd={onResultSheetAnimEnd}
+          >
+            <div className="frog-sheet-handle" aria-hidden />
+            <div className="frog-sheet-head">
+              <h2 id="frog-result-title">Ваш результат</h2>
+            </div>
+            <div className="frog-sheet-body frog-result-sheet-body">
+              <div ref={resultCardRef} className="frog-result-card">
+                <div className="frog-result-card-brand">
+                  {partnerName || live?.title || "Состязание"}
+                </div>
+                <div
+                  className="frog-result-card-avatar"
+                  style={{ background: cursorColor(String(user?.id ?? "guest")) }}
+                >
+                  {user?.telegram_photo_url ? (
+                    <img
+                      src={user.telegram_photo_url}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : null}
+                  <span className="frog-result-card-avatar-fallback" aria-hidden>
+                    {frogAvatarInitials(tugMeName)}
+                  </span>
+                </div>
+                <div className="frog-result-card-name">{tugMeName}</div>
+                <div className="frog-result-card-stats">
+                  <div className="frog-result-card-stat">
+                    <span className="frog-result-card-stat-label">Вклад</span>
+                    <strong className="frog-result-card-stat-value">{resultContributionLabel}</strong>
+                  </div>
+                  <div className="frog-result-card-stat">
+                    <span className="frog-result-card-stat-label">
+                      {contestSettled ? "Начисление" : "Ориентир."}
+                    </span>
+                    <strong className="frog-result-card-stat-value">{resultRewardLabel}</strong>
+                  </div>
+                </div>
+                {resultHoldLabel ? (
+                  <div className="frog-result-card-hold">{resultHoldLabel}</div>
+                ) : null}
+                <p className="frog-result-card-legal">
+                  Кр. — бонусные единицы, не деньги. Нельзя вывести; только покупки у партнёров.
+                </p>
+                {contestSettled ? (
+                  <a className="frog-result-spend-cta" href="/partners">
+                    Потратить бонусы у партнёров
+                  </a>
+                ) : (
+                  <p className="frog-result-card-hint">
+                    Итог зависит от времени всех участников и считается после завершения.
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                className="frog-result-share-btn"
+                disabled={resultShareBusy}
+                onClick={() => void shareResultNow()}
+              >
+                {resultShareBusy ? "Готовим…" : "Поделиться"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {inviteShareOpen ? (
+        <div
+          className={`frog-sheet-root frog-result-sheet-root${inviteShareClosing ? " is-closing" : ""}`}
+          role="presentation"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="frog-sheet-backdrop"
+            aria-label="Закрыть"
+            onClick={closeInviteShare}
+          />
+          <div
+            className="frog-sheet frog-invite-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="frog-invite-title"
+            onAnimationEnd={onInviteShareAnimEnd}
+          >
+            <div className="frog-sheet-handle" aria-hidden />
+            <div className="frog-sheet-head">
+              <h2 id="frog-invite-title">Поделиться</h2>
+            </div>
+            <div className="frog-sheet-body frog-invite-sheet-body">
+              <div ref={inviteCardRef} className="frog-invite-card">
+                <div
+                  className={`frog-invite-card-logo${partnerLogo ? " has-image" : ""}`}
+                  style={partnerLogo ? undefined : { background: "#ff7a18" }}
+                >
+                  {partnerLogo ? (
+                    <img src={partnerLogo} alt="" referrerPolicy="no-referrer" />
+                  ) : null}
+                  <span className="frog-invite-card-logo-fallback" aria-hidden>
+                    {partnerInitial(partnerName || live?.title || "С")}
+                  </span>
+                </div>
+                <div className="frog-invite-card-name">
+                  {partnerName || live?.title || "Состязание"}
+                </div>
+              </div>
+
+              <label className="frog-invite-field">
+                <span>Сообщение</span>
+                <textarea
+                  value={inviteShareText}
+                  onChange={(e) => setInviteShareText(e.target.value)}
+                  rows={4}
+                  maxLength={500}
+                />
+              </label>
+
+              <div className="frog-invite-link-box">
+                <code className="frog-invite-link">{frogGameShareUrl(partnerSlug, referralCode)}</code>
+                <button type="button" className="frog-invite-copy" onClick={() => void copyInviteLink()}>
+                  {inviteLinkCopied ? "Скопировано" : "Копировать ссылку"}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="frog-result-share-btn"
+                disabled={inviteShareBusy}
+                onClick={() => void shareInviteNow()}
+              >
+                {inviteShareBusy ? "Готовим…" : "Отправить"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

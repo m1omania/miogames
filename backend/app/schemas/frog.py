@@ -1,0 +1,300 @@
+from __future__ import annotations
+
+from datetime import datetime
+
+from pydantic import BaseModel, Field
+
+
+class FrogStatusOut(BaseModel):
+    id: str
+    title: str
+    description: str
+    min_score: int
+    next_id: str | None = None
+    next_title: str | None = None
+    next_min_score: int | None = None
+    progress: float = Field(ge=0, le=1)
+
+
+class FrogGiftIn(BaseModel):
+    client_id: str = Field(min_length=4, max_length=64)
+    title: str = Field(min_length=1, max_length=200)
+    partner: str = Field(default="", max_length=64)
+    promo_code: str = Field(default="", max_length=64)
+    kind: str = Field(default="promo", max_length=32)
+
+
+class FrogGiftOut(BaseModel):
+    id: int | None = None
+    client_id: str
+    title: str
+    partner: str
+    promo_code: str
+    kind: str
+    created_at: datetime | None = None
+
+
+class FrogScoreOut(BaseModel):
+    press_count: int
+    hold_ms: int
+    score: int
+    rank: int | None = None
+    status: FrogStatusOut
+    referral_code: str | None = None
+    frog_credits_earned: int = 0
+    credits_balance: int | None = None
+
+
+class FrogSyncIn(BaseModel):
+    presses_added: int = Field(default=0, ge=0, le=2_000)
+    hold_ms_added: int = Field(default=0, ge=0, le=3_600_000)
+    credits_added: int = Field(default=0, ge=0, le=200)
+    gifts: list[FrogGiftIn] = Field(default_factory=list, max_length=50)
+    ref_code: str | None = Field(default=None, max_length=32)
+    partner_slug: str | None = Field(default=None, max_length=80)
+
+
+class FrogLeaderboardEntryOut(BaseModel):
+    rank: int
+    user_id: int
+    display_name: str
+    photo_url: str | None = None
+    press_count: int
+    hold_ms: int
+    score: int
+    status: FrogStatusOut
+    is_me: bool = False
+    # Partner game board: hold share of total + estimated/settled credit reward
+    contribution_pct: float | None = None
+    estimated_share: float | None = None
+
+
+class FrogLeaderboardOut(BaseModel):
+    sort: str
+    entries: list[FrogLeaderboardEntryOut]
+    me: FrogScoreOut | None = None
+    global_press_count: int
+    global_hold_ms: int
+
+
+class FrogFriendOut(BaseModel):
+    user_id: int
+    display_name: str
+    press_count: int
+    hold_ms: int
+    frog_credits_earned: int
+    score: int
+    status: FrogStatusOut
+
+
+class FrogFriendsOut(BaseModel):
+    referral_code: str
+    referral_percent: int
+    partner_referral_percent: int = 5
+    friends: list[FrogFriendOut]
+    total_referral_credits: int
+
+
+class FrogPulseIn(BaseModel):
+    session_key: str = Field(min_length=4, max_length=64)
+    pressing: bool = False
+    hold_delta_ms: int = Field(default=0, ge=0, le=10_000)
+    display_name: str | None = Field(default=None, max_length=80)
+    # Normalized scene coords 0..1 (Figma-like remote cursors)
+    pointer_x: float | None = Field(default=None, ge=0, le=1)
+    pointer_y: float | None = Field(default=None, ge=0, le=1)
+
+
+class FrogPresserOut(BaseModel):
+    session_key: str
+    user_id: int | None = None
+    display_name: str
+    photo_url: str | None = None
+    is_me: bool = False
+    hold_ms: int = 0
+    estimated_share: float = 0
+    pointer_x: float | None = None
+    pointer_y: float | None = None
+
+
+class FrogParticipantOut(BaseModel):
+    user_id: int
+    display_name: str
+    photo_url: str | None = None
+    is_me: bool = False
+
+
+class FrogLiveOut(BaseModel):
+    week_key: str
+    pool_value: float
+    pressers_count: int
+    pressers: list[FrogPresserOut]
+    grow_per_presser_per_sec: float
+    deflate_per_sec: float
+    week_ends_at: datetime
+    min_hold_ms_for_payout: int
+    my_week_hold_ms: int = 0
+    eligible_for_payout: bool = False
+
+
+class FrogChatPostIn(BaseModel):
+    text: str = Field(min_length=1, max_length=400)
+    session_key: str | None = Field(default=None, max_length=64)
+    display_name: str | None = Field(default=None, max_length=80)
+
+
+class FrogChatMessageOut(BaseModel):
+    id: int
+    user_id: int | None = None
+    display_name: str
+    text: str
+    created_at: datetime
+    likes_count: int = 0
+    liked_by_me: bool = False
+    photo_url: str | None = None
+
+
+class FrogChatLikeIn(BaseModel):
+    session_key: str | None = Field(default=None, max_length=64)
+
+
+class FrogPartnerSlugCheckOut(BaseModel):
+    slug: str
+    available: bool
+
+
+FROG_PARTNER_THEMES = ("frog", "whale")
+
+
+class FrogPartnerCreateIn(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    description: str = Field(default="", max_length=1000)
+    theme: str = Field(default="frog", max_length=16)
+    pool_size: int = Field(ge=100, le=10_000_000)
+    guaranteed_amount: int = Field(default=0, ge=0)
+    entry_fee: int = Field(default=0, ge=0, le=100_000)
+    min_players: int = Field(default=1, ge=1, le=10_000)
+    max_players: int = Field(default=0, ge=0, le=100_000)
+    duration_days: int = Field(default=7, ge=1, le=90)
+    duration_minutes: int | None = Field(default=None, ge=1, le=90 * 24 * 60)
+    logo_url: str | None = Field(default=None, max_length=1024)
+    ref_code: str | None = Field(default=None, max_length=32)
+
+
+class FrogPartnerUpdateIn(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=120)
+    description: str | None = Field(default=None, max_length=1000)
+    duration_days: int | None = Field(default=None, ge=1, le=90)
+    entry_fee: int | None = Field(default=None, ge=0, le=100_000)
+
+
+class FrogPartnerOut(BaseModel):
+    id: int
+    name: str
+    slug: str
+    description: str
+    theme: str = "frog"
+    logo_url: str | None = None
+    pool_size: int
+    guaranteed_amount: int
+    guaranteed_unlocked: bool = False
+    entry_fee: int = 0
+    min_players: int = 1
+    max_players: int = 0
+    pool_value: float
+    status: str
+    ends_at: datetime
+    settled_at: datetime | None = None
+    created_at: datetime
+    url: str
+    owner_user_id: int
+    referral_bonus_credits: int = 0
+
+
+class FrogPartnerEnterOut(BaseModel):
+    entered: bool = True
+    entry_fee: int = 0
+    charged: int = 0
+    balance: int | None = None
+    pool_value: float
+
+
+class FrogPartnerPayoutOut(BaseModel):
+    user_id: int
+    display_name: str
+    payout_credits: int
+    is_me: bool = False
+
+
+class FrogPartnerLiveOut(BaseModel):
+    partner: FrogPartnerOut
+    pool_value: float
+    pool_size: int
+    guaranteed_amount: int
+    guaranteed_unlocked: bool = False
+    entry_fee: int = 0
+    pressers_count: int
+    pressers: list[FrogPresserOut]
+    participants_count: int = 0
+    participants: list[FrogParticipantOut] = []
+    grow_per_presser_per_sec: float
+    deflate_per_sec: float
+    ends_at: datetime
+    min_hold_ms_for_payout: int
+    my_hold_ms: int = 0
+    # Sum of hold time across the roster — the pool is split by this.
+    total_hold_ms: int = 0
+    # Общий вклад C = F − remaining (drain_only G1). Settled: sum of payouts.
+    total_estimated_share: float = 0
+    fund_mode: str = "drain_only"
+    drain_per_hold_sec: float = 0
+    eligible_for_payout: bool = False
+    estimated_share: float | None = None
+    my_entered: bool = False
+    notify_enabled: bool = False
+    sos_available_in_sec: int = 0
+    contribution_pct: float | None = None
+    status: str
+    payouts: list[FrogPartnerPayoutOut] = []
+
+
+class FrogPartnerNotifyIn(BaseModel):
+    enabled: bool
+
+
+class FrogPartnerNotifyOut(BaseModel):
+    enabled: bool
+    sos_available_in_sec: int = 0
+
+
+class FrogPartnerSosIn(BaseModel):
+    session_key: str = Field(default="", max_length=64)
+
+
+class FrogPartnerSosOut(BaseModel):
+    ok: bool = True
+    notified: int = 0
+    sos_available_in_sec: int = 0
+    notify_enabled: bool = True
+    chat: FrogChatMessageOut | None = None
+    bots_invited: int = 0
+
+
+class FrogPartnerPlayerOut(BaseModel):
+    user_id: int
+    display_name: str
+    photo_url: str | None = None
+    hold_ms: int = 0
+    contribution_pct: float | None = None
+    estimated_share: float | None = None
+    is_me: bool = False
+    is_bot: bool = False
+    profile_path: str
+
+
+class FrogPartnerPlayersOut(BaseModel):
+    partner_slug: str
+    partner_name: str
+    status: str
+    players: list[FrogPartnerPlayerOut]
+    players_count: int

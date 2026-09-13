@@ -1,0 +1,45 @@
+name: miogames
+
+services:
+  app:
+    build: .
+    container_name: miogames-app-1
+    restart: unless-stopped
+    env_file:
+      - .env.deploy
+    environment:
+      PYTHONUNBUFFERED: "1"
+      APP_ROLE: api
+      DATABASE_URL: sqlite:////data/miogames.db
+      CORS_ORIGINS: https://miogames.ru,https://www.miogames.ru
+      PUBLIC_BASE_URL: https://miogames.ru
+    volumes:
+      - miogames_data:/data
+    expose:
+      - "80"
+    networks:
+      - web
+
+  worker:
+    build: .
+    container_name: miogames-worker-1
+    restart: unless-stopped
+    env_file:
+      - .env.deploy
+    environment:
+      PYTHONUNBUFFERED: "1"
+      APP_ROLE: worker
+      DATABASE_URL: sqlite:////data/miogames.db
+      PUBLIC_BASE_URL: https://miogames.ru
+    volumes:
+      - miogames_data:/data
+    command: ["python", "-m", "app.worker"]
+    networks:
+      - web
+
+volumes:
+  miogames_data:
+
+networks:
+  web:
+    name: miogames_web

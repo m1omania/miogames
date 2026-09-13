@@ -1,0 +1,15 @@
+# Snippet for the host Caddy that already terminates TLS for skachuha.ru.
+# Add this site block (or merge into the existing Caddyfile) and reload Caddy.
+#
+# DNS: miogames.ru + www → same VPS IP as skachuha.ru
+
+miogames.ru, www.miogames.ru {
+	encode gzip
+	reverse_proxy miogames-app-1:80 {
+		transport http {
+			read_timeout 4m
+			write_timeout 4m
+			response_header_timeout 4m
+		}
+	}
+}
