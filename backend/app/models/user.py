@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
 DEFAULT_USER_ID = 1
-DEFAULT_USER_EMAIL = "local@pricewatch.local"
+DEFAULT_USER_EMAIL = "local@miogames.local"
 
 
 class User(Base):
@@ -37,10 +37,6 @@ class User(Base):
         nullable=False,
     )
 
-    watches: Mapped[list["Watch"]] = relationship(  # noqa: F821
-        "Watch",
-        back_populates="user",
-    )
     wallet: Mapped[Optional["CreditWallet"]] = relationship(  # noqa: F821
         "CreditWallet",
         back_populates="user",
