@@ -47,7 +47,7 @@ def _utcnow() -> datetime:
 
 def _partner_url(partner: FrogPartner) -> str:
     """Telegram Direct Link into the Miogames Mini App (opens contest via startapp)."""
-    bot = (get_settings().tg_bot_username or "").strip().lstrip("@") or "skachuha_bot"
+    bot = (get_settings().tg_bot_username or "").strip().lstrip("@") or "miogames_bot"
     slug = (partner.slug or "").strip().lower()
     # startapp allows A–Z a–z 0–9 _ - (≤64). Slugs already match.
     safe = "".join(ch for ch in slug if ch.isalnum() or ch in "-_")[:64]

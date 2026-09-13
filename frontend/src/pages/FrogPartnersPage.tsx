@@ -438,7 +438,7 @@ export function FrogPartnersPage({
                     autoFocus
                     maxLength={1000}
                     rows={6}
-                    placeholder={"@skachuha_bot — канал, где мы ловим\nпадения цен..."}
+                    placeholder={"@miogames_bot — канал / описание состязания"}
                   />
                 </label>
                 <p className="frog-contest-hint">

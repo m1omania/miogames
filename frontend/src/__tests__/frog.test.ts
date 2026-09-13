@@ -153,13 +153,13 @@ describe("partner rich text", () => {
   it("keeps newlines and linkifies urls and @handles", () => {
     const html = renderToStaticMarkup(
       createElement(PartnerRichText, {
-        text: "@skachuha_bot 🐸 line\nhttps://skachuha.ru/frog more",
+        text: "@miogames_bot 🐸 line\nhttps://miogames.ru more",
       }),
     );
     expect(html).toContain("<br/>");
-    expect(html).toContain('href="https://t.me/skachuha_bot"');
-    expect(html).toContain('href="https://skachuha.ru/frog"');
-    expect(html).toContain("@skachuha_bot");
+    expect(html).toContain('href="https://t.me/miogames_bot"');
+    expect(html).toContain('href="https://miogames.ru"');
+    expect(html).toContain("@miogames_bot");
   });
 });
 

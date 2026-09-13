@@ -721,7 +721,7 @@ export function formatWalletDelta(amount: number): string {
 }
 
 /** Telegram Direct Link Mini App (BotFather short_name). */
-export const TG_BOT_USERNAME = "skachuha_bot";
+export const TG_BOT_USERNAME = "miogames_bot";
 export const TG_MINIAPP_SHORT_NAME = "Miogames";
 export const TG_MINIAPP_URL = `https://t.me/${TG_BOT_USERNAME}/${TG_MINIAPP_SHORT_NAME}`;
 

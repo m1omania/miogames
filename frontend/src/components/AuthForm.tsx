@@ -171,7 +171,7 @@ export function AuthForm({
     const host = widgetRef.current;
     if (!host) return;
 
-    let botUsername = "skachuha_bot";
+    let botUsername = "miogames_bot";
     let cancelled = false;
 
     void (async () => {

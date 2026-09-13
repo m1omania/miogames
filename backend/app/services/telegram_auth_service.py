@@ -245,7 +245,7 @@ def login_with_widget(
 
 def public_bot_username(settings: Settings | None = None) -> str:
     cfg = settings or get_settings()
-    return (cfg.tg_bot_username or "").strip().lstrip("@") or "skachuha_bot"
+    return (cfg.tg_bot_username or "").strip().lstrip("@") or "miogames_bot"
 
 
 async def start_telegram_login(db: Session, *, settings: Settings | None = None) -> dict:
