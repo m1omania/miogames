@@ -65,7 +65,23 @@ async def ensure_web_app_menu_button(
                     f"https://api.telegram.org/bot{token}/getChatMenuButton"
                 )
                 got = check.json().get("result") if check.status_code == 200 else None
-                logger.info("Telegram Menu Button set to %s (get=%s)", base, got)
+                stored = ""
+                if isinstance(got, dict):
+                    wa = got.get("web_app") or {}
+                    if isinstance(wa, dict):
+                        stored = str(wa.get("url") or "")
+                # BotFather Direct Link short name forces Menu Button to t.me/<bot>/<name>
+                # → sheet/"page" mode. Main Mini App needs HTTPS URL like skachuha.ru.
+                if "/t.me/" in stored or stored.startswith("https://t.me/"):
+                    logger.warning(
+                        "Telegram Menu Button rewritten to Direct Link %s "
+                        "(delete BotFather Mini App short name; keep Main Mini App only). "
+                        "Wanted HTTPS %s",
+                        stored,
+                        base,
+                    )
+                else:
+                    logger.info("Telegram Menu Button set to %s (get=%s)", base, got)
                 return True
             logger.warning(
                 "Telegram setChatMenuButton failed status=%s body=%s",

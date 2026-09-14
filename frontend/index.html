@@ -30,31 +30,18 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <!--
-      Mini App boot (critical):
-      - Telegram already injects window.Telegram.WebApp in the WebView.
-      - NEVER block HTML on telegram.org — from RU networks that fetch hangs
-        and the launch splash stays up for many seconds (looks like a redirect loop).
-      - Call ready()+expand() ASAP. requestFullscreen after a short delay so
-        Menu Button (sheet) jumps to fullscreen like list «Open» / Main Mini App.
-      - Also retry on first gesture — some clients require user interaction.
-    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Nunito:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Telegram Mini App: same boot as Skachuha (sync script + expand/fullscreen).
+         Script is self-hosted so RU networks don't hang on telegram.org. -->
+    <script src="/telegram-web-app.js"></script>
     <script>
       (function () {
-        var fsTried = false;
-        function tryFullscreen(wa) {
-          if (!wa || fsTried) return;
-          try {
-            var okFs =
-              typeof wa.requestFullscreen === "function" &&
-              (!wa.isVersionAtLeast || wa.isVersionAtLeast("8.0"));
-            if (okFs && !wa.isFullscreen) {
-              fsTried = true;
-              wa.requestFullscreen();
-            }
-          } catch (e) {}
-        }
-        function boot() {
+        function maximize() {
           var wa = window.Telegram && window.Telegram.WebApp;
           if (!wa) return false;
           try {
@@ -67,27 +54,20 @@
           try {
             if (wa.expand) wa.expand();
           } catch (e) {}
+          try {
+            var okFs =
+              typeof wa.requestFullscreen === "function" &&
+              (!wa.isVersionAtLeast || wa.isVersionAtLeast("8.0"));
+            if (okFs && !wa.isFullscreen) wa.requestFullscreen();
+          } catch (e) {}
           return Boolean(wa.initData);
         }
-        boot();
-        setTimeout(boot, 50);
-        setTimeout(function () {
-          boot();
-          tryFullscreen(window.Telegram && window.Telegram.WebApp);
-        }, 350);
-        setTimeout(function () {
-          fsTried = false;
-          tryFullscreen(window.Telegram && window.Telegram.WebApp);
-        }, 900);
-
+        maximize();
+        setTimeout(maximize, 50);
+        setTimeout(maximize, 250);
+        setTimeout(maximize, 800);
         function onFirstGesture() {
-          var wa = window.Telegram && window.Telegram.WebApp;
-          if (!wa) return;
-          try {
-            if (wa.expand) wa.expand();
-          } catch (e) {}
-          fsTried = false;
-          tryFullscreen(wa);
+          maximize();
         }
         window.addEventListener("pointerdown", onFirstGesture, {
           capture: true,
@@ -99,38 +79,8 @@
           passive: true,
           once: true,
         });
-
-        // Async fallback for browser / older clients — never blocks parsing.
-        if (!(window.Telegram && window.Telegram.WebApp)) {
-          var s = document.createElement("script");
-          s.src = "https://telegram.org/js/telegram-web-app.js";
-          s.async = true;
-          s.onload = function () {
-            boot();
-            setTimeout(function () {
-              fsTried = false;
-              tryFullscreen(window.Telegram && window.Telegram.WebApp);
-            }, 350);
-          };
-          document.head.appendChild(s);
-        }
       })();
     </script>
-    <!-- Fonts: non-blocking (media=print trick). -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Nunito:wght@700;800;900&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Nunito:wght@700;800;900&display=swap"
-      />
-    </noscript>
   </head>
   <body>
     <div id="root"></div>

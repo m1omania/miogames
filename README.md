@@ -33,17 +33,23 @@ See `deploy/Caddyfile.miogames` and `deploy/CADDY.md`.
 
 ## Telegram URLs (не путать)
 
-| Где | Что ставить | Что открывается |
-|-----|-------------|-----------------|
-| **Direct Link → Web App URL** (BotFather → Configure Mini App → MioGames) | `https://miogames.ru/` | адрес приложения для Direct Link (лучше не использовать для шаринга) |
-| **Menu Button** | **`https://miogames.ru/`** (HTTPS, не `t.me/...`) | Mini App fullscreen (как «Open» в списке) |
-| **Ссылки в уведомлениях / шаринг** | `https://t.me/miogames_bot?startapp=<slug>` (**Main Mini App**, без `/MioGames`) | fullscreen Mini App |
-| **Кнопка «Открыть игру»** | `url` → тот же `t.me/miogames_bot?startapp=<slug>` | fullscreen Mini App (как ссылка) |
-| **`web_app` → `https://miogames.ru/...`** | — | ❌ sheet / «страница» |
-| **Обычный `https://miogames.ru/...` в тексте чата** | — | ❌ страница сайта / in-app browser |
-| ~~`t.me/miogames_bot/MioGames?...`~~ | — | ❌ sheet с шапкой «mini app» |
+Два разных режима Telegram:
 
-Коротко: и ссылка, и кнопка — только **`t.me/miogames_bot?startapp=…`**. Не `web_app` на сайт и не Direct Link `/MioGames`.
+| Ссылка | Режим | Как открывается |
+|--------|--------|-----------------|
+| `https://t.me/miogames_bot` или `…?startapp=…` | **Main Mini App** | приложение (как «Open» в списке) |
+| `https://t.me/miogames_bot/miogames` (short name) | **Direct Link** | «страница» / sheet с шапкой mini app |
+
+**Важно (BotFather):** если создан Direct Link с short name `miogames`, Telegram **переписывает** Menu Button на `t.me/miogames_bot/miogames`, даже если через API ставишь `https://miogames.ru/`. У Скачухи Menu Button остаётся `https://skachuha.ru/`, потому что Direct Link там нет.
+
+**Что сделать:** BotFather → `@miogames_bot` → Mini Apps → **удалить** Direct Link `miogames` / `MioGames`. Оставить только **Main Mini App** (`https://miogames.ru/`). Потом Menu Button снова поставить на `https://miogames.ru/` (или дождаться рестарта worker — он вызывает `setChatMenuButton`).
+
+| Где | Что ставить |
+|-----|-------------|
+| **Main Mini App** (BotFather) | `https://miogames.ru/` |
+| **Menu Button** | `https://miogames.ru/` (не `t.me/.../miogames`) |
+| **Уведомления / шаринг / «Открыть игру»** | `https://t.me/miogames_bot?startapp=<slug>` |
+| ❌ Direct Link `/miogames` | не создавать / удалить — ломает Menu Button в «страницу» |
 
 ## Env
 
