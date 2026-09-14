@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { fetchMe, loginTelegramWebApp, logout, pollTelegramLogin } from "./api/client";
+import { fetchMe, logout, pollTelegramLogin } from "./api/client";
 import {
   clearAuth,
   getStoredToken,
@@ -20,8 +20,9 @@ import {
   prepareTelegramMiniApp,
   readTelegramLoginCodeFromUrl,
 } from "./lib/telegram";
-import { MiogamesProfilePage } from "./pages/MiogamesProfilePage";
+import { isTelegramClientLikely, trySilentTelegramLogin } from "./lib/telegramAuth";
 import { MiogamesMyGamesPage } from "./pages/MiogamesMyGamesPage";
+import { LabSkachuhaFrogPage } from "./pages/LabSkachuhaFrogPage";
 
 function normalizePath(pathname: string): string {
   if (!pathname || pathname === "/") return "/";
@@ -54,6 +55,7 @@ function parseFrogPartnerRoute(path: string): string | null {
     "api",
     "assets",
     "bots",
+    "lab",
   ]);
   const root = path.match(/^\/([^/]+)$/);
   if (root) {
@@ -82,6 +84,7 @@ function parseFrogPlayersRoute(path: string): string | null {
     "api",
     "assets",
     "bots",
+    "lab",
   ]);
   if (reserved.has(slug.toLowerCase())) return null;
   return slug;
@@ -95,10 +98,12 @@ export default function App() {
   });
   const [user, setUser] = useState<AuthUser | null>(() => getStoredUser());
   const [contestCreateOpen, setContestCreateOpen] = useState(false);
+  // Until silent Telegram login finishes — avoid flashing email registration UI.
+  const [authBooting, setAuthBooting] = useState(() => isTelegramClientLikely());
 
   // Set document title
   useEffect(() => {
-    document.title = "Miogames";
+    document.title = "MioGames";
   }, []);
 
   useEffect(() => {
@@ -106,7 +111,7 @@ export default function App() {
     const startSlug = applyTelegramMiogamesStartParam();
     if (startSlug) setPath(`/${startSlug}`);
     else setPath(pathFromLocation());
-    if (mightBeTelegramMiniApp()) {
+    if (mightBeTelegramMiniApp() || isTelegramClientLikely()) {
       armTelegramFullscreenOnGesture();
       void prepareTelegramMiniApp();
     }
@@ -157,11 +162,14 @@ export default function App() {
     };
   }, []);
 
-  // Mini App / Telegram return: auto-login via initData and/or ?tg_login= code from bot button.
+  // Mini App: silent login via initData (no register buttons). Also ?tg_login= from bot.
   useEffect(() => {
     const loginCode = readTelegramLoginCodeFromUrl();
-    const maybeMiniApp = mightBeTelegramMiniApp();
-    if (!loginCode && !maybeMiniApp) return;
+    const inTelegram = isTelegramClientLikely() || mightBeTelegramMiniApp();
+    if (!loginCode && !inTelegram) {
+      setAuthBooting(false);
+      return;
+    }
     let cancelled = false;
     void (async () => {
       try {
@@ -179,17 +187,17 @@ export default function App() {
             return;
           }
         }
-        if (!maybeMiniApp) return;
-        const wa = await prepareTelegramMiniApp();
-        if (cancelled) return;
+        if (!inTelegram) return;
         const startSlug = applyTelegramMiogamesStartParam();
         if (startSlug) setPath(`/${startSlug}`);
         else setPath(pathFromLocation());
-        if (!wa?.initData) return;
-        const result = await loginTelegramWebApp(wa.initData);
-        if (!cancelled) setUser(result.user);
+        // Already have a session — still refresh identity from Telegram when possible.
+        const next = await trySilentTelegramLogin();
+        if (!cancelled && next) setUser(next);
       } catch {
-        /* stay guest; user can open Auth manually */
+        /* stay guest; Mini App can retry via AuthForm */
+      } finally {
+        if (!cancelled) setAuthBooting(false);
       }
     })();
     return () => {
@@ -246,12 +254,7 @@ export default function App() {
   }
 
   function withFrogShell(node: ReactNode) {
-    return withAuthGate(
-      <>
-        {node}
-        {renderContestCreateOverlay()}
-      </>,
-    );
+    return withAuthGate(node);
   }
 
   async function onLogout() {
@@ -264,11 +267,47 @@ export default function App() {
     navigate(user ? "/games" : "/");
   }
 
+  function goGamesFromContest(slug: string) {
+    const s = (slug || "").trim();
+    if (user && s) {
+      navigate(`/games?from=${encodeURIComponent(s)}`);
+      return;
+    }
+    goHome();
+  }
+
+  function gamesFromSlug(): string | null {
+    const from = new URLSearchParams(window.location.search).get("from")?.trim() || "";
+    return /^[a-z0-9][a-z0-9-]{0,79}$/i.test(from) ? from : null;
+  }
+
   function withAuthGate(node: ReactNode) {
     return (
       <AuthGateProvider user={user} onAuthenticated={setUser}>
         {node}
+        {renderContestCreateOverlay()}
       </AuthGateProvider>
+    );
+  }
+
+  function renderTelegramBoot() {
+    return withAuthGate(
+      <main className="app miogames-tg-boot" aria-busy="true" aria-label="Вход через Telegram">
+        <img
+          className="miogames-tg-boot-logo"
+          src="/mio-games-logo.png"
+          alt=""
+          width={96}
+          height={86}
+          draggable={false}
+        />
+        <div className="auth-loading-dots" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </div>
+        <p className="miogames-tg-boot-text">Входим через Telegram…</p>
+      </main>,
     );
   }
 
@@ -288,12 +327,13 @@ export default function App() {
       return withAuthGate(
         <MiogamesMyGamesPage
           user={user}
-          onBack={() => navigate("/")}
+          fromSlug={gamesFromSlug()}
           onOpenGame={(slug) => navigate(`/${slug}`)}
           onCreateGame={() => openContestCreate()}
         />,
       );
     }
+    if (authBooting) return renderTelegramBoot();
     return withAuthGate(
       <main className="app">
         <AuthPage
@@ -303,6 +343,20 @@ export default function App() {
           }}
         />
       </main>,
+    );
+  }
+
+  // While Telegram identity is resolving, keep contest shells mounted but hide auth flash.
+  if (authBooting && !user && isTelegramClientLikely()) {
+    return renderTelegramBoot();
+  }
+
+  // Lab: Skachuha frog squeeze reference (pricewatch @ 48d7c9d).
+  if (path === "/lab/skachuha-frog" || path === "/lab/frog") {
+    return (
+      <LabSkachuhaFrogPage
+        onBack={() => navigate(user ? "/games" : "/")}
+      />
     );
   }
 
@@ -318,11 +372,12 @@ export default function App() {
       <MiogamesContestPage
         user={user}
         partnerSlug={MIOGAMES_GAME_SLUG}
-        onBack={goHome}
-        onOpenProfile={() => navigate("/profile")}
+        onBack={() => goGamesFromContest(MIOGAMES_GAME_SLUG)}
         onOpenPartners={() => openContestCreate(MIOGAMES_GAME_SLUG)}
         onOpenPartner={(slug) => navigate(`/${slug}`)}
         onOpenUserProfile={(id) => navigate(`/u/${id}`)}
+        onLogout={user ? () => void onLogout() : undefined}
+        onUserChange={setUser}
       />,
     );
   }
@@ -335,11 +390,12 @@ export default function App() {
       <MiogamesContestPage
         user={user}
         partnerSlug={slug}
-        onBack={goHome}
-        onOpenProfile={() => navigate("/profile")}
+        onBack={() => goGamesFromContest(slug)}
         onOpenPartners={() => openContestCreate(slug)}
         onOpenPartner={(s) => navigate(`/${s}`)}
         onOpenUserProfile={(id) => navigate(`/u/${id}`)}
+        onLogout={user ? () => void onLogout() : undefined}
+        onUserChange={setUser}
       />,
     );
   }
@@ -356,11 +412,12 @@ export default function App() {
       <MiogamesContestPage
         user={user}
         partnerSlug={miogamesPlayersSlug}
-        onBack={goHome}
-        onOpenProfile={() => navigate("/profile")}
+        onBack={() => goGamesFromContest(miogamesPlayersSlug)}
         onOpenPartners={() => openContestCreate(miogamesPlayersSlug)}
         onOpenPartner={(slug) => navigate(`/${slug}`)}
         onOpenUserProfile={(id) => navigate(`/u/${id}`)}
+        onLogout={user ? () => void onLogout() : undefined}
+        onUserChange={setUser}
         initialSheet="players"
       />,
     );
@@ -373,11 +430,12 @@ export default function App() {
       <MiogamesContestPage
         user={user}
         partnerSlug={miogamesPartnerSlug}
-        onBack={goHome}
-        onOpenProfile={() => navigate("/profile")}
+        onBack={() => goGamesFromContest(miogamesPartnerSlug)}
         onOpenPartners={() => openContestCreate(miogamesPartnerSlug)}
         onOpenPartner={(slug) => navigate(`/${slug}`)}
         onOpenUserProfile={(id) => navigate(`/u/${id}`)}
+        onLogout={user ? () => void onLogout() : undefined}
+        onUserChange={setUser}
       />,
     );
   }
@@ -399,22 +457,31 @@ export default function App() {
     return withAuthGate(
       <MiogamesMyGamesPage
         user={user}
-        onBack={() => navigate("/")}
+        fromSlug={gamesFromSlug()}
         onOpenGame={(slug) => navigate(`/${slug}`)}
         onCreateGame={() => openContestCreate()}
       />,
     );
   }
 
-  // /profile or /balance → minimal wallet page
+  // /profile or /balance → contest shell with profile bottom sheet
   if (path === "/profile" || path === "/balance") {
-    return withAuthGate(
-      <MiogamesProfilePage
+    if (typeof window !== "undefined") {
+      const search = window.location.search;
+      const hash = window.location.hash;
+      window.history.replaceState({}, "", `${MIOGAMES_GAME_PATH}${search}${hash}`);
+    }
+    return withFrogShell(
+      <MiogamesContestPage
         user={user}
-        onBack={goHome}
-        onOpenFrog={goHome}
+        partnerSlug={MIOGAMES_GAME_SLUG}
+        onBack={() => goGamesFromContest(MIOGAMES_GAME_SLUG)}
+        onOpenPartners={() => openContestCreate(MIOGAMES_GAME_SLUG)}
+        onOpenPartner={(slug) => navigate(`/${slug}`)}
+        onOpenUserProfile={(id) => navigate(`/u/${id}`)}
         onLogout={user ? () => void onLogout() : undefined}
         onUserChange={setUser}
+        initialSheet="profile"
       />,
     );
   }

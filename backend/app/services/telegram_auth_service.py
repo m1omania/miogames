@@ -180,6 +180,9 @@ def login_with_webapp_init_data(
     from app.services.telegram_avatar_service import refresh_telegram_avatar
 
     user = refresh_telegram_avatar(db, user)
+    from app.services.credits_service import ensure_skachuha_ledger
+
+    ensure_skachuha_ledger(db, user, settings=cfg)
     token = create_session(db, user, settings=cfg)
     return user, token
 
@@ -239,6 +242,9 @@ def login_with_widget(
     from app.services.telegram_avatar_service import refresh_telegram_avatar
 
     user = refresh_telegram_avatar(db, user)
+    from app.services.credits_service import ensure_skachuha_ledger
+
+    ensure_skachuha_ledger(db, user, settings=cfg)
     token = create_session(db, user, settings=cfg)
     return user, token
 
@@ -347,6 +353,9 @@ def complete_telegram_login(
     from app.services.telegram_avatar_service import refresh_telegram_avatar
 
     user = refresh_telegram_avatar(db, user)
+    from app.services.credits_service import ensure_skachuha_ledger
+
+    ensure_skachuha_ledger(db, user, settings=cfg)
     token = create_session(db, user, settings=cfg)
     row.session_token = token
     row.user_id = user.id

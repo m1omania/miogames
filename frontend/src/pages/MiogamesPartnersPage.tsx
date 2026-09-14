@@ -9,6 +9,7 @@ import {
 import { MiogamesContestTerms } from "../components/MiogamesContestTerms";
 import type { AuthUser } from "../lib/auth";
 import { useAuthGate } from "../lib/authGate";
+import { isMiogamesWebBrowser } from "../lib/telegramAuth";
 import {
   DEFAULT_DRAIN_DENSITY,
   MIOGAMES_GUARANTEED_FLOOR_ENABLED,
@@ -25,6 +26,9 @@ import { slugifyContestName } from "../lib/slugify";
 
 const MIN_POOL = 100;
 const MAX_POOL = 10_000_000;
+/** Keep in sync with backend LOGO_MAX_BYTES. */
+const LOGO_MAX_BYTES = 2 * 1024 * 1024;
+const LOGO_ACCEPT = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 /** Presets in hours (backend accepts duration_minutes up to 90 days). */
 const DURATION_HOUR_PRESETS = [1, 3, 6, 12, 24, 72, 168, 336, 720] as const;
 const DEFAULT_DURATION_HOURS = 168; // 7 days
@@ -85,9 +89,12 @@ export function MiogamesPartnersPage({
   onBack?: () => void;
   onOpen: (slug: string) => void;
 }) {
-  const { openAuth } = useAuthGate();
+  const { openAuth, requireAuth } = useAuthGate();
+  const webAuthUi = isMiogamesWebBrowser();
   const requestLogin = (reason?: string) => {
-    openAuth(reason?.trim() || "Войдите, чтобы создать состязание");
+    const msg = reason?.trim() || "Войдите, чтобы создать состязание";
+    if (webAuthUi) openAuth(msg);
+    else requireAuth({ reason: msg });
   };
   const [stepIndex, setStepIndex] = useState(0);
   const [theme, setTheme] = useState<SqueezeTheme>("frog");
@@ -142,7 +149,7 @@ export function MiogamesPartnersPage({
     const unlock = lockDocumentScroll();
     return () => {
       unlock();
-      document.title = "Скачуха — хватит платить больше";
+      document.title = "MioGames";
       resetMobileViewport();
     };
   }, []);
@@ -221,6 +228,28 @@ export function MiogamesPartnersPage({
       return pool >= MIN_POOL && pool <= MAX_POOL;
     }
     return true;
+  }
+
+  function onLogoPick(file: File | null, input?: HTMLInputElement | null) {
+    setError(null);
+    if (!file) {
+      setLogoFile(null);
+      return;
+    }
+    const type = (file.type || "").split(";")[0].trim().toLowerCase();
+    if (type && !LOGO_ACCEPT.has(type)) {
+      setLogoFile(null);
+      if (input) input.value = "";
+      setError("Логотип: JPEG, PNG, WebP или GIF");
+      return;
+    }
+    if (file.size > LOGO_MAX_BYTES) {
+      setLogoFile(null);
+      if (input) input.value = "";
+      setError("Логотип до 2 МБ");
+      return;
+    }
+    setLogoFile(file);
   }
 
   function goNext() {
@@ -358,9 +387,22 @@ export function MiogamesPartnersPage({
             <p className="miogames-contest-lead">
               Чтобы создать состязание, войдите в аккаунт.
             </p>
-            <button type="button" className="primary-button" onClick={() => requestLogin()}>
-              Войти
-            </button>
+            {webAuthUi ? (
+              <>
+                <button type="button" className="primary-button" onClick={() => requestLogin()}>
+                  Войти
+                </button>
+                <p className="miogames-contest-lead" style={{ marginTop: 12 }}>
+                  <a href="/login" className="miogames-board-link">
+                    Страница авторизации
+                  </a>
+                </p>
+              </>
+            ) : (
+              <p className="miogames-contest-lead">
+                В Telegram вход автоматический — подождите или перезапустите игру из бота.
+              </p>
+            )}
           </div>
         ) : (
           <form
@@ -471,11 +513,13 @@ export function MiogamesPartnersPage({
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp,image/gif"
-                      onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)}
+                      onChange={(e) => onLogoPick(e.target.files?.[0] ?? null, e.target)}
                     />
                   </div>
                 </label>
-                <p className="miogames-contest-hint">Необязательно — можно пропустить.</p>
+                <p className="miogames-contest-hint">
+                  Необязательно — можно пропустить. До 2 МБ (JPEG, PNG, WebP, GIF).
+                </p>
               </>
             ) : null}
 
@@ -606,29 +650,26 @@ export function MiogamesPartnersPage({
             ) : null}
 
             {step.id === "duration" ? (
-              <>
+              <div className="miogames-contest-duration">
                 <p className="miogames-contest-lead">Сколько длится состязание?</p>
-                <fieldset>
-                  <legend>Срок</legend>
-                  <div className="miogames-partner-pools miogames-partner-pools--hours">
-                    {DURATION_HOUR_PRESETS.map((hours) => (
-                      <label
-                        key={hours}
-                        className={durationHours === hours ? "is-active" : undefined}
-                      >
-                        <input
-                          type="radio"
-                          name="duration"
-                          checked={durationHours === hours}
-                          onChange={() => setDurationHours(hours)}
-                        />
-                        {durationHoursLabel(hours)}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <label>
-                  Или своё число часов
+                <div
+                  className="miogames-partner-pools miogames-partner-pools--hours"
+                  role="group"
+                  aria-label="Срок"
+                >
+                  {DURATION_HOUR_PRESETS.map((hours) => (
+                    <button
+                      key={hours}
+                      type="button"
+                      className={durationHours === hours ? "is-active" : undefined}
+                      onClick={() => setDurationHours(hours)}
+                    >
+                      {durationHoursLabel(hours)}
+                    </button>
+                  ))}
+                </div>
+                <label className="miogames-contest-inline-label">
+                  <span>Свои часы</span>
                   <input
                     type="number"
                     min={1}
@@ -638,13 +679,14 @@ export function MiogamesPartnersPage({
                   />
                 </label>
                 <p className="miogames-contest-hint">
-                  От 1 часа до {MAX_DURATION_HOURS} ч ({Math.floor(MAX_DURATION_HOURS / 24)} дней).
-                  Сейчас: <strong>{durationHoursLabel(durationHours)}</strong>.
+                  1–{MAX_DURATION_HOURS} ч · сейчас <strong>{durationHoursLabel(durationHours)}</strong>
                 </p>
                 <div className="miogames-contest-calc" aria-label="Метрики темпа">
-                  <p className="miogames-contest-lead">Оценка темпа выкачки</p>
-                  <label>
-                    Игроков жмут одновременно
+                  <p className="miogames-contest-lead miogames-contest-lead--sub">
+                    Оценка темпа выкачки
+                  </p>
+                  <label className="miogames-contest-inline-label">
+                    <span>Игроков одновременно</span>
                     <input
                       type="number"
                       min={1}
@@ -669,7 +711,7 @@ export function MiogamesPartnersPage({
                       </button>
                     ))}
                   </div>
-                  <ul className="miogames-contest-summary">
+                  <ul className="miogames-contest-summary miogames-contest-summary--dense">
                     <li>
                       <span>Можно вынуть</span>
                       <strong>{formatCreditsAmount(drainPreview.pumpable)} кр.</strong>
@@ -699,7 +741,7 @@ export function MiogamesPartnersPage({
                       <strong>{formatDrainDurationHours(drainPreview.wallHoursToEmpty)}</strong>
                     </li>
                     <li>
-                      <span>Если жмут поровну</span>
+                      <span>Если играют поровну</span>
                       <strong>
                         ~{formatCreditsAmount(Math.round(drainPreview.equalShareCredits * 10) / 10)}{" "}
                         кр. ({drainPreview.equalSharePct < 10
@@ -709,8 +751,10 @@ export function MiogamesPartnersPage({
                       </strong>
                     </li>
                   </ul>
-                  <p className="miogames-contest-lead miogames-contest-lead--sub">Сколько людей → сколько времени</p>
-                  <ul className="miogames-contest-summary miogames-contest-summary--compact">
+                  <p className="miogames-contest-lead miogames-contest-lead--sub">
+                    Сколько людей → сколько времени
+                  </p>
+                  <ul className="miogames-contest-summary miogames-contest-summary--compact miogames-contest-summary--dense">
                     {drainScenarios.map((row) => (
                       <li
                         key={row.pressers}
@@ -724,10 +768,10 @@ export function MiogamesPartnersPage({
                   <p className="miogames-contest-hint">
                     Один нон-стоп вынимает банк за ~{formatDrainDurationHours(drainPreview.holdHoursToEmpty)}{" "}
                     (это {Math.round(DEFAULT_DRAIN_DENSITY * 100)}% срока). N игроков — в N раз быстрее.
-                    Делят общий вклад по времени жатия.
+                    Делят общий вклад по времени в игре.
                   </p>
                 </div>
-                <ul className="miogames-contest-summary">
+                <ul className="miogames-contest-summary miogames-contest-summary--dense">
                   <li>
                     <span>Герой</span>
                     <strong>{THEME_LABEL[theme]}</strong>
@@ -761,7 +805,7 @@ export function MiogamesPartnersPage({
                     </strong>
                   </li>
                 </ul>
-              </>
+              </div>
             ) : null}
 
             {error ? <p className="error-message">{error}</p> : null}

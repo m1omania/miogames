@@ -76,9 +76,9 @@ _RESERVED_SLUGS = frozenset(
     }
 )
 
-SITE_NAME = "Скачуха"
+SITE_NAME = "MioGames"
 DEFAULT_DESCRIPTION = (
-    "Следите за ценами на маркетплейсах, собирайте подборки и ловите скидки."
+    "MioGames — игровые турниры. Соревнуйся, зарабатывай, веселись!"
 )
 # Absolute path under the static frontend; JPEG/PNG for Telegram compatibility.
 DEFAULT_OG_IMAGE = "/S-LG.png"
@@ -378,14 +378,14 @@ def _partner_og(db: Session, slug: str, origin: str) -> OgPage | None:
 
     name = (partner.name or key).strip() or key
     url = f"{origin}/{partner.slug}"
-    title = f"{name} · лягушка · {SITE_NAME}"
+    title = f"{SITE_NAME} · {name}"
     desc = (partner.description or "").strip()
     if not desc:
         pool = int(partner.pool_size or 0)
         desc = (
-            f"Жми лягушку в «{name}» — общий счёт до {pool} ₽. Залетай, пока не сдулся!"
+            f"Играй в «{name}» на MioGames — общий счёт до {pool} кр. Залетай!"
             if pool > 0
-            else f"Жми лягушку в «{name}» на Скачухе."
+            else f"Играй в «{name}» на MioGames."
         )
     else:
         desc = desc[:240]

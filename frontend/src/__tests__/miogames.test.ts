@@ -80,14 +80,16 @@ describe("miogames credits from hold", () => {
     expect(formatCreditsTugPair(100, 0)).toEqual(["100", "000"]);
     expect(formatCreditsTugPair(100, 0, { decimals: true })).toEqual(["100.0", "000.0"]);
     expect(formatCreditsTugPair(100, 0, { decimals: false })).toEqual(["100", "000"]);
-    expect(tugBarVisualPct(0.2)).toBe(2);
-    expect(tugBarVisualPct(5)).toBe(50);
+    expect(tugBarVisualPct(0.2)).toBe(0.2);
+    expect(tugBarVisualPct(5)).toBe(5);
+    expect(tugBarVisualPct(4.9)).toBe(4.9);
     expect(tugBarVisualPct(100)).toBe(100);
     const fund50 = tugBarFundLayout({ contribution: 10, fund: 100, floor: 50 });
     expect(fund50.floorMarkPct).toBe(50);
-    expect(fund50.fillPct).toBeLessThanOrEqual(50);
-    const fund0 = tugBarFundLayout({ contribution: 50, fund: 100, floor: 0 });
+    expect(fund50.fillPct).toBe(10); // 10 of 50 pumpable → 20% of pumpable span → 10% of full bar
+    const fund0 = tugBarFundLayout({ contribution: 4.9, fund: 100, floor: 0 });
     expect(fund0.floorMarkPct).toBeNull();
+    expect(fund0.fillPct).toBe(4.9);
   });
 
   it("estimates drain time for N simultaneous pressers", () => {

@@ -19,6 +19,8 @@ services:
       - "80"
     networks:
       - web
+      # Same network as pricewatch-caddy so Host miogames.ru reverse_proxy works after recreate.
+      - pricewatch_web
 
   worker:
     build: .
@@ -43,3 +45,6 @@ volumes:
 networks:
   web:
     name: miogames_web
+  pricewatch_web:
+    external: true
+    name: pricewatch_web

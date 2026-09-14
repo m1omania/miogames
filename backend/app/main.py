@@ -32,7 +32,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="Miogames API",
-    description="Miogames - игровые турниры с лягушатами",
+    description="MioGames — игровые турниры",
     version="0.1.0",
     lifespan=lifespan,
 )
@@ -87,7 +87,22 @@ async def spa_fallback(full_path: str):
     if STATIC_DIR.is_dir():
         candidate = STATIC_DIR / full_path
         if full_path and candidate.is_file():
-            return FileResponse(candidate)
+            suffix = candidate.suffix.lower()
+            media = {
+                ".webp": "image/webp",
+                ".png": "image/png",
+                ".jpg": "image/jpeg",
+                ".jpeg": "image/jpeg",
+                ".svg": "image/svg+xml",
+                ".gif": "image/gif",
+                ".ico": "image/x-icon",
+                ".js": "text/javascript",
+                ".css": "text/css",
+                ".json": "application/json",
+                ".woff2": "font/woff2",
+                ".woff": "font/woff",
+            }.get(suffix)
+            return FileResponse(candidate, media_type=media) if media else FileResponse(candidate)
         index = STATIC_DIR / "index.html"
         if index.is_file():
             return FileResponse(
@@ -99,6 +114,6 @@ async def spa_fallback(full_path: str):
             )
 
     return HTMLResponse(
-        content="<!doctype html><title>Miogames</title><p>Miogames</p>",
+        content="<!doctype html><title>MioGames</title><p>MioGames</p>",
         status_code=404,
     )

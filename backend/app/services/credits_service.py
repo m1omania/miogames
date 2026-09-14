@@ -1,4 +1,4 @@
-"""Credits wallet: buy packs, spend on price checks (per user)."""
+"""Credits wallet — Telegram users use Skachuha as shared ledger."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from app.config import Settings, get_settings
 from app.models.credits import CreditTransaction, CreditWallet
 from app.models.user import User
 from app.schemas.credits import CreditPack
+from app.services import skachuha_credits_bridge as bridge
 from app.services.user_service import _ensure_user_wallet
 
 # Demo packs — payment is stubbed (instant credit).
@@ -37,10 +38,10 @@ REASON_LABELS_RU: dict[str, str] = {
     "predict_refund": "Прогноз: возврат",
     "widget_compare": "Виджет сравнения",
     "alternatives_discover": "Поиск аналогов",
-    "miogames_squeeze": "Лягушка-антистресс",
-    "miogames_referral": "Реферал лягушки",
+    "miogames_squeeze": "Участие в игре",
+    "miogames_referral": "Реферал",
     "miogames_partner_referral": "Реферал партнёра",
-    "miogames_week_pool": "Общий счёт лягушки",
+    "miogames_week_pool": "Общий счёт недели",
     "miogames_partner_pool": "Награда состязания",
     "miogames_partner_squeeze": "Состязание",
     "miogames_contest_create": "Создание состязания",
@@ -66,7 +67,85 @@ def ensure_wallet(
     return _ensure_user_wallet(db, user, cfg, create_bonus=False)
 
 
+def _telegram_id(user: User) -> str | None:
+    cid = (getattr(user, "telegram_chat_id", None) or "").strip()
+    return cid or None
+
+
+def _use_bridge(user: User, settings: Settings | None = None) -> bool:
+    return bool(_telegram_id(user) and bridge.bridge_enabled(settings))
+
+
+def _mirror_balance(
+    db: Session,
+    user: User,
+    *,
+    remote_balance: int,
+    amount: int | None = None,
+    reason: str | None = None,
+    note: str | None = None,
+    watch_id: int | None = None,
+    write_tx: bool = False,
+) -> CreditWallet:
+    wallet = ensure_wallet(db, user)
+    wallet.balance = int(remote_balance)
+    if write_tx and amount is not None and reason:
+        db.add(
+            CreditTransaction(
+                wallet_id=wallet.id,
+                amount=int(amount),
+                balance_after=int(remote_balance),
+                reason=reason,
+                note=note,
+                watch_id=watch_id,
+            )
+        )
+    db.commit()
+    db.refresh(wallet)
+    return wallet
+
+
+def sync_from_skachuha(db: Session, user: User, settings: Settings | None = None) -> CreditWallet:
+    """Pull shared balance into local mirror (best-effort)."""
+    cfg = settings or get_settings()
+    tid = _telegram_id(user)
+    if not tid or not bridge.bridge_enabled(cfg):
+        return ensure_wallet(db, user, cfg)
+    remote = bridge.get_balance(telegram_chat_id=tid, settings=cfg)
+    if remote is None:
+        return ensure_wallet(db, user, cfg)
+    return _mirror_balance(db, user, remote_balance=remote.balance)
+
+
+def ensure_skachuha_ledger(db: Session, user: User, settings: Settings | None = None) -> None:
+    """Create/find Skachuha wallet for this Telegram user."""
+    cfg = settings or get_settings()
+    tid = _telegram_id(user)
+    if not tid or not bridge.bridge_enabled(cfg):
+        return
+    remote = bridge.ensure(
+        telegram_chat_id=tid,
+        display_name=user.display_name,
+        telegram_username=user.telegram_username,
+        telegram_photo_url=user.telegram_photo_url,
+        settings=cfg,
+    )
+    if remote is not None:
+        _mirror_balance(db, user, remote_balance=remote.balance)
+
+
 def get_balance(db: Session, user: User) -> int:
+    cfg = get_settings()
+    if _use_bridge(user, cfg):
+        try:
+            remote = bridge.get_balance(telegram_chat_id=_telegram_id(user) or "", settings=cfg)
+            if remote is not None:
+                _mirror_balance(db, user, remote_balance=remote.balance)
+                return remote.balance
+        except HTTPException:
+            raise
+        except Exception:
+            pass
     return ensure_wallet(db, user).balance
 
 
@@ -90,7 +169,32 @@ def _apply(
     reason: str,
     note: str | None = None,
     watch_id: int | None = None,
+    idempotency_key: str | None = None,
 ) -> CreditWallet:
+    cfg = get_settings()
+    if _use_bridge(user, cfg):
+        remote = bridge.adjust(
+            telegram_chat_id=_telegram_id(user) or "",
+            amount=int(amount),
+            reason=reason,
+            note=note,
+            idempotency_key=idempotency_key,
+            display_name=user.display_name,
+            telegram_username=user.telegram_username,
+            telegram_photo_url=user.telegram_photo_url,
+            settings=cfg,
+        )
+        return _mirror_balance(
+            db,
+            user,
+            remote_balance=remote.balance,
+            amount=int(amount) if remote.applied else 0,
+            reason=reason,
+            note=note,
+            watch_id=watch_id,
+            write_tx=bool(remote.applied and amount != 0),
+        )
+
     wallet = ensure_wallet(db, user)
     new_balance = wallet.balance + amount
     if new_balance < 0:
@@ -131,6 +235,7 @@ def purchase_pack(db: Session, user: User, pack_id: str) -> tuple[CreditWallet, 
         amount=pack.credits,
         reason="purchase",
         note=f"Пакет {pack.id} · {pack.price_rub} ₽",
+        idempotency_key=f"purchase:{user.id}:{pack.id}:{pack.credits}",
     )
     return wallet, pack
 
@@ -151,7 +256,7 @@ def charge_for_check(
         note = f"Проверка: {short}"
     else:
         note = f"Проверка цены (−{cost})"
-    wallet = _apply(
+    return _apply(
         db,
         user,
         amount=-cost,
@@ -159,11 +264,6 @@ def charge_for_check(
         note=note,
         watch_id=watch_id,
     )
-    if wallet.balance == 0:
-        from app.services.notifications_service import notify_credits_empty
-
-        notify_credits_empty(db, user)
-    return wallet
 
 
 def charge_credits(
@@ -174,24 +274,21 @@ def charge_credits(
     reason: str,
     note: str | None = None,
     watch_id: int | None = None,
+    idempotency_key: str | None = None,
 ) -> CreditWallet:
     """Spend a positive number of credits (amount is how many to deduct)."""
     cost = abs(int(amount))
     if cost <= 0:
         return ensure_wallet(db, user)
-    wallet = _apply(
+    return _apply(
         db,
         user,
         amount=-cost,
         reason=reason,
         note=note or f"Списание (−{cost})",
         watch_id=watch_id,
+        idempotency_key=idempotency_key,
     )
-    if wallet.balance == 0:
-        from app.services.notifications_service import notify_credits_empty
-
-        notify_credits_empty(db, user)
-    return wallet
 
 
 def grant_credits(
@@ -201,6 +298,7 @@ def grant_credits(
     amount: int,
     reason: str,
     note: str | None = None,
+    idempotency_key: str | None = None,
 ) -> CreditWallet | None:
     """Add credits (wins, refunds, bonuses)."""
     if user is None:
@@ -214,18 +312,28 @@ def grant_credits(
         amount=credit,
         reason=reason,
         note=note or f"Начисление (+{credit})",
+        idempotency_key=idempotency_key,
     )
 
 
 def can_afford_check(db: Session, user: User, *, settings: Settings | None = None) -> bool:
     cfg = settings or get_settings()
     cost = max(1, int(cfg.credits_per_check))
-    return ensure_wallet(db, user).balance >= cost
+    return get_balance(db, user) >= cost
 
 
 def lifetime_credited(db: Session, user: User) -> int:
     """Sum of all positive credit movements (earned / purchased)."""
     from sqlalchemy import func
+
+    cfg = get_settings()
+    if _use_bridge(user, cfg):
+        try:
+            remote = bridge.get_balance(telegram_chat_id=_telegram_id(user) or "", settings=cfg)
+            if remote is not None:
+                return int(remote.lifetime_credited)
+        except Exception:
+            pass
 
     wallet = ensure_wallet(db, user)
     total = db.scalar(
@@ -246,31 +354,26 @@ def donate_to_service(db: Session, user: User, amount: int) -> CreditWallet:
         user,
         amount=cost,
         reason="service_support",
-        note=f"Поддержка развития Скачухи (−{cost})",
+        note=f"Поддержка развития (−{cost})",
     )
 
 
 def request_withdraw(db: Session, user: User, amount: int) -> CreditWallet:
-    """Record a withdraw request without paying out (payouts not wired yet).
-
-    Credits stay on the balance; we only log the intent for support.
-    """
+    """Record a withdraw request without paying out (payouts not wired yet)."""
     cost = abs(int(amount))
     if cost <= 0:
         raise HTTPException(status_code=400, detail="Укажите сумму больше нуля")
-    wallet = ensure_wallet(db, user)
-    if wallet.balance < cost:
+    wallet_balance = get_balance(db, user)
+    if wallet_balance < cost:
         raise HTTPException(
             status_code=402,
             detail={
-                "message": f"Недостаточно кредитов: нужно {cost}, на балансе {wallet.balance}.",
-                "balance": wallet.balance,
+                "message": f"Недостаточно кредитов: нужно {cost}, на балансе {wallet_balance}.",
+                "balance": wallet_balance,
                 "required": cost,
             },
         )
-    # Soft request: zero-amount note row via grant 0 is awkward — store as note-only
-    # by charging 0... Better add a 0-amount transaction? Schema allows any amount.
-    # Use amount=0 with reason withdraw_request so balance unchanged.
+    wallet = ensure_wallet(db, user)
     db.add(
         CreditTransaction(
             wallet_id=wallet.id,

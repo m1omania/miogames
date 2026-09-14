@@ -41,13 +41,13 @@ class MiogamesStatusDef:
 
 
 MIOGAMES_STATUSES: tuple[MiogamesStatusDef, ...] = (
-    MiogamesStatusDef("tadpole", "Лягушонок", "Только сел на палец", 0),
-    MiogamesStatusDef("softie", "Мякушка", "Мягко и робко давишь", 15),
-    MiogamesStatusDef("squeezer", "Давилка", "Лягушка уже знакома с тобой", 50),
-    MiogamesStatusDef("bugeye", "Пучеглаз", "Глаза уже на максимум", 150),
+    MiogamesStatusDef("tadpole", "Новичок", "Только начал", 0),
+    MiogamesStatusDef("softie", "Мякушка", "Мягко и робко играешь", 15),
+    MiogamesStatusDef("squeezer", "Игрок", "Уже в теме", 50),
+    MiogamesStatusDef("bugeye", "В потоке", "Глаза горят", 150),
     MiogamesStatusDef("antistress", "Антистресс", "Официальный терапевт дня", 400),
-    MiogamesStatusDef("legend", "Жабья легенда", "О тебе шепчут в пруду", 1_000),
-    MiogamesStatusDef("overlord", "Верховный скваш", "Лягушка признала хозяина", 5_000),
+    MiogamesStatusDef("legend", "Легенда", "О тебе шепчут в чатах", 1_000),
+    MiogamesStatusDef("overlord", "Верховный игрок", "Все игры знают тебя", 5_000),
 )
 
 
@@ -187,7 +187,7 @@ def _grant_miogames_credits(
         note = f"Состязание «{name}»: +{credit} кр."
     else:
         reason = "miogames_squeeze"
-        note = f"Лягушка: +{credit} кр."
+        note = f"Игра: +{credit} кр."
     credits_service.grant_credits(
         db,
         user,
@@ -209,7 +209,7 @@ def _grant_miogames_credits(
                 ref_note = (
                     f"Реферал состязания «{name}»: +{kick} кр. ({REFERRAL_PERCENT}%)"
                     if name
-                    else f"Реферал лягушки: +{kick} кр. ({REFERRAL_PERCENT}%)"
+                    else f"Реферал: +{kick} кр. ({REFERRAL_PERCENT}%)"
                 )
                 credits_service.grant_credits(
                     db,

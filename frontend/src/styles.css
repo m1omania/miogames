@@ -320,6 +320,27 @@ body{
   font-size: 0.9rem;
 }
 
+.auth-telegram-link{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.auth-tg-link-url{
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.auth-tg-link-url a{
+  color: inherit;
+  opacity: 0.72;
+}
+
 .auth-remember{
   display: flex;
   align-items: center;
@@ -1063,7 +1084,7 @@ button:focus-visible{
 }
 
 .miogames-page--ui-hidden .miogames-frame{
-  /* Frame webps are shot on white — blend so page grey shows through. */
+  /* Frame webps are shot on white — blend so page grey shows through (Skachuha). */
   mix-blend-mode: darken;
 }
 
@@ -1233,8 +1254,8 @@ button:focus-visible{
   max-width: none;
   box-sizing: border-box;
   margin: 0;
-  /* Top inset: no campaign header above anymore */
-  padding: max(12px, env(safe-area-inset-top, 0px)) 12px 10px;
+  /* Top inset: system safe area; timer sits in Telegram content-safe band with Close */
+  padding: var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) 12px 10px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -1345,7 +1366,9 @@ button:focus-visible{
   z-index: 12;
 }
 
-.miogames-swipe-layer{
+/* Apply swipe transform only while dragging / settling. */
+.miogames-page--partner.is-swiping .miogames-swipe-layer,
+.miogames-page--partner.is-swipe-settling .miogames-swipe-layer{
   transform: translate3d(var(--miogames-swipe-x, 0px), 0, 0);
   will-change: transform;
 }
@@ -1727,22 +1750,34 @@ button:focus-visible{
 }
 
 .miogames-tug-timer{
+  --miogames-timer-h: 32px;
   justify-self: center;
   align-self: start;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   flex: 0 0 auto;
-  min-height: 24px;
-  margin-top: 2px;
-  padding: 0 8px;
+  height: var(--miogames-timer-h);
+  min-height: var(--miogames-timer-h);
+  /* Same row as Telegram Close / ··· — center in content-safe band */
+  margin-top: clamp(
+    8px,
+    calc(
+      (
+        var(--tg-content-safe-area-inset-top, 44px)
+        - var(--miogames-timer-h)
+      ) / 2
+    ),
+    18px
+  );
+  padding: 0 14px;
   box-sizing: border-box;
   border-radius: 999px;
-  /* Same face as header odometers / labels, smaller for the chip */
+  /* Same face as header odometers / labels; size matches TG chrome pills */
   font-family: "Nunito", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", ui-rounded,
     system-ui, sans-serif;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -1752,7 +1787,7 @@ button:focus-visible{
 .miogames-tug-timer.is-spacer{
   visibility: hidden;
   pointer-events: none;
-  min-width: 5.5em;
+  min-width: 6.5em;
 }
 
 .miogames-tug-timer-label{
@@ -1806,10 +1841,6 @@ button:focus-visible{
   user-select: none;
   filter: saturate(1.05);
   transform: rotate(-18deg);
-}
-
-.miogames-cursor-chip.is-settled .miogames-live-status-text{
-  color: var(--sticker-color, #ffffff);
 }
 
 .miogames-page--settle-ceremony .miogames-cursor-stack{
@@ -1884,7 +1915,7 @@ button:focus-visible{
 }
 
 .miogames-tug-timer-flag{
-  font-size: 11px;
+  font-size: 15px;
   line-height: 1;
   flex-shrink: 0;
 }
@@ -2470,19 +2501,21 @@ button:focus-visible{
 }
 
 .miogames-odometer{
-  gap: 1px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0;
   flex-shrink: 0;
   min-width: max-content;
 }
 
 .miogames-odometer-track{
   display: inline-flex;
-  align-items: flex-end;
-  height: 1em;
+  align-items: baseline;
   line-height: 1;
-  overflow: visible;
+  overflow: hidden;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  vertical-align: baseline;
 }
 
 /* Header: compact digits, fixed slot so 9.9 → 10 doesn't shove the row. */
@@ -2499,35 +2532,37 @@ button:focus-visible{
 
 .miogames-tug-col--partner .miogames-odometer--header .miogames-odometer-track{
   text-align: left;
-  justify-content: flex-start;
 }
 
 .miogames-tug-col--players .miogames-odometer--header .miogames-odometer-track{
   text-align: right;
-  justify-content: flex-end;
+}
+
+.miogames-odometer-suffix{
+  display: inline-block;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .miogames-odometer--score .miogames-odometer-sign{
-  margin-right: 1px;
+  margin-right: 0.02em;
 }
 
-/* Mechanical reel — em-based, no JS height measure (Telegram-safe). */
-
 .miogames-odometer-digit{
-  position: relative;
   display: inline-block;
-  width: 0.62em;
+  position: relative;
   height: 1em;
+  width: 0.62em;
   overflow: hidden;
-  vertical-align: bottom;
-  flex-shrink: 0;
+  vertical-align: baseline;
+  font-variant-numeric: tabular-nums;
 }
 
 .miogames-odometer-strip{
   display: block;
-  transform: translate3d(0, 0, 0);
   will-change: transform;
-  transition: none;
+  transform: translate3d(0, 0, 0);
 }
 
 .miogames-odometer-strip.is-spinning{
@@ -2539,7 +2574,6 @@ button:focus-visible{
   height: 1em;
   line-height: 1;
   text-align: center;
-  font-variant-numeric: tabular-nums;
 }
 
 .miogames-odometer-sep,
@@ -2547,8 +2581,7 @@ button:focus-visible{
 .miogames-odometer-suffix{
   display: inline-block;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
+  vertical-align: baseline;
 }
 
 .miogames-odometer-sep{
@@ -2557,9 +2590,15 @@ button:focus-visible{
 }
 
 @media (prefers-reduced-motion: reduce) {
-.miogames-odometer-strip.is-spinning{
+  .miogames-odometer-strip.is-spinning{
     transition: none;
   }
+}
+
+.miogames-me-center-hold,
+.miogames-me-center-pct,
+.miogames-tug-timer-label{
+  font-variant-numeric: tabular-nums;
 }
 
 .miogames-tug-bar{
@@ -5644,6 +5683,102 @@ button:focus-visible{
   color: #c2410c;
 }
 
+.miogames-contest-duration{
+  display: grid;
+  gap: 10px;
+}
+
+.miogames-contest-duration .miogames-contest-lead{
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.miogames-contest-duration .miogames-contest-lead--sub{
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.miogames-contest-duration .miogames-contest-hint{
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.miogames-contest-inline-label{
+  display: grid !important;
+  grid-template-columns: 1fr minmax(88px, 112px);
+  align-items: center;
+  gap: 8px !important;
+  margin: 0;
+}
+
+.miogames-contest-inline-label > span{
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(28, 28, 28, 0.72);
+}
+
+.miogames-contest-inline-label input{
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px !important;
+}
+
+.miogames-contest-calc{
+  display: grid;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(28, 28, 28, 0.08);
+}
+
+.miogames-partner-pools--hours{
+  gap: 6px;
+}
+
+.miogames-contest-step .miogames-partner-pools--hours button,
+.miogames-partner-pools--hours button{
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  color: rgba(28, 28, 28, 0.88);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.miogames-partner-pools--hours button.is-active{
+  border-color: #ff7a18;
+  background: rgba(255, 122, 24, 0.12);
+  color: #c45a0e;
+}
+
+.miogames-contest-summary--dense{
+  padding: 8px 10px;
+  gap: 5px;
+  border-radius: 12px;
+}
+
+.miogames-contest-summary--dense li{
+  font-size: 12px;
+  gap: 8px;
+}
+
+.miogames-contest-sim-chips button{
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
 .miogames-contest-summary--compact{
   gap: 6px;
 }
@@ -5740,7 +5875,7 @@ button:focus-visible{
   color: rgba(28, 28, 28, 0.72);
 }
 
-.miogames-contest-step input,
+.miogames-contest-step input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
 .miogames-contest-step textarea,
 .miogames-contest-step select{
   width: 100%;
@@ -5984,19 +6119,41 @@ button:focus-visible{
   flex-wrap: wrap;
 }
 
+.miogames-contest-step .miogames-partner-pools label,
 .miogames-partner-pools label{
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
+  justify-content: center;
+  gap: 0;
+  padding: 10px 16px;
   border-radius: 999px;
   border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  color: rgba(28, 28, 28, 0.88);
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.miogames-partner-pools input[type="radio"]{
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  pointer-events: none;
 }
 
 .miogames-partner-pools label.is-active{
   border-color: #ff7a18;
   background: rgba(255, 122, 24, 0.1);
+  color: #c45a0e;
 }
 
 .miogames-partner-link-preview{
@@ -6189,16 +6346,13 @@ button:focus-visible{
 }
 
 .miogames-chat-sticker{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: max-content;
-  max-width: min(360px, 88vw);
-  --sticker-size: 14px;
-  --emoji-size: 24px;
-  --emoji-box: calc(var(--emoji-size) + 8px);
-  --sticker-stroke: calc(var(--emoji-box) * var(--sticker-paper-ratio, 0.11));
-  --sticker-outline: calc(var(--emoji-box) * var(--sticker-rim-ratio, 0.038));
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(210px, 72vw);
+  object-fit: contain;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.1));
+  flex-shrink: 0;
 }
 
 .miogames-chat-bubble{
@@ -7768,19 +7922,17 @@ button:focus-visible{
   }
 }
 
-/* Separate sticker contours: emoji/avatar + text (CodePen stroke technique) */
+/*
+ * Die-cut stickers — CodePen vii120/vEggVwV
+ * (-webkit-text-stroke + paint-order + drop-shadow + ::before gradient).
+ * Font: Nunito (not Cherry Bomb One).
+ */
 
 .miogames-cursor-chip-status,
 .miogames-status-sticker{
   --sticker-color: #ffffff;
-  --sticker-size: clamp(14px, 4vw, 18px);
-  /* Same box as emoji img — paper/outline ratios match canvas die-cut. */
+  --sticker-size: clamp(15px, 4.2vw, 20px);
   --emoji-size: clamp(26px, 7vw, 34px);
-  --emoji-box: calc(var(--emoji-size) + 10px);
-  --sticker-paper-ratio: 0.11;
-  --sticker-rim-ratio: 0.038;
-  --sticker-stroke: calc(var(--emoji-box) * var(--sticker-paper-ratio));
-  --sticker-outline: calc(var(--emoji-box) * var(--sticker-rim-ratio));
 
   display: flex;
   flex-direction: column;
@@ -7791,10 +7943,6 @@ button:focus-visible{
   white-space: normal;
   will-change: transform, opacity;
   width: max-content;
-}
-
-.miogames-status-sticker {
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
 }
 
 .miogames-status-sticker[data-tone="up"],
@@ -7821,7 +7969,10 @@ button:focus-visible{
 
 .miogames-status-sticker[data-tone="chat"],
 .miogames-status-sticker[data-tone="join"],
-.miogames-status-sticker[data-tone="system"]{
+.miogames-status-sticker[data-tone="system"],
+.miogames-status-sticker[data-tone="idle"],
+.miogames-status-sticker[data-tone="empty"],
+.miogames-status-sticker[data-tone="settled"]{
   --sticker-color: #ffffff;
 }
 
@@ -7829,23 +7980,12 @@ button:focus-visible{
   --sticker-color: #ff7b7b;
 }
 
-.miogames-status-sticker[data-tone="idle"],
-.miogames-status-sticker[data-tone="empty"],
-.miogames-status-sticker[data-tone="settled"]{
-  --sticker-color: #ffffff;
-}
-
+.miogames-sticker,
 .miogames-status-sticker-img,
-.miogames-css-sticker{
-  --sticker-color: #ffffff;
-  --sticker-fill: #1a1a1a;
-  --sticker-size: clamp(15px, 4.2vw, 18px);
+.miogames-chat-sticker{
+  --sticker-color: #ffcc33;
+  --sticker-size: clamp(15px, 4.2vw, 20px);
   --emoji-size: clamp(26px, 7vw, 34px);
-  --emoji-box: calc(var(--emoji-size) + 10px);
-  --sticker-paper-ratio: 0.11;
-  --sticker-rim-ratio: 0.038;
-  --sticker-stroke: calc(var(--emoji-box) * var(--sticker-paper-ratio));
-  --sticker-outline: calc(var(--emoji-box) * var(--sticker-rim-ratio));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -7854,108 +7994,140 @@ button:focus-visible{
   max-width: min(360px, 88vw);
   text-align: center;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.12));
 }
 
-.miogames-css-sticker.is-compact{
+/* Canvas PNG stickers (emoji / text / both / light & dark tones). */
+img.miogames-status-sticker-img,
+img.miogames-live-status-chat-sticker{
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(250px, 86vw);
+  max-height: min(22vh, 140px);
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.12));
+  flex-shrink: 0;
+}
+
+img.miogames-chat-sticker{
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(210px, 72vw);
+  max-height: none;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.1));
+}
+
+.miogames-sticker.is-compact,
+.miogames-chat-sticker{
   --sticker-size: 14px;
   --emoji-size: 22px;
-  --emoji-box: calc(var(--emoji-size) + 8px);
-  --sticker-stroke: calc(var(--emoji-box) * var(--sticker-paper-ratio, 0.11));
-  --sticker-outline: calc(var(--emoji-box) * var(--sticker-rim-ratio, 0.038));
   max-width: min(340px, 86vw);
 }
 
-.miogames-css-sticker.is-timer{
+.miogames-sticker.is-timer{
   flex-direction: row;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   --sticker-size: 12px;
   --emoji-size: 15px;
-  --emoji-box: calc(var(--emoji-size) + 6px);
-  --sticker-stroke: calc(var(--emoji-box) * var(--sticker-paper-ratio, 0.11));
-  --sticker-outline: calc(var(--emoji-box) * var(--sticker-rim-ratio, 0.038));
 }
 
-.miogames-css-sticker .miogames-live-status-emoji{
-  width: var(--emoji-box);
-  height: var(--emoji-box);
+/* Emoji: soft die-cut via drop-shadow (text-stroke would kill color glyphs). */
+.miogames-sticker-emoji{
+  --paper: calc(var(--emoji-size) * 0.18);
+  --rim: 1px;
   display: grid;
   place-items: center;
   font-size: var(--emoji-size);
   line-height: 1;
+  padding: calc(var(--paper) * 0.5);
   flex-shrink: 0;
+  filter:
+    drop-shadow(0 0 var(--paper) #fff)
+    drop-shadow(var(--rim) 0 0 var(--sticker-color))
+    drop-shadow(calc(var(--rim) * -1) 0 0 var(--sticker-color))
+    drop-shadow(0 var(--rim) 0 var(--sticker-color))
+    drop-shadow(0 calc(var(--rim) * -1) 0 var(--sticker-color));
 }
 
-.miogames-css-sticker .miogames-live-status-text,
-.miogames-chat-sticker .miogames-live-status-text,
-.miogames-status-sticker-img .miogames-live-status-text,
-.miogames-cursor-chip-status .miogames-live-status-text{
-  --local-stroke: var(--sticker-stroke);
+/* Text — exact CodePen stack, our font. */
+.miogames-sticker-text{
+  --text-color: var(--sticker-color, #ffcc33);
+  --text-size: var(--sticker-size, 18px);
+  --stroke-width: calc(var(--text-size) * 0.5);
+  --stroke-color: #fff;
+  --outline-width: 1px;
+  --outline-color: var(--text-color);
+
   position: relative;
   display: block;
-  /* Critical: never width:100% inside max-content — collapses to 1 glyph wide. */
   width: max-content;
   max-width: min(360px, 88vw);
-  margin-top: calc(var(--local-stroke) * -0.35);
-  padding: 0 calc(var(--local-stroke) * 0.22) calc(var(--local-stroke) * 0.2);
+  margin-top: calc(var(--stroke-width) * -0.28);
+  padding: calc(var(--stroke-width) * 0.5);
+  box-sizing: border-box;
+
   font-family: "Nunito", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", ui-rounded, system-ui,
     sans-serif;
-  font-size: var(--sticker-size);
+  font-size: var(--text-size);
   font-weight: 800;
   letter-spacing: 0.01em;
-  line-height: 1.2;
-  color: var(--sticker-fill, var(--sticker-color));
+  line-height: 1.05;
+  color: var(--text-color);
   text-align: center;
-  white-space: normal;
+  white-space: pre-line;
   word-break: normal;
   overflow-wrap: break-word;
-  -webkit-text-stroke: var(--local-stroke) #fff;
+
+  -webkit-text-stroke: var(--stroke-width) var(--stroke-color);
   paint-order: stroke fill;
   text-shadow: none !important;
+
   filter:
-    drop-shadow(var(--sticker-outline) 0 0 var(--sticker-color))
-    drop-shadow(calc(var(--sticker-outline) * -1) 0 0 var(--sticker-color))
-    drop-shadow(0 var(--sticker-outline) 0 var(--sticker-color))
-    drop-shadow(0 calc(var(--sticker-outline) * -1) 0 var(--sticker-color))
-    drop-shadow(
-      calc(var(--sticker-outline) * 0.72) calc(var(--sticker-outline) * 0.72) 0 var(--sticker-color)
-    )
-    drop-shadow(
-      calc(var(--sticker-outline) * -0.72) calc(var(--sticker-outline) * 0.72) 0 var(--sticker-color)
-    )
-    drop-shadow(
-      calc(var(--sticker-outline) * 0.72) calc(var(--sticker-outline) * -0.72) 0 var(--sticker-color)
-    )
-    drop-shadow(
-      calc(var(--sticker-outline) * -0.72) calc(var(--sticker-outline) * -0.72) 0
-        var(--sticker-color)
-    );
+    drop-shadow(var(--outline-width) 0 var(--outline-color))
+    drop-shadow(calc(var(--outline-width) * -1) 0 var(--outline-color))
+    drop-shadow(0 var(--outline-width) var(--outline-color))
+    drop-shadow(0 calc(var(--outline-width) * -1) var(--outline-color));
   z-index: 0;
 }
 
-.miogames-css-sticker.is-timer .miogames-live-status-text{
+.miogames-sticker-text::before{
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  box-sizing: border-box;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  white-space: inherit;
+  word-break: inherit;
+  overflow-wrap: inherit;
+
+  background: linear-gradient(
+    40deg,
+    var(--text-color) 30%,
+    color-mix(in srgb, var(--text-color) 40%, #fff) 45% 55%,
+    var(--text-color) 70%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.miogames-sticker.is-timer .miogames-sticker-text{
   margin-top: 0;
   text-align: left;
-}
-
-/* Legacy img-sticker class kept as CSS container (no raster). */
-.miogames-status-sticker-img{
-  max-height: none;
-  object-fit: unset;
-}
-
-.miogames-cursor-chip-status .miogames-live-status-emoji:not(.miogames-live-status-avatar):not(img) {
-  width: var(--emoji-box);
-  height: var(--emoji-box);
-  display: grid;
-  place-items: center;
-  font-size: var(--emoji-size);
-  line-height: 1;
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
-  flex-shrink: 0;
 }
 
 .miogames-sticker-face,
@@ -7987,7 +8159,7 @@ button:focus-visible{
   max-width: min(420px, 96vw);
 }
 
-.miogames-cursor-chip-status:has(.miogames-live-status-avatar) .miogames-live-status-text{
+.miogames-cursor-chip-status:has(.miogames-live-status-avatar) .miogames-sticker-text{
   margin-top: 0;
   text-align: left;
   max-width: min(320px, 78vw);
@@ -7995,7 +8167,6 @@ button:focus-visible{
 
 .miogames-cursor-chip-status .miogames-live-status-chat-sticker{
   max-width: min(340px, 86vw);
-  max-height: none;
 }
 
 .miogames-cursor-chip-status .miogames-live-status-avatar img{
@@ -8005,63 +8176,12 @@ button:focus-visible{
   display: block;
 }
 
-.miogames-status-sticker[data-tone="chat"],
-.miogames-status-sticker[data-tone="join"],
-.miogames-status-sticker[data-tone="system"],
-.miogames-status-sticker[data-tone="idle"],
-.miogames-status-sticker[data-tone="empty"],
-.miogames-status-sticker[data-tone="settled"],
-.miogames-cursor-chip-status,
-.miogames-status-sticker{
-  --sticker-fill: #1a1a1a;
-}
-
-.miogames-status-sticker[data-tone="up"],
-.miogames-status-sticker[data-tone="you"],
-.miogames-status-sticker[data-tone="down"],
-.miogames-status-sticker[data-tone="floor"],
-.miogames-status-sticker[data-tone="full"],
-.miogames-status-sticker[data-tone="credit"],
-.miogames-status-sticker[data-tone="gift"],
-.miogames-status-sticker[data-tone="sos"]{
-  --sticker-fill: var(--sticker-color);
-}
-
-.miogames-cursor-chip.is-up .miogames-live-status-text,
-.miogames-cursor-chip.is-you .miogames-live-status-text,
-.miogames-cursor-chip.is-down .miogames-live-status-text,
-.miogames-cursor-chip.is-floor .miogames-live-status-text,
-.miogames-cursor-chip.is-full .miogames-live-status-text,
-.miogames-cursor-chip.is-credit .miogames-live-status-text,
-.miogames-cursor-chip.is-gift .miogames-live-status-text,
-.miogames-cursor-chip.is-sos .miogames-live-status-text{
-  color: var(--sticker-color);
-}
-
-/* Light rims (chat/join/…) keep dark glyph fill — never white-on-white. */
-
-.miogames-cursor-chip.is-chat .miogames-live-status-text,
-.miogames-cursor-chip.is-join .miogames-live-status-text,
-.miogames-cursor-chip.is-system .miogames-live-status-text,
-.miogames-cursor-chip.is-idle .miogames-live-status-text,
-.miogames-cursor-chip.is-empty .miogames-live-status-text,
-.miogames-cursor-chip.is-settled .miogames-live-status-text{
-  color: #1a1a1a;
-  --sticker-fill: #1a1a1a;
-}
-
-.miogames-cursor-chip.is-hold-milestone .miogames-live-status-text{
+.miogames-cursor-chip.is-hold-milestone{
   --sticker-color: #ff6b1a;
 }
 
-.miogames-cursor-chip.is-hold-unlocked .miogames-live-status-text{
+.miogames-cursor-chip.is-hold-unlocked{
   --sticker-color: #5fe08a;
-}
-
-@media (prefers-reduced-motion: reduce) {
-.miogames-status-sticker{
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
-  }
 }
 
 .miogames-cursor-chip-metrics{
@@ -8367,6 +8487,46 @@ button:focus-visible{
   color: rgba(28, 28, 28, 0.88);
 }
 
+.miogames-tg-boot{
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.9), transparent 55%),
+    linear-gradient(180deg, #e8f7ee 0%, #f7fbf8 48%, #eef6f1 100%);
+}
+
+.miogames-tg-boot-logo{
+  display: block;
+  width: 96px;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.miogames-tg-boot-text{
+  margin: 0;
+  font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(28, 28, 28, 0.72);
+}
+
+.miogames-tg-silent-overlay{
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: all;
+}
+
 .miogames-tg-debug{
   position: fixed;
   z-index: 9999;
@@ -8406,129 +8566,295 @@ button:focus-visible{
 
 .miogames-my-games-page{
   min-height: 100dvh;
-  background: #f0f0f0;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #dff3e8 0%, transparent 55%),
+    linear-gradient(180deg, #e7f3ec 0%, #f3f6f4 42%, #ebeff0 100%);
+  box-sizing: border-box;
+  padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+}
+
+.miogames-my-games-page.has-island{
+  padding-bottom: calc(88px + max(16px, env(safe-area-inset-bottom, 0px)));
+}
+
+.miogames-my-games-page.has-island.has-create{
+  padding-bottom: calc(148px + max(16px, env(safe-area-inset-bottom, 0px)));
 }
 
 .miogames-my-games{
-  max-width: 520px;
+  max-width: 560px;
   margin: 0 auto;
-  padding: 12px 16px max(28px, env(safe-area-inset-bottom));
+  padding:
+    calc(
+      var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) +
+      var(--tg-content-safe-area-inset-top, 36px) +
+      2px
+    )
+    16px
+    12px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 100%;
 }
 
 .miogames-my-games-header{
-  display: grid;
-  grid-template-columns: 40px 1fr 40px;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  gap: 8px;
+  margin-top: -4px;
 }
 
 .miogames-my-games-brand{
   display: block;
   width: auto;
-  height: 56px;
+  height: 78px;
+  max-width: min(220px, 72vw);
   margin: 0 auto;
   object-fit: contain;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
   pointer-events: none;
   user-select: none;
 }
 
-.miogames-my-games-header-spacer{
-  width: 40px;
-  height: 1px;
-}
-
-.miogames-my-games-user{
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border-radius: 18px;
-  background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
-}
-
-.miogames-my-games-avatar{
+.miogames-my-games-tabs{
+  margin: 0;
   flex-shrink: 0;
-  width: 64px !important;
-  height: 64px !important;
-  border-radius: 50%;
-  background: #8a7f76;
+}
+
+.miogames-my-games-body{
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.miogames-my-games-create-wrap{
+  margin-top: 16px;
+}
+
+.miogames-my-games-create{
+  width: 100%;
+}
+
+.miogames-my-games-create-ghost{
+  pointer-events: auto;
+  width: min(100%, 360px);
+  margin: 0 0 8px;
+  color: rgba(28, 28, 28, 0.72);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.miogames-my-games-grid{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+.miogames-my-games-grid > li{
+  min-width: 0;
+}
+
+.miogames-my-games-tile{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
   border: 0;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font: inherit;
+  color: inherit;
+}
+
+.miogames-my-games-tile-media{
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #e8f6ee 0%, #d7ebe0 55%, #c9e2d4 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) inset, 0 4px 12px rgba(30, 60, 40, 0.08);
+}
+
+.miogames-my-games-tile.is-from .miogames-my-games-tile-media{
+  box-shadow:
+    0 0 0 2px #1a1a1a,
+    0 1px 0 rgba(255, 255, 255, 0.65) inset,
+    0 4px 12px rgba(30, 60, 40, 0.08);
+}
+
+.miogames-my-games-tile-media img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.miogames-my-games-tile-fallback{
   display: grid;
   place-items: center;
-  font-weight: 800;
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
-  color: #fff;
-  overflow: hidden;
-  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+  font-size: clamp(20px, 8vw, 28px);
+  font-weight: 900;
+  color: rgba(28, 70, 48, 0.55);
 }
 
-.miogames-my-games-avatar.user-avatar-photo{
-  display: block;
-  padding: 0;
-  background: #8a7f76;
-}
-
-.miogames-my-games-user-meta{
-  min-width: 0;
+.miogames-my-games-tile-flag{
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 1;
   display: grid;
-  gap: 6px;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  line-height: 1;
 }
 
-.miogames-my-games-name{
-  margin: 0;
-  font-size: 1.15rem;
+.miogames-my-games-tile-name{
+  display: block;
+  margin: 1px 1px 0;
+  font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #1a1a1a;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.miogames-my-games-score{
-  display: inline-flex;
+.miogames-my-games-tile-stats{
+  display: block;
+  margin: 0 1px;
+  font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: rgba(28, 28, 28, 0.55);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miogames-my-games-tile.is-past .miogames-my-games-tile-media{
+  filter: grayscale(0.25);
+  opacity: 0.92;
+}
+
+.miogames-my-games-tile.is-past .miogames-my-games-tile-name{
+  color: rgba(28, 28, 28, 0.72);
+}
+
+/* Return island — floating pill for the contest you came from */
+.miogames-my-games-island-dock{
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  width: fit-content;
+  padding: 0 16px max(14px, env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.miogames-my-games-island{
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 360px);
   margin: 0;
-  padding: 6px 10px;
+  padding: 10px 16px 10px 10px;
   border: 0;
   border-radius: 999px;
   background: #111;
   color: #fff;
-  font-size: 0.95rem;
-  font-weight: 700;
+  box-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+  font: inherit;
+  text-align: left;
+  animation: miogames-my-games-island-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.miogames-my-games-score strong{
-  font-variant-numeric: tabular-nums;
+.miogames-my-games-island-logo{
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(160deg, #e8f6ee 0%, #c9e2d4 100%);
+  display: grid;
+  place-items: center;
+  font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 18px;
+  color: rgba(28, 70, 48, 0.65);
 }
 
-.miogames-my-games-score .credit-coin-icon{
-  font-size: 1rem;
+.miogames-my-games-island-logo img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.miogames-my-games-list{
-  margin: 0;
+.miogames-my-games-island-meta{
+  min-width: 0;
+  display: grid;
+  gap: 2px;
 }
 
-.miogames-my-games-finished{
-  color: rgba(28, 28, 28, 0.48);
+.miogames-my-games-island-kicker{
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.55);
 }
 
-.miogames-my-games-logout{
-  margin-top: 8px;
-  align-self: center;
+.miogames-my-games-island-name{
+  font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes miogames-my-games-island-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .miogames-my-games-wallet-modal{
@@ -8543,11 +8869,37 @@ button:focus-visible{
   pointer-events: auto;
 }
 
-.profile-page{
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 16px 16px 40px;
+.miogames-profile-panel{
+  display: grid;
+  gap: 16px;
+  padding-bottom: 8px;
 }
+
+.miogames-profile-panel .profile-notify{
+  margin: 0;
+  padding: 14px 14px 6px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.miogames-profile-panel .profile-notify h2{
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+
+.miogames-profile-panel .profile-card{
+  margin: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.miogames-sheet--tall .miogames-profile-panel{
+  max-height: none;
+}
+
 
 .profile-header{
   display: flex;
@@ -8656,4 +9008,162 @@ button:focus-visible{
   color: #b91c1c;
   margin: 0 0 8px;
   font-size: 0.92rem;
+}
+
+/* ── Lab: Skachuha frog reference (pricewatch @ 48d7c9d) ── */
+
+.lab-frog{
+  --lab-bg: #f0f0f0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--lab-bg);
+  color: #1a1a1a;
+  font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+}
+
+.lab-frog-bar{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  flex: 0 0 auto;
+}
+
+.lab-frog-back{
+  border: 0;
+  background: rgba(0,0,0,0.06);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lab-frog-title{
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lab-frog-title strong{
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.lab-frog-title span{
+  font-size: 11px;
+  color: rgba(0,0,0,0.45);
+}
+
+.lab-frog-controls{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 12px 8px;
+}
+
+.lab-frog-seg{
+  display: inline-flex;
+  background: rgba(0,0,0,0.06);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.lab-frog-seg button{
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  color: rgba(0,0,0,0.55);
+}
+
+.lab-frog-seg button.is-on{
+  background: #fff;
+  color: #111;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.lab-frog-note{
+  margin: 0 12px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgba(0,0,0,0.5);
+}
+
+.lab-frog-scene{
+  --lab-fw: 496;
+  --lab-fh: 608;
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  background: var(--lab-bg);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  overflow: visible;
+}
+
+.lab-frog-scene.is-ready{
+  opacity: 1;
+}
+
+.lab-frog-scene:active{
+  cursor: grabbing;
+}
+
+.lab-frog-scene--whale{
+  place-items: start center;
+  align-content: start;
+}
+
+.lab-frog-frame{
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 92%;
+  max-height: 92%;
+  aspect-ratio: var(--lab-fw) / var(--lab-fh);
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Exact Skachuha approach */
+.lab-frog--skachuha .lab-frog-frame{
+  mix-blend-mode: darken;
+}
+
+/* Current MioGames approach */
+.lab-frog--chroma .lab-frog-frame{
+  mix-blend-mode: normal;
+}
+
+.lab-frog-hint,
+.lab-frog-loading{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.55);
+  color: rgba(40,40,40,0.55);
+  font-size: 13px;
+  pointer-events: none;
+  z-index: 5;
 }

@@ -174,16 +174,16 @@ export const MIOGAMES_SUPPORT_MESSAGES = [
   "Дыши — ты справляешься",
   "Ещё чуть-чуть, молодец",
   "Стресс уходит вместе с воздухом",
-  "Лягушка гордится тобой",
+  "Ты на верном пути",
   "Мягко, ровно, спокойно",
   "Ты делаешь это отлично",
   "Отпусти напряжение",
   "Ещё секунда — и легче",
-  "Пучеглазый одобряет",
+  "Так держать",
   "Держи ритм, ты в потоке",
 ];
 
-/** Quick replies for frog chat — support / «держим» vibe. */
+/** Quick replies for contest chat. */
 export const MIOGAMES_CHAT_QUICK_REPLIES = [
   "Держим! 💪",
   "Не отпускай",
@@ -235,13 +235,13 @@ export function computeMiogamesScore(pressCount: number, holdMs: number): number
 }
 
 const TIERS: Array<{ id: string; title: string; description: string; min_score: number }> = [
-  { id: "tadpole", title: "Лягушонок", description: "Только сел на палец", min_score: 0 },
-  { id: "softie", title: "Мякушка", description: "Мягко и робко давишь", min_score: 15 },
-  { id: "squeezer", title: "Давилка", description: "Лягушка уже знакома с тобой", min_score: 50 },
-  { id: "bugeye", title: "Пучеглаз", description: "Глаза уже на максимум", min_score: 150 },
+  { id: "tadpole", title: "Новичок", description: "Только начал", min_score: 0 },
+  { id: "softie", title: "Мякушка", description: "Мягко и робко играешь", min_score: 15 },
+  { id: "squeezer", title: "Игрок", description: "Уже в теме", min_score: 50 },
+  { id: "bugeye", title: "В потоке", description: "Глаза горят", min_score: 150 },
   { id: "antistress", title: "Антистресс", description: "Официальный терапевт дня", min_score: 400 },
-  { id: "legend", title: "Жабья легенда", description: "О тебе шепчут в пруду", min_score: 1000 },
-  { id: "overlord", title: "Верховный скваш", description: "Лягушка признала хозяина", min_score: 5000 },
+  { id: "legend", title: "Легенда", description: "О тебе шепчут в чатах", min_score: 1000 },
+  { id: "overlord", title: "Верховный игрок", description: "Все игры знают тебя", min_score: 5000 },
 ];
 
 export function resolveMiogamesStatus(score: number): MiogamesStatus {
@@ -650,18 +650,11 @@ export function formatDrainFlowHourly(perSec: number): string {
 }
 
 /**
- * Early-zoom progress for the tug bar: first 5% of pumpable maps to 50% width,
- * so tiny contribution (e.g. 0.2 of 100) is still visible (~2% instead of 0.2%).
+ * Map linear pumpable progress (0–100) to bar fill width.
+ * Kept 1:1 so «взяли 5 из 100» читается как ~5%, not half the bar.
  */
 export function tugBarVisualPct(linearPct: number): number {
-  const t = Math.min(1, Math.max(0, Number(linearPct) / 100 || 0));
-  const earlyT = 0.05;
-  const earlyV = 0.5;
-  const v =
-    t <= earlyT
-      ? (t / earlyT) * earlyV
-      : earlyV + ((t - earlyT) / (1 - earlyT)) * (1 - earlyV);
-  return Math.round(v * 1000) / 10;
+  return Math.round(Math.min(100, Math.max(0, Number(linearPct) || 0)) * 10) / 10;
 }
 
 /**

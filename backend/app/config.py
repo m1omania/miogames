@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     public_base_url: str = "https://miogames.ru"
     tg_webhook_secret: str = ""
 
+    # Shared credits ledger on Skachuha (docker: http://pricewatch-app-1)
+    skachuha_internal_url: str = ""
+    skachuha_internal_key: str = ""
+
     # Optional SMTP (email alerts); empty = disabled
     smtp_host: str = ""
     smtp_port: int = 587

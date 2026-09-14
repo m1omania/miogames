@@ -2157,7 +2157,7 @@ export async function fetchMiogamesLeaderboard(
   const qs = params.toString();
   const response = await apiFetch(`/api/miogames/leaderboard${qs ? `?${qs}` : ""}`);
   if (!response.ok) {
-    throw await parseError(response, "Не удалось загрузить рейтинг лягушки");
+    throw await parseError(response, "Не удалось загрузить рейтинг");
   }
   return response.json();
 }
@@ -2194,7 +2194,7 @@ export async function fetchMiogamesPartnerLeaderboard(
 export async function fetchMyMiogamesScore(): Promise<import("../lib/miogames").MiogamesScore> {
   const response = await apiFetch("/api/miogames/me");
   if (!response.ok) {
-    throw await parseError(response, "Не удалось загрузить прогресс лягушки");
+    throw await parseError(response, "Не удалось загрузить прогресс");
   }
   return response.json();
 }
@@ -2219,7 +2219,7 @@ export async function syncMiogamesScore(payload: {
     body: JSON.stringify(payload),
   });
   if (!response.ok) {
-    throw await parseError(response, "Не удалось сохранить прогресс лягушки");
+    throw await parseError(response, "Не удалось сохранить прогресс");
   }
   return response.json();
 }

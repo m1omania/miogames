@@ -66,6 +66,7 @@ import { MiogamesFloatPops } from "../components/MiogamesFloatPops";
 import { MiogamesRewardFlyToChip } from "../components/MiogamesRewardFlyToChip";
 import { MiogamesTelegramDebug } from "../components/MiogamesTelegramDebug";
 import { MiogamesStatusSticker } from "../components/MiogamesStatusSticker";
+import { MiogamesProfilePanel } from "../components/MiogamesProfilePanel";
 import { MiogamesMoneyOdometer } from "../components/MiogamesMoneyOdometer";
 import { MiogamesWalletCoinBurst } from "../components/MiogamesWalletCoinBurst";
 import type { AuthUser } from "../lib/auth";
@@ -122,6 +123,7 @@ import {
   walletHistoryTitle,
   type SqueezeTheme,
 } from "../lib/miogames";
+import { isMiogamesWebBrowser, isTelegramClientLikely } from "../lib/telegramAuth";
 import {
   miogamesResultShareText,
   shareFrogResultCard,
@@ -189,7 +191,7 @@ function fromGlobalLive(data: MiogamesLive): LiveView {
     eligible_for_payout: data.eligible_for_payout,
     min_hold_ms_for_payout: data.min_hold_ms_for_payout,
     title: "Общий счёт",
-    subtitle: "Кредиты набираются, пока кто-то жмёт лягушку",
+    subtitle: "Кредиты набираются, пока кто-то в игре",
   };
 }
 
@@ -214,8 +216,8 @@ function fromPartnerLive(data: MiogamesPartnerLive): LiveView {
     title: data.partner.name,
     subtitle:
       guaranteed > 0
-        ? `Жмите — фонд тает до несгораемой ${guaranteed} кр., общий вклад растёт`
-        : `Жмите — фонд тает, общий вклад растёт`,
+        ? `Играйте — фонд тает до несгораемой ${guaranteed} кр., общий вклад растёт`
+        : `Играйте — фонд тает, общий вклад растёт`,
     description: data.partner.description || "",
     logo_url: data.partner.logo_url || null,
     pool_cap: data.pool_size,
@@ -543,29 +545,29 @@ function pickStatusPayload(lines: LiveStatusPayload[], tick: number, salt: strin
 
 /** Base game-status lines (idle / growing / deflating / …). */
 const MIOGAMES_STATUS_YOU: LiveStatusPayload[] = [
-  { emoji: "💪", text: "Ты жмёшь — супер!", tone: "you" },
+  { emoji: "💪", text: "Ты в игре — супер!", tone: "you" },
   { emoji: "✊", text: "Так держать!", tone: "you" },
   { emoji: "🔥", text: "Держи крепче!", tone: "you" },
   { emoji: "🐸", text: "Не отпускай!", tone: "you" },
-  { emoji: "⏱️", text: "Чем дольше жмёшь, тем больше бонусов начисляется", tone: "you" },
+  { emoji: "⏱️", text: "Чем дольше в игре, тем больше бонусов начисляется", tone: "you" },
 ];
 const MIOGAMES_STATUS_GROWING: LiveStatusPayload[] = [
   { emoji: "📈", text: "Фонд тает — общий вклад растёт!", tone: "up" },
   { emoji: "🔄", text: "Бонусы перетекают в общий вклад", tone: "up" },
   { emoji: "✨", text: "Есть контакт — вклад копится!", tone: "up" },
-  { emoji: "🚀", text: "Жмите — вынимайте фонд!", tone: "up" },
+  { emoji: "🚀", text: "Играйте — вынимайте фонд!", tone: "up" },
   { emoji: "⏱️", text: "% — твоя доля времени среди всех; кр. = % × пирог", tone: "up" },
 ];
 const MIOGAMES_STATUS_DEFLATING: LiveStatusPayload[] = [
-  { emoji: "💤", text: "Никто не жмёт — фонд не тает", tone: "down" },
-  { emoji: "👆", text: "Давай жми — копите общий вклад!", tone: "down" },
-  { emoji: "⚠️", text: "Жми — перекачивай бонусы из фонда!", tone: "down" },
+  { emoji: "💤", text: "Никого в игре — фонд не тает", tone: "down" },
+  { emoji: "👆", text: "Давай играть — копите общий вклад!", tone: "down" },
+  { emoji: "⚠️", text: "Играй — перекачивай бонусы из фонда!", tone: "down" },
   { emoji: "⏱️", text: "% — доля времени; кр. = % × пирог", tone: "down" },
 ];
 const MIOGAMES_STATUS_DEFLATING_TO_FLOOR: LiveStatusPayload[] = [
   { emoji: "🛡️", text: "Почти у несгораемой — щит уже близко", tone: "down" },
   { emoji: "⬇️", text: "Ниже несгораемой фонд не уйдёт", tone: "down" },
-  { emoji: "👆", text: "Жми — успейте вынуть до конца срока", tone: "down" },
+  { emoji: "👆", text: "Играй — успейте вынуть до конца срока", tone: "down" },
 ];
 const MIOGAMES_STATUS_FLOOR_UNLOCK: LiveStatusPayload[] = [
   {
@@ -580,44 +582,44 @@ const MIOGAMES_STATUS_FLOOR_UNLOCK: LiveStatusPayload[] = [
   },
   {
     emoji: "🎉",
-    text: "Дошли до несгораемой — жмите дальше за долю",
+    text: "Дошли до несгораемой — играйте дальше за долю",
     tone: "floor",
   },
 ];
 const MIOGAMES_STATUS_FLOOR: LiveStatusPayload[] = [
   { emoji: "🛡️", text: "Несгораемая держит — фонд больше не тает", tone: "floor" },
-  { emoji: "🏁", text: "Пирог полный — жми, копи свою долю %", tone: "floor" },
-  { emoji: "👆", text: "Жми — общий вклад уже max, растёт твоя доля", tone: "floor" },
+  { emoji: "🏁", text: "Пирог полный — играй, копи свою долю %", tone: "floor" },
+  { emoji: "👆", text: "Играй — общий вклад уже max, растёт твоя доля", tone: "floor" },
 ];
 const MIOGAMES_STATUS_IDLE: LiveStatusPayload[] = [
-  { emoji: "😴", text: "Жми — перекачивай фонд в общий вклад", tone: "idle" },
+  { emoji: "😴", text: "Играй — перекачивай фонд в общий вклад", tone: "idle" },
   { emoji: "👀", text: "Пока все отдыхают", tone: "idle" },
-  { emoji: "👆", text: "Давай жми!", tone: "idle" },
+  { emoji: "👆", text: "Давай играть!", tone: "idle" },
   { emoji: "⏱️", text: "% — доля времени; кр. = % × пирог", tone: "idle" },
 ];
 const MIOGAMES_STATUS_EMPTY: LiveStatusPayload[] = [
   { emoji: "🫙", text: "Фонд полный — начните жать", tone: "empty" },
-  { emoji: "⏰", text: "Разбуди лягушку", tone: "empty" },
-  { emoji: "👆", text: "Жми — общий вклад пойдёт вверх", tone: "empty" },
+  { emoji: "⏰", text: "Разбуди игру", tone: "empty" },
+  { emoji: "👆", text: "Играй — общий вклад пойдёт вверх", tone: "empty" },
 ];
 const MIOGAMES_STATUS_FULL: LiveStatusPayload[] = [
   { emoji: "🛡️", text: "Вынули всё до несгораемой — щит держит", tone: "floor" },
   { emoji: "✊", text: "Держи — копи долю в общем вкладе", tone: "floor" },
-  { emoji: "⏱️", text: "Дольше жмёшь — больше кр. при раздаче", tone: "floor" },
+  { emoji: "⏱️", text: "Дольше в игре — больше кр. при раздаче", tone: "floor" },
 ];
 const MIOGAMES_STATUS_FULL_PRESSING: LiveStatusPayload[] = [
   { emoji: "🛡️", text: "Щит! Пирог полный — копишь % в нём", tone: "floor" },
   { emoji: "💪", text: "Так держать — растёт твоя доля, не сумма пирога", tone: "floor" },
-  { emoji: "⏱️", text: "Дольше жмёшь — больше кр. при раздаче", tone: "floor" },
+  { emoji: "⏱️", text: "Дольше в игре — больше кр. при раздаче", tone: "floor" },
 ];
 
 /** First-minute reward unlock coaching (timer in metrics). */
 const MIOGAMES_HOLD_EARLY: LiveStatusPayload[] = [
   { emoji: "✊", text: "Держи крепче! Минута — и пойдёт награда", tone: "you" },
-  { emoji: "💪", text: "Ты жмёшь — супер!", tone: "you" },
+  { emoji: "💪", text: "Ты в игре — супер!", tone: "you" },
   { emoji: "🔥", text: "Так держать!", tone: "you" },
   { emoji: "🐸", text: "Не отпускай!", tone: "you" },
-  { emoji: "⏱️", text: "Чем дольше жмёшь, тем больше бонусов начисляется", tone: "you" },
+  { emoji: "⏱️", text: "Чем дольше в игре, тем больше бонусов начисляется", tone: "you" },
 ];
 
 const MIOGAMES_HOLD_HALF: LiveStatusPayload[] = [
@@ -755,7 +757,7 @@ function chatStatusPayload(
     return {
       photoUrl: photoUrl || null,
       avatarName: who,
-      text: cleaned || `${who} зовёт жать лягушку!`,
+      text: cleaned || `${who} зовёт в игру!`,
       tone: "sos",
     };
   }
@@ -806,16 +808,16 @@ function poolActivityText(live: LiveView): string {
   }
   const n = live.pressers_count;
   if (n > 0) {
-    if (n === 1) return "Кто-то жмёт лягушку — копится вклад";
-    return `${peopleCountLabel(n)} жмут — копится вклад`;
+    if (n === 1) return "Кто-то в игре — копится вклад";
+    return `${peopleCountLabel(n)} в игре — копится вклад`;
   }
-  return "Пока никто не жмёт — время участия не растёт. Зажмите лягушку, чтобы копить долю";
+  return "Пока никого в игре — время участия не растёт. Войдите в игру, чтобы копить долю";
 }
 
 function poolHoldText(live: LiveView): string {
   const held = formatHold(live.my_hold_ms);
   if (live.my_hold_ms <= 0) {
-    return "Вы ещё не держали — подержите лягушку, чтобы участвовать";
+    return "Вы ещё не участвовали — войдите в игру";
   }
   if (live.eligible_for_payout) {
     return `Вы держали ${held} — участвуете в раздаче`;
@@ -823,7 +825,7 @@ function poolHoldText(live: LiveView): string {
   if (live.my_hold_ms > 0) {
     return `Вы держали ${held} — участвуете в раздаче`;
   }
-  return `Зажмите лягушку — время копится сразу`;
+  return `Войдите в игру — время копится сразу`;
 }
 
 function campaignPoolLines(live: LiveView, nowMs: number): string[] {
@@ -833,7 +835,7 @@ function campaignPoolLines(live: LiveView, nowMs: number): string[] {
   const holdLine =
     live.my_hold_ms > 0
       ? `Ты держишь: ${formatCampaignDuration(live.my_hold_ms)}.`
-      : "Ты держишь: пока ничего — зажми лягушку.";
+      : "Ты в игре: пока ничего — начни участвовать.";
   let shareLine: string;
   if (live.estimated_share != null && live.estimated_share > 0) {
     const pct =
@@ -844,7 +846,7 @@ function campaignPoolLines(live: LiveView, nowMs: number): string[] {
   } else if (live.my_hold_ms > 0) {
     shareLine = "Твои кр. ориентир: пока ≈0 — общий вклад ещё маленький или мало времени относительно других.";
   } else {
-    shareLine = "Твои кр. ориентир: зажми лягушку — копится твоё время в общем вкладе.";
+    shareLine = "Твои кр. ориентир: войди в игру — копится твоё время в общем вкладе.";
   }
   let endsLine = "До конца кампании: скоро.";
   if (live.ends_at) {
@@ -896,7 +898,8 @@ export function MiogamesContestPage({
   onOpenPartners,
   onOpenPartner,
   onOpenUserProfile,
-  onOpenProfile,
+  onLogout,
+  onUserChange,
   initialSheet,
 }: {
   user?: AuthUser | null;
@@ -905,12 +908,19 @@ export function MiogamesContestPage({
   onOpenPartners?: () => void;
   onOpenPartner?: (slug: string) => void;
   onOpenUserProfile?: (userId: number) => void;
-  onOpenProfile?: () => void;
-  initialSheet?: Extract<MiogamesSheet, "players"> | null;
+  onLogout?: () => void;
+  onUserChange?: (user: AuthUser) => void;
+  initialSheet?: Extract<MiogamesSheet, "players" | "profile"> | null;
 }) {
-  const { openAuth } = useAuthGate();
+  const { openAuth, requireAuth } = useAuthGate();
+  const webAuthUi = isMiogamesWebBrowser();
   const requestLogin = (reason?: string) => {
-    openAuth(reason?.trim() || "Войдите, чтобы сохранить прогресс и награды");
+    const msg = reason?.trim() || "Войдите, чтобы сохранить прогресс и награды";
+    if (webAuthUi) {
+      openAuth(msg);
+      return;
+    }
+    requireAuth({ reason: msg });
   };
   const [ready, setReady] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
@@ -1105,7 +1115,9 @@ export function MiogamesContestPage({
         ? pendingCredits || "…"
         : Math.max(0, walletBalance - settleHold) + pendingCredits;
   settleCeremonyRef.current = settleCeremony;
-  const shareUrl = miogamesShareUrl(referralCode, user?.id);
+  const shareUrl = partnerSlug
+    ? miogamesGameShareUrl(partnerSlug, referralCode)
+    : miogamesShareUrl(referralCode, user?.id);
   const referralPercent = friends?.referral_percent ?? 10;
   const partnerReferralPercent = friends?.partner_referral_percent ?? 5;
   const partnerName = partnerMeta?.name || (partnerSlug ? live?.title : null) || null;
@@ -1178,7 +1190,7 @@ export function MiogamesContestPage({
       ) * 100,
     ) / 100,
   );
-  // Bar = full fund F. Fill = contribution C (zoomed inside pumpable). 🛡️ at F−G.
+  // Bar = full fund F. Fill = contribution C (linear inside pumpable). 🛡️ at F−G.
   const tugBar = tugBarFundLayout({
     contribution: tugContribution,
     fund: campaignCap,
@@ -1344,7 +1356,7 @@ export function MiogamesContestPage({
     !pressingUi &&
     displayBonusAmount < 0.005 &&
     rewardHoldMs < 500;
-  const scoreIdleCtaText = "Зажми и копи вклад";
+  const scoreIdleCtaText = "Играй и копи вклад";
   const scoreEarly =
     !contestSettled && isEarlyScoreAccrual(displayBonusAmount, rewardHoldMs);
   const scoreOrientLabel = contestSettled
@@ -1656,11 +1668,11 @@ export function MiogamesContestPage({
   }
 
   useEffect(() => {
-    document.title = partnerName ? `${partnerName} — лягушка` : "Лягушка — антистресс";
+    document.title = partnerName ? `MioGames · ${partnerName}` : "MioGames";
     rememberMiogamesRef(new URLSearchParams(window.location.search).get("ref"));
     resetMobileViewport();
     return () => {
-      document.title = "Скачуха — хватит платить больше";
+      document.title = "MioGames";
     };
   }, [partnerName]);
 
@@ -2484,11 +2496,15 @@ export function MiogamesContestPage({
 
   async function onNativeShare() {
     const text = partnerName
-      ? `${partnerName}: жми лягушку и участвуй в пуле кредитов`
-      : "Жми лягушку в Скачухе — фарми кредиты и подарки";
+      ? `Играю в «${partnerName}» на MioGames — залетай!`
+      : "Играй на MioGames — фарми кредиты и подарки";
     try {
       if (navigator.share) {
-        await navigator.share({ title: partnerName || "Лягушка Скачухи", text, url: shareUrl });
+        await navigator.share({
+          title: partnerName || "Miogames",
+          text,
+          url: shareUrl,
+        });
       } else {
         await copyShareLink();
       }
@@ -2498,6 +2514,10 @@ export function MiogamesContestPage({
   }
 
   function openShareModal() {
+    if (partnerSlug) {
+      openInviteShare();
+      return;
+    }
     setShareOpen(true);
   }
 
@@ -2690,8 +2710,22 @@ export function MiogamesContestPage({
     setEntryError(null);
 
     if (!user) {
-      if (entryFee > 0) {
-        requestLogin("Войдите, чтобы оплатить вход и сыграть");
+      if (entryFee > 0 || isTelegramClientLikely()) {
+        // Mini App: silent Telegram login, then enter as a real account.
+        // Web (paid): open auth modal with deep link.
+        requireAuth({
+          reason: entryFee > 0 ? "Войдите, чтобы оплатить вход и сыграть" : undefined,
+          then: () => {
+            void confirmEntry();
+          },
+          onFail: () => {
+            setEntryError(
+              isTelegramClientLikely()
+                ? "Не удалось войти через Telegram. Перезапустите игру из бота."
+                : "Войдите, чтобы продолжить",
+            );
+          },
+        });
         return;
       }
       markMiogamesEntrySeen(partnerSlug);
@@ -2924,8 +2958,9 @@ export function MiogamesContestPage({
   }, [sheet, user?.id, boardTab, partnerSlug]);
 
   useEffect(() => {
-    if (initialSheet !== "players" || !partnerSlug) return;
-    openSheet("players");
+    if (initialSheet !== "players" && initialSheet !== "profile") return;
+    if (initialSheet === "players" && !partnerSlug) return;
+    openSheet(initialSheet);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSheet, partnerSlug]);
 
@@ -3212,7 +3247,7 @@ export function MiogamesContestPage({
     }
   }
 
-  const showAuthCta = !user && (pendingCredits > 0 || gifts.length > 0);
+  const showAuthCta = webAuthUi && !user && (pendingCredits > 0 || gifts.length > 0);
 
 
   if (partnerSlug && partnerMissing) {
@@ -3699,7 +3734,9 @@ export function MiogamesContestPage({
           <div
             id="miogames-sheet"
             className={`miogames-sheet${
-              sheet === "chat" || sheet === "partners" ? " miogames-sheet--tall" : ""
+              sheet === "chat" || sheet === "partners" || sheet === "profile"
+                ? " miogames-sheet--tall"
+                : ""
             }`}
             role="dialog"
             aria-modal="true"
@@ -3840,7 +3877,7 @@ export function MiogamesContestPage({
                   {walletMsg ? <p className="miogames-wallet-msg">{walletMsg}</p> : null}
                   {!user ? (
                     <>
-                      {pendingCredits > 0 ? (
+                      {pendingCredits > 0 && webAuthUi ? (
                         <p className="miogames-wallet-note">
                           У вас есть незарегистрированные кредиты —{" "}
                           <button
@@ -3853,13 +3890,19 @@ export function MiogamesContestPage({
                           , чтобы сохранить их.
                         </p>
                       ) : null}
-                      <button
-                        type="button"
-                        className="miogames-sheet-primary"
-                        onClick={() => requestLogin()}
-                      >
-                        Войти
-                      </button>
+                      {webAuthUi ? (
+                        <button
+                          type="button"
+                          className="miogames-sheet-primary"
+                          onClick={() => requestLogin()}
+                        >
+                          Войти
+                        </button>
+                      ) : (
+                        <p className="miogames-wallet-note">
+                          В Telegram вход автоматический.
+                        </p>
+                      )}
                     </>
                   ) : walletPanel === "deposit" ? (
                     <div className="miogames-wallet-panel">
@@ -3937,7 +3980,7 @@ export function MiogamesContestPage({
                         ← Назад
                       </button>
                       <p className="miogames-wallet-note">
-                        Кредиты спишутся с баланса и пойдут на развитие Скачухи.
+                        Кредиты спишутся с баланса и пойдут в фонд состязания.
                       </p>
                       <label className="miogames-wallet-field">
                         <span>Сумма, кр.</span>
@@ -4037,7 +4080,7 @@ export function MiogamesContestPage({
               ) : null}
               {sheet === "gifts" ? (
                 gifts.length === 0 ? (
-                  <p>Пока пусто — подержите лягушку подольше.</p>
+                  <p>Пока пусто — поучаствуйте подольше.</p>
                 ) : (
                   <ul className="miogames-gift-list">
                     {gifts.map((gift) => (
@@ -4158,24 +4201,30 @@ export function MiogamesContestPage({
                   {panelError ? <p className="miogames-board-error">{panelError}</p> : null}
                   {!user ? (
                     <p className="miogames-board-note">
-                      Войдите, чтобы попасть в рейтинг.{" "}
-                      <button type="button" className="miogames-board-link" onClick={() => requestLogin()}>
-                        Войти
-                      </button>
+                      {webAuthUi ? (
+                        <>
+                          Войдите, чтобы попасть в рейтинг.{" "}
+                          <button type="button" className="miogames-board-link" onClick={() => requestLogin()}>
+                            Войти
+                          </button>
+                        </>
+                      ) : (
+                        "Рейтинг доступен после автоматического входа через Telegram."
+                      )}
                     </p>
                   ) : null}
                   {board ? (
                     <>
                       {boardTab === "global" ? (
                         <p className="miogames-board-global">
-                          Всего: {board.global_press_count} нажатий ·{" "}
+                          Всего: {board.global_press_count} действий ·{" "}
                           {formatHold(board.global_hold_ms)}
                         </p>
                       ) : null}
                       {board.entries.length === 0 ? (
                         <p className="miogames-board-note">
                           {boardTab === "game"
-                            ? "Пока никто не давил в этой игре"
+                            ? "Пока никто не играл в этой игре"
                             : "Пока пусто"}
                         </p>
                       ) : (
@@ -4287,10 +4336,16 @@ export function MiogamesContestPage({
                 <>
                   {!user ? (
                     <p className="miogames-board-note">
-                      После регистрации здесь появятся ваши рефералы.{" "}
-                      <button type="button" className="miogames-board-link" onClick={() => requestLogin()}>
-                        Войти
-                      </button>
+                      {webAuthUi ? (
+                        <>
+                          После регистрации здесь появятся ваши рефералы.{" "}
+                          <button type="button" className="miogames-board-link" onClick={() => requestLogin()}>
+                            Войти
+                          </button>
+                        </>
+                      ) : (
+                        "Рефералы появятся после автоматического входа через Telegram."
+                      )}
                     </p>
                   ) : null}
                   {panelLoading ? <p className="miogames-board-note">Загружаем…</p> : null}
@@ -4511,60 +4566,23 @@ export function MiogamesContestPage({
                         onOpenUserProfile(selectedPlayer.user_id);
                       }}
                     >
-                      Профиль на сайте Скачуха
+                      Профиль MioGames
                     </button>
                   ) : null}
                 </div>
               ) : null}
               {sheet === "profile" ? (
-                <div className="miogames-wallet-sheet">
-                  {user ? (
-                    <>
-                      <div className="miogames-profile-sheet-row">
-                        <UserAvatar user={user} className="site-header-avatar" size={48} />
-                        <div>
-                          <strong>{user.display_name || user.email}</strong>
-                          <p className="miogames-wallet-note">{user.email}</p>
-                        </div>
-                      </div>
-                      <div className="miogames-wallet-balance">
-                        <span className="credit-coin-icon is-emoji" aria-hidden>
-                          🪙
-                        </span>
-                        <strong>{displayCredits}</strong>
-                        <span>кр.</span>
-                      </div>
-                      {onOpenProfile ? (
-                        <button
-                          type="button"
-                          className="miogames-sheet-primary"
-                          onClick={() => {
-                            closeSheet();
-                            onOpenProfile();
-                          }}
-                        >
-                          Открыть аккаунт
-                        </button>
-                      ) : null}
-                    </>
-                  ) : (
-                    <>
-                      <p className="miogames-wallet-note">
-                        Войдите, чтобы сохранить кредиты, подарки и место в топе.
-                      </p>
-                      <button
-                        type="button"
-                        className="miogames-sheet-primary"
-                        onClick={() => {
-                          closeSheet();
-                          requestLogin();
-                        }}
-                      >
-                        Войти
-                      </button>
-                    </>
-                  )}
-                </div>
+                <MiogamesProfilePanel
+                  user={user ?? null}
+                  onClose={closeSheet}
+                  onPlay={closeSheet}
+                  onLogout={onLogout}
+                  onUserChange={onUserChange}
+                  onRequestLogin={() => {
+                    closeSheet();
+                    requestLogin("Войдите, чтобы открыть профиль");
+                  }}
+                />
               ) : null}
             </div>
           </div>
@@ -4641,7 +4659,7 @@ export function MiogamesContestPage({
                   data-testid="miogames-credits-chip"
                   title={user ? "Баланс кредитов" : "Нафармленные кредиты"}
                   onClick={() =>
-                    user ? (onOpenProfile ?? onBack)?.() : requestLogin()
+                    user ? openSheet("profile") : requestLogin()
                   }
                 >
                   <span className="credit-coin-icon is-emoji" aria-hidden>
@@ -4656,7 +4674,7 @@ export function MiogamesContestPage({
                     data-testid="miogames-user-avatar"
                     title={user.display_name || user.email}
                     aria-label="Профиль"
-                    onClick={() => (onOpenProfile ?? onBack)?.()}
+                    onClick={() => openSheet("profile")}
                   >
                     <UserAvatar user={user} className="site-header-avatar" size={36} />
                   </button>
@@ -4667,7 +4685,7 @@ export function MiogamesContestPage({
             <div className="miogames-stats" aria-live="polite">
               <div className="miogames-stat">
                 <span className="miogames-stat-value">{pressCount}</span>
-                <span className="miogames-stat-label">нажатий</span>
+                <span className="miogames-stat-label">действий</span>
               </div>
               <div className="miogames-stat">
                 <span className="miogames-stat-value">{formatHold(holdMs)}</span>
@@ -4757,9 +4775,9 @@ export function MiogamesContestPage({
             onTouchStart={(e) => e.stopPropagation()}
           >
             {live ? (
-              <div className="miogames-live-rank" aria-label="Сейчас жмут">
+              <div className="miogames-live-rank" aria-label="Сейчас в игре">
                 <div className="miogames-live-rank-head">
-                  <strong>Сейчас жмут</strong>
+                  <strong>Сейчас в игре</strong>
                   <span>
                     {live.pressers_count > 0
                       ? peopleCountLabel(live.pressers_count)
@@ -4780,7 +4798,7 @@ export function MiogamesContestPage({
                     ))}
                   </ol>
                 ) : (
-                  <p className="miogames-live-rank-empty">Зажмите лягушку — попадёте в список</p>
+                  <p className="miogames-live-rank-empty">Войдите в игру — попадёте в список</p>
                 )}
               </div>
             ) : null}
@@ -5060,7 +5078,7 @@ export function MiogamesContestPage({
         className={`miogames-scene miogames-scene--${squeezeTheme}${ready ? " miogames-scene--ready" : ""}${partnerSlug ? " miogames-swipe-layer" : ""}`}
         tabIndex={0}
         role="application"
-        aria-label="Интерактивная лягушка-антистресс. Зажмите, чтобы сжать."
+        aria-label="Игровая зона. Удерживайте, чтобы участвовать."
       >
         {ready && partnerSlug && live ? (
           <button
@@ -5261,7 +5279,7 @@ export function MiogamesContestPage({
             </div>
           </div>
         ) : null}
-        {ready && hintVisible ? <p className="miogames-hint">Зажми</p> : null}
+        {ready && hintVisible ? <p className="miogames-hint">Играй</p> : null}
       </section>
 
       {ready ? (
@@ -5290,8 +5308,8 @@ export function MiogamesContestPage({
                   }`}
                   aria-label={
                     sosRemainingSec > 0
-                      ? `Позвать жать лягушку — через ${formatSosWait(sosRemainingSec)}`
-                      : "Позвать жать лягушку"
+                      ? `Позвать в игру — через ${formatSosWait(sosRemainingSec)}`
+                      : "Позвать в игру"
                   }
                   disabled={sosBusy}
                   onClick={() => void sendPartnerSos()}
@@ -5350,11 +5368,11 @@ export function MiogamesContestPage({
         ) : null}
 
       {panel ? (
-        <aside className="miogames-board" aria-label="Панель лягушки">
+        <aside className="miogames-board" aria-label="Панель игры">
           <div className="miogames-board-head">
             <h2>
               {panel === "board"
-                ? "Топ давильщиков"
+                ? "Топ игроков"
                 : panel === "gifts"
                   ? "Мои подарки"
                   : "Мои друзья"}
@@ -5366,10 +5384,16 @@ export function MiogamesContestPage({
 
           {panel !== "gifts" && !user ? (
             <p className="miogames-board-note">
-              Войдите, чтобы сохранить прогресс и попасть в рейтинг.{" "}
-              <button type="button" className="miogames-board-link" onClick={() => requestLogin()}>
-                Войти
-              </button>
+              {webAuthUi ? (
+                <>
+                  Войдите, чтобы сохранить прогресс и попасть в рейтинг.{" "}
+                  <button type="button" className="miogames-board-link" onClick={() => requestLogin()}>
+                    Войти
+                  </button>
+                </>
+              ) : (
+                "В Telegram вход автоматический — прогресс сохранится после синка."
+              )}
             </p>
           ) : null}
 
@@ -5379,7 +5403,7 @@ export function MiogamesContestPage({
           {panel === "board" && board ? (
             <>
               <p className="miogames-board-global">
-                Всего: {board.global_press_count} нажатий · {formatHold(board.global_hold_ms)}
+                Всего: {board.global_press_count} действий · {formatHold(board.global_hold_ms)}
               </p>
               <ol className="miogames-board-list">
                 {board.entries.map((entry) => (
@@ -5408,7 +5432,7 @@ export function MiogamesContestPage({
 
           {panel === "gifts" ? (
             gifts.length === 0 ? (
-              <p className="miogames-board-note">Пока пусто — подержите лягушку подольше.</p>
+              <p className="miogames-board-note">Пока пусто — поучаствуйте подольше.</p>
             ) : (
               <ul className="miogames-gift-list">
                 {gifts.map((gift) => (
@@ -5493,8 +5517,9 @@ export function MiogamesContestPage({
               </button>
             </div>
             <p className="miogames-share-modal-lead">
-              Отправьте ссылку на ваш профиль. Если друг откроет её и зарегистрируется — станет вашим
-              рефералом.
+              {partnerSlug
+                ? "Отправьте ссылку на это состязание — друг откроет его сразу в Mini App."
+                : "Отправьте ссылку другу. Если откроет её и зарегистрируется — станет вашим рефералом."}
             </p>
             <div className="miogames-share-link-box">
               <code className="miogames-share-link">{shareUrl}</code>
@@ -5505,7 +5530,7 @@ export function MiogamesContestPage({
             {!referralCode && user ? (
               <p className="miogames-share-note">Ссылка без кода — зайдите в «Друзья», код появится после синка.</p>
             ) : null}
-            {!user ? (
+            {!user && webAuthUi ? (
               <p className="miogames-share-note">
                 Чтобы получать бонусы с рефералов,{" "}
                 <button type="button" className="link-button" onClick={() => requestLogin()}>
@@ -5518,7 +5543,7 @@ export function MiogamesContestPage({
               <h3>Что вы получаете</h3>
               <ul>
                 <li>
-                  <strong>{referralPercent}%</strong> от кредитов, которые друг заработает удержанием лягушки.
+                  <strong>{referralPercent}%</strong> от кредитов, которые друг заработает участием в игре.
                 </li>
                 <li>
                   <strong>{partnerReferralPercent}%</strong> от раздачи пула, если друг создаст

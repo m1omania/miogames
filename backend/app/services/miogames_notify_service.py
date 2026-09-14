@@ -367,9 +367,9 @@ def format_campaign_start_body(partner: MiogamesPartner) -> str:
     goal_min = _daily_goal_minutes(partner)
     _, total_days = campaign_day_info(partner)
     if total_days >= 2:
-        goal_line = f"Твоя цель: удерживать лягушку {_minutes_phrase(goal_min)} в день"
+        goal_line = f"Твоя цель: быть в игре {_minutes_phrase(goal_min)} в день"
     else:
-        goal_line = "Твоя цель: удерживать лягушку — чем дольше жмёшь, тем больше доля"
+        goal_line = "Твоя цель: быть в игре — чем дольше участвуешь, тем больше доля"
     reward = max(0, int(partner.pool_size or 0))
     return (
         f"🎈 {partner.name} началась!\n"
@@ -378,7 +378,7 @@ def format_campaign_start_body(partner: MiogamesPartner) -> str:
         f"Срок: {_duration_phrase(partner)}\n"
         f"Награда: до {reward} кр.\n"
         f"\n"
-        f"{_cta('Начать жать', url)}"
+        f"{_cta('Начать игру', url)}"
     )
 
 
@@ -399,7 +399,7 @@ def format_campaign_progress_body(
         f"Ты уже удерживал {_minutes_phrase(hold_min) if hold_min > 0 else _format_hold_minutes(hold_ms)}\n"
         f"Осталось: {_minutes_phrase(left)} до максимума\n"
         f"\n"
-        f"{_cta('Продолжить жать', url)}"
+        f"{_cta('Продолжить игру', url)}"
     )
 
 
@@ -415,9 +415,9 @@ def format_campaign_daily_body(partner: MiogamesPartner, *, hold_ms: int) -> str
         f"⏰ {partner.name}\n"
         f"\n"
         f"Ты уже удерживал {hold_label}\n"
-        f"Состязание ещё идёт — заходи пожать\n"
+        f"Состязание ещё идёт — заходи играть\n"
         f"\n"
-        f"{_cta('Продолжить жать', url)}"
+        f"{_cta('Продолжить игру', url)}"
     )
 
 
@@ -622,7 +622,7 @@ def request_sos(
 
     name = (user.display_name or user.email or f"Игрок {user.id}").strip()[:80]
     title = "Нужна помощь"
-    body = f"«{name}» зовёт жать лягушку в «{partner.name}»"
+    body = f"«{name}» зовёт в игру «{partner.name}»"
 
     from app.services import miogames_partner_service
 
@@ -630,7 +630,7 @@ def request_sos(
         db,
         partner,
         MiogamesChatPostIn(
-            text=f"🆘 {name} зовёт жать лягушку!",
+            text=f"🆘 {name} зовёт в игру!",
             session_key=(session_key or "").strip()[:64] or f"u{user.id}",
             display_name=name,
         ),
@@ -688,8 +688,8 @@ def maybe_alert_press_started(
         db,
         partner,
         kind=KIND_PRESS,
-        title="Лягушку жмут",
-        body=f"В «{partner.name}» снова давят — банк растёт. Заходи!",
+        title="Игра идёт",
+        body=f"В «{partner.name}» снова играют — банк растёт. Заходи!",
     )
 
 
@@ -718,7 +718,7 @@ def maybe_alert_floor_reached(db: Session, partner: MiogamesPartner) -> None:
         title="🛡️ Несгораемая достигнута",
         body=(
             f"В «{partner.name}» фонд дошёл до несгораемых {floor} кр. — "
-            f"дальше не тает. Жмите и копите долю в общем вкладе!"
+            f"дальше не тает. Играйте и копите долю в общем вкладе!"
         ),
     )
 

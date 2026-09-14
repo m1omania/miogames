@@ -107,7 +107,7 @@ def render_personal_result_png(
         hw = label_font.getlength(hold_line)
         draw.text(((_W - hw) / 2, 420), hold_line, fill=(90, 90, 90), font=label_font)
 
-    legal = "Кр. — бонусные единицы Скачухи, не деньги."
+    legal = "Кр. — бонусные единицы MioGames, не деньги."
     lw = legal_font.getlength(legal)
     draw.text(((_W - lw) / 2, 460), legal, fill=(150, 150, 150), font=legal_font)
 

@@ -136,7 +136,7 @@ def notify_welcome(db: Session, user: User) -> Notification:
         user.id,
         title="Добро пожаловать в Miogames",
         body=(
-            f"Привет, {user.display_name}! Играй в турниры с лягушатами и зарабатывай награды."
+            f"Привет, {user.display_name}! Играй в турниры MioGames и зарабатывай награды."
         ),
     )
 

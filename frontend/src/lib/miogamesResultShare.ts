@@ -1,10 +1,10 @@
-/** Result card snapshot + invite share text for frog contests. */
+/** Result card snapshot + invite share text for contests. */
 
 import { toPng } from "html-to-image";
 
 export function miogamesResultShareText(gameTitle: string, inviteUrl: string): string {
-  const title = (gameTitle || "Скачуху").trim() || "Скачуху";
-  return `Жму лягушку в «${title}» 🐸 Залетай, пока общий счёт не сдулся!\n${inviteUrl}`;
+  const title = (gameTitle || "MioGames").trim() || "MioGames";
+  return `Играю в «${title}» на MioGames — залетай!\n${inviteUrl}`;
 }
 
 /**
@@ -51,17 +51,17 @@ export async function shareFrogResultCard(opts: {
   text: string;
   title?: string;
 }): Promise<"shared" | "copied" | "cancelled"> {
-  const file = new File([opts.blob], "skachuha-result.png", { type: "image/png" });
+  const file = new File([opts.blob], "miogames-result.png", { type: "image/png" });
   try {
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-      const withFiles = { title: opts.title || "Скачуха", text: opts.text, files: [file] };
+      const withFiles = { title: opts.title || "MioGames", text: opts.text, files: [file] };
       const canFiles =
         typeof navigator.canShare !== "function" || navigator.canShare({ files: [file] });
       if (canFiles) {
         await navigator.share(withFiles);
         return "shared";
       }
-      await navigator.share({ title: opts.title || "Скачуха", text: opts.text });
+      await navigator.share({ title: opts.title || "MioGames", text: opts.text });
       return "shared";
     }
   } catch (err) {

@@ -896,6 +896,7 @@ def settle_partner(db: Session, partner: MiogamesPartner, *, force: bool = False
                 amount=refund,
                 reason="miogames_contest_refund",
                 note=f"Отмена «{partner.name}»: нет учтённого вклада (−возврат {refund} кр.)",
+                idempotency_key=f"mg:refund:{partner.id}:{refund}",
             )
         partner.status = "cancelled"
         partner.settled_at = now
@@ -921,6 +922,7 @@ def settle_partner(db: Session, partner: MiogamesPartner, *, force: bool = False
             amount=share,
             reason="miogames_partner_pool",
             note=f"Состязание «{partner.name}»: начисление +{share} кр.",
+            idempotency_key=f"mg:payout:{partner.id}:{st.user_id}:{share}",
         )
         st.payout_credits = share
         st.paid_out = 1

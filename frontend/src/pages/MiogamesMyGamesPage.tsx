@@ -1,13 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   fetchMyMiogamesGames,
-  getCredits,
   listMiogamesPartners,
   type MiogamesMyGame,
   type MiogamesPartner,
 } from "../api/client";
-import { MiogamesWalletModal } from "../components/MiogamesWalletModal";
-import { UserAvatar } from "../components/UserAvatar";
 import { type AuthUser } from "../lib/auth";
 import { formatCreditsAmount, formatCreditsExact, formatHold } from "../lib/miogames";
 
@@ -76,58 +73,51 @@ function allFromApi(partners: MiogamesPartner[]): GameRow[] {
   }));
 }
 
-function rowSubtitle(g: GameRow, tab: Tab): string {
-  if (isFinished(g.status)) {
-    if (tab === "mine" && (g.my_payout_credits ?? 0) > 0) {
-      return `игра окончена · +${formatCreditsAmount(g.my_payout_credits!)} кр.`;
-    }
-    return "игра окончена";
-  }
+function tileStats(g: GameRow, tab: Tab): string {
   if (tab === "mine") {
+    if (isFinished(g.status) && (g.my_payout_credits ?? 0) > 0) {
+      return `+${formatCreditsAmount(g.my_payout_credits!)}`;
+    }
     const hold = formatHold(g.my_hold_ms ?? 0);
-    const share =
-      g.my_estimated_share != null && g.my_estimated_share > 0
-        ? ` · ~${formatCreditsExact(g.my_estimated_share)} кр.`
-        : "";
-    return `${hold}${share}`;
+    if (g.my_estimated_share != null && g.my_estimated_share > 0) {
+      return `${hold} · ~${formatCreditsExact(g.my_estimated_share)}`;
+    }
+    return hold || "—";
   }
   const pool = Math.floor(Number(g.pool_value) || 0);
   const cap = Math.floor(Number(g.pool_size) || 0);
-  if (cap > 0) return `${formatCreditsAmount(pool)} / ${formatCreditsAmount(cap)} кр.`;
+  if (cap > 0) return `${formatCreditsAmount(pool)}/${formatCreditsAmount(cap)}`;
   return "идёт";
 }
 
 export function MiogamesMyGamesPage({
-  user,
-  onBack,
+  user: _user,
+  fromSlug = null,
   onOpenGame,
   onCreateGame,
 }: {
   user: AuthUser;
-  onBack: () => void;
+  /** Contest the user left to open this list — shown as bottom island. */
+  fromSlug?: string | null;
   onOpenGame: (slug: string) => void;
   onCreateGame?: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("mine");
   const [mine, setMine] = useState<GameRow[]>([]);
   const [all, setAll] = useState<GameRow[]>([]);
-  const [balance, setBalance] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [walletOpen, setWalletOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [games, partners, credits] = await Promise.all([
+      const [games, partners] = await Promise.all([
         fetchMyMiogamesGames(),
         listMiogamesPartners(false),
-        getCredits().catch(() => null),
       ]);
       setMine(mineFromApi(games));
       setAll(allFromApi(partners));
-      if (credits && typeof credits.balance === "number") setBalance(credits.balance);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Не удалось загрузить игры");
     } finally {
@@ -141,44 +131,44 @@ export function MiogamesMyGamesPage({
 
   const rows = tab === "mine" ? mine : all;
 
+  const fromGame = useMemo(() => {
+    const slug = (fromSlug || "").trim().toLowerCase();
+    if (!slug) return null;
+    const hit =
+      all.find((g) => g.slug.toLowerCase() === slug) ||
+      mine.find((g) => g.slug.toLowerCase() === slug);
+    if (hit) return hit;
+    return {
+      id: -1,
+      name: fromSlug!,
+      slug: fromSlug!,
+      logo_url: null,
+      status: "active",
+    } satisfies GameRow;
+  }, [fromSlug, all, mine]);
+
+  const hasIsland = Boolean(fromGame);
+  const hasCreate = Boolean(onCreateGame);
+
   return (
-    <main className="app miogames-my-games-page">
+    <main
+      className={`app miogames-my-games-page${hasIsland ? " has-island" : ""}${
+        hasCreate ? " has-create" : ""
+      }`}
+    >
       <div className="miogames-my-games">
         <header className="miogames-my-games-header">
-          <button type="button" className="back-button" onClick={onBack} aria-label="Назад">
-            ←
-          </button>
           <img
             className="miogames-my-games-brand"
             src="/mio-games-logo.png"
             alt="Miogames"
-            width={72}
-            height={64}
+            width={110}
+            height={78}
             draggable={false}
           />
-          <span className="miogames-my-games-header-spacer" aria-hidden />
         </header>
 
-        <section className="miogames-my-games-user">
-          <UserAvatar user={user} size={64} className="watches-user-avatar miogames-my-games-avatar" />
-          <div className="miogames-my-games-user-meta">
-            <h1 className="miogames-my-games-name">{user.display_name || user.email}</h1>
-            <button
-              type="button"
-              className="miogames-my-games-score"
-              onClick={() => setWalletOpen(true)}
-              aria-label="Открыть кошелёк"
-            >
-              <span className="credit-coin-icon is-emoji" aria-hidden>
-                🪙
-              </span>
-              <strong>{balance == null ? "…" : formatCreditsAmount(balance)}</strong>
-              <span>кр.</span>
-            </button>
-          </div>
-        </section>
-
-        <div className="miogames-partners-tabs" role="tablist" aria-label="Игры">
+        <div className="miogames-partners-tabs miogames-my-games-tabs" role="tablist" aria-label="Игры">
           <button
             type="button"
             role="tab"
@@ -201,58 +191,105 @@ export function MiogamesMyGamesPage({
           </button>
         </div>
 
-        {loading ? <p className="miogames-wallet-note">Загружаем…</p> : null}
-        {error ? <p className="error-message">{error}</p> : null}
+        <div className="miogames-my-games-body">
+          {loading ? <p className="miogames-wallet-note">Загружаем…</p> : null}
+          {error ? <p className="error-message">{error}</p> : null}
 
-        {!loading && !error ? (
-          rows.length === 0 ? (
-            <p className="miogames-wallet-note">
-              {tab === "mine" ? "Вы пока нигде не играете" : "Пока нет состязаний"}
-            </p>
-          ) : (
-            <ul className="miogames-partners-sheet-list miogames-my-games-list" role="tabpanel">
-              {rows.map((g) => {
-                const finished = isFinished(g.status);
-                return (
-                  <li key={`${tab}-${g.id}`}>
-                    <button
-                      type="button"
-                      className={`miogames-partners-sheet-item${finished ? " is-past" : ""}`}
-                      onClick={() => onOpenGame(g.slug)}
-                    >
-                      <span className="miogames-partners-sheet-logo" aria-hidden>
-                        {g.logo_url ? <img src={g.logo_url} alt="" /> : partnerInitial(g.name)}
-                      </span>
-                      <span className="miogames-partners-sheet-meta">
-                        <strong>{g.name}</strong>
-                        <span className={finished ? "miogames-my-games-finished" : undefined}>
-                          {rowSubtitle(g, tab)}
+          {!loading && !error ? (
+            rows.length === 0 ? (
+              <p className="miogames-wallet-note">
+                {tab === "mine" ? "Вы пока нигде не играете" : "Пока нет состязаний"}
+              </p>
+            ) : (
+              <ul className="miogames-my-games-grid" role="tabpanel">
+                {rows.map((g) => {
+                  const finished = isFinished(g.status);
+                  const isFrom = fromGame && g.slug === fromGame.slug;
+                  return (
+                    <li key={`${tab}-${g.id}`}>
+                      <button
+                        type="button"
+                        className={`miogames-my-games-tile${finished ? " is-past" : ""}${
+                          isFrom ? " is-from" : ""
+                        }`}
+                        onClick={() => onOpenGame(g.slug)}
+                        aria-label={finished ? `${g.name}, игра окончена` : g.name}
+                      >
+                        <span className="miogames-my-games-tile-media" aria-hidden>
+                          {g.logo_url ? (
+                            <img src={g.logo_url} alt="" draggable={false} />
+                          ) : (
+                            <span className="miogames-my-games-tile-fallback">
+                              {partnerInitial(g.name)}
+                            </span>
+                          )}
+                          {finished ? (
+                            <span className="miogames-my-games-tile-flag" title="Игра окончена">
+                              🏁
+                            </span>
+                          ) : null}
                         </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )
-        ) : null}
+                        <strong className="miogames-my-games-tile-name">{g.name}</strong>
+                        <span className="miogames-my-games-tile-stats">{tileStats(g, tab)}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )
+          ) : null}
 
-        {onCreateGame ? (
-          <button
-            type="button"
-            className="miogames-sheet-ghost miogames-my-games-logout"
-            onClick={onCreateGame}
-          >
-            Создать игру
-          </button>
-        ) : null}
+          {onCreateGame && !fromGame ? (
+            <div className="miogames-my-games-create-wrap">
+              <button
+                type="button"
+                className="primary-button miogames-my-games-create"
+                onClick={onCreateGame}
+              >
+                Создать игру
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
 
-      <MiogamesWalletModal
-        open={walletOpen}
-        onClose={() => setWalletOpen(false)}
-        onBalanceChange={setBalance}
-      />
+      {fromGame || onCreateGame ? (
+        <div
+          className={`miogames-my-games-island-dock${fromGame ? " has-island" : ""}${
+            onCreateGame && fromGame ? " has-create" : ""
+          }`}
+        >
+          {onCreateGame && fromGame ? (
+            <button
+              type="button"
+              className="miogames-sheet-ghost miogames-my-games-create-ghost"
+              onClick={onCreateGame}
+            >
+              Создать игру
+            </button>
+          ) : null}
+          {fromGame ? (
+            <button
+              type="button"
+              className="miogames-my-games-island"
+              onClick={() => onOpenGame(fromGame.slug)}
+              aria-label={`Вернуться в «${fromGame.name}»`}
+            >
+              <span className="miogames-my-games-island-logo" aria-hidden>
+                {fromGame.logo_url ? (
+                  <img src={fromGame.logo_url} alt="" draggable={false} />
+                ) : (
+                  <span>{partnerInitial(fromGame.name)}</span>
+                )}
+              </span>
+              <span className="miogames-my-games-island-meta">
+                <span className="miogames-my-games-island-kicker">Назад в игру</span>
+                <strong className="miogames-my-games-island-name">{fromGame.name}</strong>
+              </span>
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </main>
   );
 }

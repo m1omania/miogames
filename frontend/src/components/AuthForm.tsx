@@ -3,7 +3,6 @@ import {
   ApiError,
   fetchTelegramBotUsername,
   login,
-  loginTelegramWebApp,
   loginTelegramWidget,
   pollTelegramLogin,
   register,
@@ -12,11 +11,11 @@ import {
 import type { AuthUser } from "../lib/auth";
 import {
   armTelegramFullscreenOnGesture,
-  getTelegramWebApp,
   loadTelegramWebAppScript,
   maximizeTelegramViewportSoon,
-  mightBeTelegramMiniApp,
 } from "../lib/telegram";
+import { isMiogamesTelegramUi, trySilentTelegramLogin } from "../lib/telegramAuth";
+import { TG_MINIAPP_URL } from "../lib/miogames";
 import { ErrorMessage } from "./ErrorMessage";
 
 type AuthMethod = "email" | "telegram";
@@ -94,7 +93,7 @@ export function AuthForm({
   onAuthenticated,
   compact = false,
   initialMode = "login",
-  initialMethod = "email",
+  initialMethod = "telegram",
   title = "Авторизация",
   subtitle = "Выберите способ входа",
 }: {
@@ -105,7 +104,9 @@ export function AuthForm({
   title?: string;
   subtitle?: string;
 }) {
-  const [method, setMethod] = useState<AuthMethod>(initialMethod);
+  const [method, setMethod] = useState<AuthMethod>(() =>
+    isMiogamesTelegramUi() ? "telegram" : initialMethod,
+  );
   const [emailMode, setEmailMode] = useState<EmailMode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -113,7 +114,8 @@ export function AuthForm({
   const [tgWaiting, setTgWaiting] = useState(false);
   const [tgDeepLink, setTgDeepLink] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [miniApp, setMiniApp] = useState(() => mightBeTelegramMiniApp());
+  const [miniApp, setMiniApp] = useState(() => isMiogamesTelegramUi());
+  const [silentFailed, setSilentFailed] = useState(false);
   const widgetRef = useRef<HTMLDivElement | null>(null);
   const onAuthenticatedRef = useRef(onAuthenticated);
   onAuthenticatedRef.current = onAuthenticated;
@@ -121,6 +123,7 @@ export function AuthForm({
   const pollCodeRef = useRef<string | null>(null);
   const pollStartedAtRef = useRef<number>(0);
   const pollInFlightRef = useRef(false);
+  const webLinkStartedRef = useRef(false);
 
   useEffect(() => {
     setEmailMode(initialMode);
@@ -134,25 +137,30 @@ export function AuthForm({
   }, []);
 
   useEffect(() => {
-    if (!mightBeTelegramMiniApp()) return;
+    if (!isMiogamesTelegramUi()) return;
     let cancelled = false;
-    void loadTelegramWebAppScript().then(async (wa) => {
-      if (cancelled) return;
-      if (wa) {
-        maximizeTelegramViewportSoon(wa);
-        armTelegramFullscreenOnGesture(wa);
-      }
-      const hasInit = Boolean(wa?.initData);
-      setMiniApp(hasInit);
-      if (!hasInit || !wa?.initData) return;
-      setMethod("telegram");
-      setSaving(true);
-      setError(null);
+    setMiniApp(true);
+    setMethod("telegram");
+    setSaving(true);
+    setError(null);
+    void (async () => {
       try {
-        const result = await loginTelegramWebApp(wa.initData);
-        if (!cancelled) onAuthenticatedRef.current(result.user);
+        const wa = await loadTelegramWebAppScript();
+        if (cancelled) return;
+        if (wa) {
+          maximizeTelegramViewportSoon(wa);
+          armTelegramFullscreenOnGesture(wa);
+        }
+        const user = await trySilentTelegramLogin();
+        if (cancelled) return;
+        if (user) {
+          onAuthenticatedRef.current(user);
+          return;
+        }
+        setSilentFailed(true);
       } catch (err) {
         if (!cancelled) {
+          setSilentFailed(true);
           setError(
             err instanceof ApiError ? err.message : "Не удалось войти через Telegram",
           );
@@ -160,7 +168,7 @@ export function AuthForm({
       } finally {
         if (!cancelled) setSaving(false);
       }
-    });
+    })();
     return () => {
       cancelled = true;
     };
@@ -323,14 +331,18 @@ export function AuthForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only resume
   }, []);
 
-  async function onTelegramDeepLinkLogin() {
+  async function onTelegramDeepLinkLogin(opts?: { openWindow?: boolean }) {
+    const openWindow = opts?.openWindow !== false;
     setError(null);
     setSaving(true);
     stopTelegramPoll();
     writeStoredTgLogin(null);
     try {
       const started = await startTelegramLogin();
-      window.open(started.deep_link, "_blank", "noopener,noreferrer");
+      setTgDeepLink(started.deep_link);
+      if (openWindow) {
+        window.open(started.deep_link, "_blank", "noopener,noreferrer");
+      }
       setSaving(false);
       startPollingLoop(started.code, started.deep_link, Date.now());
     } catch (err) {
@@ -340,10 +352,19 @@ export function AuthForm({
     }
   }
 
+  // Web: prepare a Telegram auth deep link as soon as the Telegram tab is shown.
+  useEffect(() => {
+    if (miniApp || method !== "telegram" || webLinkStartedRef.current) return;
+    if (tgWaiting || tgDeepLink) return;
+    webLinkStartedRef.current = true;
+    void onTelegramDeepLinkLogin({ openWindow: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [miniApp, method]);
+
   async function onTelegramContinue() {
     const code = pollCodeRef.current || readStoredTgLogin()?.code;
     if (!code) {
-      setError("Сессия входа не найдена. Нажмите «Войти через Telegram» ещё раз.");
+      setError("Сессия входа не найдена. Откройте ссылку авторизации ещё раз.");
       return;
     }
     setError(null);
@@ -353,24 +374,6 @@ export function AuthForm({
     if (status === "pending") {
       setError("Telegram ещё не подтвердил вход. Нажмите Start в боте и попробуйте снова.");
       setTgWaiting(true);
-    }
-  }
-
-  async function onTelegramMiniAppLogin() {
-    setError(null);
-    setSaving(true);
-    try {
-      const wa = (await loadTelegramWebAppScript()) ?? getTelegramWebApp();
-      if (!wa?.initData) {
-        setError("Не удалось получить данные Telegram. Откройте сайт из Mini App.");
-        return;
-      }
-      const result = await loginTelegramWebApp(wa.initData);
-      onAuthenticated(result.user);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Не удалось войти через Telegram");
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -395,16 +398,29 @@ export function AuthForm({
     if (next === method) return;
     stopTelegramPoll();
     setTgDeepLink(null);
+    webLinkStartedRef.current = false;
     setError(null);
     setMethod(next);
   }
 
   const heading =
-    method === "email" && emailMode === "register" ? "Создать аккаунт" : title;
+    miniApp
+      ? "Miogames"
+      : method === "email" && emailMode === "register"
+        ? "Создать аккаунт"
+        : title;
   const headingSubtitle =
-    method === "email" && emailMode === "register"
-      ? "Заполните данные для регистрации"
-      : subtitle;
+    miniApp
+      ? saving
+        ? "Входим через Telegram…"
+        : silentFailed
+          ? "Не удалось войти автоматически. Закройте окно и откройте игру из бота."
+          : "Вход через Telegram…"
+      : method === "email" && emailMode === "register"
+        ? "Заполните данные для регистрации"
+        : subtitle;
+
+  const authLink = tgDeepLink || TG_MINIAPP_URL;
 
   return (
     <div className={compact ? "auth-form-panel" : "auth-card"} data-testid="auth-form">
@@ -423,105 +439,118 @@ export function AuthForm({
         <p className="auth-form-subtitle">{headingSubtitle}</p>
       </header>
 
-      <div className="auth-method-switch" role="tablist" aria-label="Способ входа">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={method === "email"}
-          className={method === "email" ? "auth-method active" : "auth-method"}
-          data-testid="auth-method-email"
-          onClick={() => selectMethod("email")}
-        >
-          <EmailIcon />
-          <span>Email</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={method === "telegram"}
-          className={method === "telegram" ? "auth-method active auth-method-tg" : "auth-method"}
-          data-testid="auth-method-telegram"
-          onClick={() => selectMethod("telegram")}
-        >
-          <TelegramIcon />
-          <span>Telegram</span>
-        </button>
-      </div>
+      {!miniApp ? (
+        <div className="auth-method-switch" role="tablist" aria-label="Способ входа">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={method === "telegram"}
+            className={method === "telegram" ? "auth-method active auth-method-tg" : "auth-method"}
+            data-testid="auth-method-telegram"
+            onClick={() => selectMethod("telegram")}
+          >
+            <TelegramIcon />
+            <span>Telegram</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={method === "email"}
+            className={method === "email" ? "auth-method active" : "auth-method"}
+            data-testid="auth-method-email"
+            onClick={() => selectMethod("email")}
+          >
+            <EmailIcon />
+            <span>Email</span>
+          </button>
+        </div>
+      ) : null}
 
       <div className="auth-method-body">
         {method === "telegram" ? (
           <div className="auth-telegram-pane" data-testid="auth-telegram">
-            {tgWaiting || saving ? (
-              <div className="auth-loading-dots" aria-live="polite" aria-label="Загрузка">
-                <span />
-                <span />
-                <span />
-              </div>
-            ) : miniApp ? (
-              <button
-                type="button"
-                className="primary-button auth-telegram-btn"
-                data-testid="auth-telegram-mini-button"
-                onClick={() => void onTelegramMiniAppLogin()}
-              >
-                Войти через Telegram
-              </button>
+            {miniApp ? (
+              saving || tgWaiting ? (
+                <div className="auth-loading-dots" aria-live="polite" aria-label="Загрузка">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              ) : silentFailed ? (
+                <p className="auth-tg-hint product-muted" data-testid="auth-telegram-mini-hint">
+                  Откройте{" "}
+                  <a href={TG_MINIAPP_URL} target="_blank" rel="noopener noreferrer">
+                    @{TG_MINIAPP_URL.replace(/^https:\/\/t\.me\//, "")}
+                  </a>{" "}
+                  и запустите игру из бота — вход будет автоматическим.
+                </p>
+              ) : null
             ) : (
               <>
-                <button
-                  type="button"
-                  className="primary-button auth-telegram-btn"
-                  data-testid="auth-telegram-button"
-                  onClick={() => void onTelegramDeepLinkLogin()}
+                {saving && !tgDeepLink ? (
+                  <div className="auth-loading-dots" aria-live="polite" aria-label="Загрузка">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                ) : null}
+                <a
+                  className="primary-button auth-telegram-btn auth-telegram-link"
+                  href={authLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="auth-telegram-link"
+                  onClick={() => {
+                    if (!tgDeepLink) void onTelegramDeepLinkLogin({ openWindow: false });
+                  }}
                 >
-                  Войти через Telegram
-                </button>
-                <p className="auth-tg-hint product-muted">
-                  Может потребоваться VPN
+                  Открыть ссылку авторизации
+                </a>
+                <p className="auth-tg-link-url" data-testid="auth-telegram-url">
+                  <a href={authLink} target="_blank" rel="noopener noreferrer">
+                    {authLink}
+                  </a>
                 </p>
+                <p className="auth-tg-hint product-muted">
+                  Откройте ссылку в Telegram, нажмите Start, затем вернитесь сюда.
+                  {" · "}Может потребоваться VPN
+                </p>
+                {tgWaiting || tgDeepLink ? (
+                  <button
+                    type="button"
+                    className="secondary-button auth-telegram-btn"
+                    data-testid="auth-telegram-continue"
+                    disabled={saving}
+                    onClick={() => void onTelegramContinue()}
+                  >
+                    {saving ? "…" : "Я вошёл — продолжить"}
+                  </button>
+                ) : null}
                 <div
                   className="auth-telegram-widget"
                   data-testid="auth-telegram-widget"
                   ref={widgetRef}
                 />
+                {tgWaiting ? (
+                  <p className="auth-tg-hint product-muted">
+                    <button
+                      type="button"
+                      className="link-button"
+                      data-testid="auth-telegram-cancel"
+                      onClick={() => {
+                        stopTelegramPoll();
+                        writeStoredTgLogin(null);
+                        setTgDeepLink(null);
+                        webLinkStartedRef.current = false;
+                        setError(null);
+                      }}
+                    >
+                      Отмена
+                    </button>
+                  </p>
+                ) : null}
               </>
             )}
-            {tgWaiting && tgDeepLink ? (
-              <div className="auth-tg-waiting-hint">
-                <p className="auth-tg-hint">
-                  Откройте бота и нажмите Start.{" "}
-                  <a href={tgDeepLink} target="_blank" rel="noopener noreferrer">
-                    Открыть снова
-                  </a>
-                </p>
-                <button
-                  type="button"
-                  className="primary-button auth-telegram-btn"
-                  data-testid="auth-telegram-continue"
-                  disabled={saving}
-                  onClick={() => void onTelegramContinue()}
-                >
-                  {saving ? "…" : "Я вошёл — продолжить"}
-                </button>
-                <p className="auth-tg-hint product-muted">
-                  После сообщения в Telegram вернитесь сюда и нажмите кнопку выше
-                  {" · "}
-                  <button
-                    type="button"
-                    className="link-button"
-                    data-testid="auth-telegram-cancel"
-                    onClick={() => {
-                      stopTelegramPoll();
-                      writeStoredTgLogin(null);
-                      setTgDeepLink(null);
-                      setError(null);
-                    }}
-                  >
-                    Отмена
-                  </button>
-                </p>
-              </div>
-            ) : null}
           </div>
         ) : (
           <div className="auth-email-pane" data-testid="auth-email">

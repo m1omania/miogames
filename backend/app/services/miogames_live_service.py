@@ -127,7 +127,7 @@ def _settle_week_if_needed(db: Session, state: MiogamesGlobalState, now: datetim
                     user,
                     amount=share,
                     reason="miogames_week_pool",
-                    note=f"Общий счёт лягушки {old_week}: +{share} кр.",
+                    note=f"Общий счёт недели {old_week}: +{share} кр.",
                 )
                 st.payout_credits = share
                 st.paid_out = 1
