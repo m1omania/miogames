@@ -1,4 +1,4 @@
-"""Shared frog pool, presence, weekly payout, and chat."""
+"""Shared contest pool, presence, weekly payout, and chat."""
 
 from __future__ import annotations
 
@@ -8,18 +8,18 @@ from math import floor
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.models.frog import FrogChatLike, FrogChatMessage, FrogGlobalState, FrogPresence, FrogWeekStat
+from app.models.miogames import MiogamesChatLike, MiogamesChatMessage, MiogamesGlobalState, MiogamesPresence, MiogamesWeekStat
 from app.models.user import User
-from app.schemas.frog import (
-    FrogChatLikeIn,
-    FrogChatMessageOut,
-    FrogLeaderboardOut,
-    FrogLiveOut,
-    FrogPresserOut,
-    FrogPulseIn,
-    FrogChatPostIn,
+from app.schemas.miogames import (
+    MiogamesChatLikeIn,
+    MiogamesChatMessageOut,
+    MiogamesLeaderboardOut,
+    MiogamesLiveOut,
+    MiogamesPresserOut,
+    MiogamesPulseIn,
+    MiogamesChatPostIn,
 )
-from app.services import credits_service, frog_service
+from app.services import credits_service, miogames_service
 from app.services.telegram_avatar_service import public_avatar_url
 
 # Tunables
@@ -68,11 +68,11 @@ def week_ends_at(now: datetime | None = None) -> datetime:
     return monday + timedelta(days=7)
 
 
-def _ensure_global(db: Session) -> FrogGlobalState:
-    row = db.get(FrogGlobalState, 1)
+def _ensure_global(db: Session) -> MiogamesGlobalState:
+    row = db.get(MiogamesGlobalState, 1)
     if row is not None:
         return row
-    row = FrogGlobalState(
+    row = MiogamesGlobalState(
         id=1,
         week_key=current_week_key(),
         pool_value=0.0,
@@ -84,12 +84,12 @@ def _ensure_global(db: Session) -> FrogGlobalState:
     return row
 
 
-def _active_pressers(db: Session, now: datetime) -> list[FrogPresence]:
+def _active_pressers(db: Session, now: datetime) -> list[MiogamesPresence]:
     cutoff = now - timedelta(seconds=PRESENCE_TTL_SEC)
     rows = db.scalars(
-        select(FrogPresence).where(
-            FrogPresence.pressing == 1,
-            FrogPresence.last_seen_at >= cutoff,
+        select(MiogamesPresence).where(
+            MiogamesPresence.pressing == 1,
+            MiogamesPresence.last_seen_at >= cutoff,
         )
     ).all()
     return list(rows)
@@ -97,21 +97,21 @@ def _active_pressers(db: Session, now: datetime) -> list[FrogPresence]:
 
 def _cleanup_presence(db: Session, now: datetime) -> None:
     cutoff = now - timedelta(seconds=30)
-    db.execute(delete(FrogPresence).where(FrogPresence.last_seen_at < cutoff))
+    db.execute(delete(MiogamesPresence).where(MiogamesPresence.last_seen_at < cutoff))
     db.commit()
 
 
-def _settle_week_if_needed(db: Session, state: FrogGlobalState, now: datetime) -> FrogGlobalState:
+def _settle_week_if_needed(db: Session, state: MiogamesGlobalState, now: datetime) -> MiogamesGlobalState:
     week = current_week_key(now)
     if state.week_key == week:
         return state
     old_week = state.week_key or week
     pool_credits = max(0, floor(float(state.pool_value or 0)))
     stats = db.scalars(
-        select(FrogWeekStat).where(
-            FrogWeekStat.week_key == old_week,
-            FrogWeekStat.hold_ms >= MIN_WEEK_HOLD_MS,
-            FrogWeekStat.paid_out == 0,
+        select(MiogamesWeekStat).where(
+            MiogamesWeekStat.week_key == old_week,
+            MiogamesWeekStat.hold_ms >= MIN_WEEK_HOLD_MS,
+            MiogamesWeekStat.paid_out == 0,
         )
     ).all()
     eligible = list(stats)
@@ -126,7 +126,7 @@ def _settle_week_if_needed(db: Session, state: FrogGlobalState, now: datetime) -
                     db,
                     user,
                     amount=share,
-                    reason="frog_week_pool",
+                    reason="miogames_week_pool",
                     note=f"Общий счёт лягушки {old_week}: +{share} кр.",
                 )
                 st.payout_credits = share
@@ -143,7 +143,7 @@ def _settle_week_if_needed(db: Session, state: FrogGlobalState, now: datetime) -
     return state
 
 
-def tick_pool(db: Session, now: datetime | None = None) -> FrogGlobalState:
+def tick_pool(db: Session, now: datetime | None = None) -> MiogamesGlobalState:
     now = now or _utcnow()
     state = _ensure_global(db)
     state = _settle_week_if_needed(db, state, now)
@@ -166,15 +166,15 @@ def tick_pool(db: Session, now: datetime | None = None) -> FrogGlobalState:
     return state
 
 
-def _upsert_week_hold(db: Session, user_id: int, week_key: str, hold_delta_ms: int) -> FrogWeekStat:
+def _upsert_week_hold(db: Session, user_id: int, week_key: str, hold_delta_ms: int) -> MiogamesWeekStat:
     row = db.scalar(
-        select(FrogWeekStat).where(
-            FrogWeekStat.week_key == week_key,
-            FrogWeekStat.user_id == user_id,
+        select(MiogamesWeekStat).where(
+            MiogamesWeekStat.week_key == week_key,
+            MiogamesWeekStat.user_id == user_id,
         )
     )
     if row is None:
-        row = FrogWeekStat(week_key=week_key, user_id=user_id, hold_ms=0, payout_credits=0, paid_out=0)
+        row = MiogamesWeekStat(week_key=week_key, user_id=user_id, hold_ms=0, payout_credits=0, paid_out=0)
         db.add(row)
         db.commit()
         db.refresh(row)
@@ -188,10 +188,10 @@ def _upsert_week_hold(db: Session, user_id: int, week_key: str, hold_delta_ms: i
 
 def pulse(
     db: Session,
-    payload: FrogPulseIn,
+    payload: MiogamesPulseIn,
     *,
     user: User | None,
-) -> FrogLiveOut:
+) -> MiogamesLiveOut:
     now = _utcnow()
     session_key = (payload.session_key or "").strip()[:64]
     if not session_key:
@@ -203,9 +203,9 @@ def pulse(
     if not display:
         display = "Гость"
 
-    row = db.scalar(select(FrogPresence).where(FrogPresence.session_key == session_key))
+    row = db.scalar(select(MiogamesPresence).where(MiogamesPresence.session_key == session_key))
     if row is None:
-        row = FrogPresence(
+        row = MiogamesPresence(
             session_key=session_key,
             user_id=user.id if user else None,
             display_name=display,
@@ -242,7 +242,7 @@ def get_live(
     *,
     user: User | None = None,
     session_key: str | None = None,
-) -> FrogLiveOut:
+) -> MiogamesLiveOut:
     now = _utcnow()
     state = tick_pool(db, now)
     pressers_rows = _active_pressers(db, now)
@@ -252,16 +252,16 @@ def get_live(
     user_ids = [p.user_id for p in pressers_rows if p.user_id]
     if user_ids:
         for st in db.scalars(
-            select(FrogWeekStat).where(
-                FrogWeekStat.week_key == week,
-                FrogWeekStat.user_id.in_(user_ids),
+            select(MiogamesWeekStat).where(
+                MiogamesWeekStat.week_key == week,
+                MiogamesWeekStat.user_id.in_(user_ids),
             )
         ).all():
             hold_by_user[int(st.user_id)] = int(st.hold_ms)
         for u in db.scalars(select(User).where(User.id.in_(user_ids))).all():
             photo_by_user[int(u.id)] = public_avatar_url(u)
     pressers = [
-        FrogPresserOut(
+        MiogamesPresserOut(
             session_key=p.session_key,
             user_id=p.user_id,
             display_name=p.display_name or "Гость",
@@ -280,15 +280,15 @@ def get_live(
     my_hold = 0
     if user is not None:
         st = db.scalar(
-            select(FrogWeekStat).where(
-                FrogWeekStat.week_key == week,
-                FrogWeekStat.user_id == user.id,
+            select(MiogamesWeekStat).where(
+                MiogamesWeekStat.week_key == week,
+                MiogamesWeekStat.user_id == user.id,
             )
         )
         if st is not None:
             my_hold = int(st.hold_ms)
 
-    return FrogLiveOut(
+    return MiogamesLiveOut(
         week_key=week,
         pool_value=round(float(state.pool_value or 0), 1),
         pressers_count=len(pressers),
@@ -307,12 +307,12 @@ def week_leaderboard(
     *,
     limit: int = 20,
     viewer: User | None = None,
-) -> FrogLeaderboardOut:
+) -> MiogamesLeaderboardOut:
     week = current_week_key()
     rows = db.execute(
-        select(FrogWeekStat.user_id, FrogWeekStat.hold_ms).where(FrogWeekStat.week_key == week)
+        select(MiogamesWeekStat.user_id, MiogamesWeekStat.hold_ms).where(MiogamesWeekStat.week_key == week)
     ).all()
-    return frog_service.leaderboard_from_holds(
+    return miogames_service.leaderboard_from_holds(
         db,
         holds_by_user=[(int(uid), int(hold)) for uid, hold in rows],
         limit=limit,
@@ -331,20 +331,20 @@ def _liker_key(*, user: User | None, session_key: str | None) -> str | None:
 
 def _chat_out(
     db: Session,
-    rows: list[FrogChatMessage],
+    rows: list[MiogamesChatMessage],
     *,
     user: User | None,
     session_key: str | None,
-) -> list[FrogChatMessageOut]:
+) -> list[MiogamesChatMessageOut]:
     if not rows:
         return []
     ids = [int(m.id) for m in rows]
     counts = {
         int(mid): int(cnt)
         for mid, cnt in db.execute(
-            select(FrogChatLike.message_id, func.count())
-            .where(FrogChatLike.message_id.in_(ids))
-            .group_by(FrogChatLike.message_id)
+            select(MiogamesChatLike.message_id, func.count())
+            .where(MiogamesChatLike.message_id.in_(ids))
+            .group_by(MiogamesChatLike.message_id)
         ).all()
     }
     liked: set[int] = set()
@@ -353,9 +353,9 @@ def _chat_out(
         liked = {
             int(mid)
             for (mid,) in db.execute(
-                select(FrogChatLike.message_id).where(
-                    FrogChatLike.message_id.in_(ids),
-                    FrogChatLike.liker_key == me,
+                select(MiogamesChatLike.message_id).where(
+                    MiogamesChatLike.message_id.in_(ids),
+                    MiogamesChatLike.liker_key == me,
                 )
             ).all()
         }
@@ -365,7 +365,7 @@ def _chat_out(
         for u in db.scalars(select(User).where(User.id.in_(user_ids))).all():
             photo_by_user[int(u.id)] = public_avatar_url(u)
     return [
-        FrogChatMessageOut(
+        MiogamesChatMessageOut(
             id=m.id,
             user_id=m.user_id,
             display_name=m.display_name,
@@ -386,14 +386,14 @@ def list_chat(
     limit: int = 50,
     user: User | None = None,
     session_key: str | None = None,
-) -> list[FrogChatMessageOut]:
+) -> list[MiogamesChatMessageOut]:
     limit = max(1, min(100, limit))
-    q = select(FrogChatMessage).order_by(FrogChatMessage.id.desc()).limit(limit)
+    q = select(MiogamesChatMessage).order_by(MiogamesChatMessage.id.desc()).limit(limit)
     if after_id > 0:
         q = (
-            select(FrogChatMessage)
-            .where(FrogChatMessage.id > after_id)
-            .order_by(FrogChatMessage.id.asc())
+            select(MiogamesChatMessage)
+            .where(MiogamesChatMessage.id > after_id)
+            .order_by(MiogamesChatMessage.id.asc())
             .limit(limit)
         )
         rows = list(db.scalars(q).all())
@@ -404,10 +404,10 @@ def list_chat(
 
 def post_chat(
     db: Session,
-    payload: FrogChatPostIn,
+    payload: MiogamesChatPostIn,
     *,
     user: User | None,
-) -> FrogChatMessageOut:
+) -> MiogamesChatMessageOut:
     text = " ".join((payload.text or "").split()).strip()[:MAX_CHAT_LEN]
     if not text:
         from fastapi import HTTPException
@@ -420,7 +420,7 @@ def post_chat(
     if not display:
         display = "Гость"
 
-    msg = FrogChatMessage(
+    msg = MiogamesChatMessage(
         user_id=user.id if user else None,
         session_key=(payload.session_key or None),
         display_name=display,
@@ -435,22 +435,22 @@ def post_chat(
 def toggle_chat_like(
     db: Session,
     message_id: int,
-    payload: FrogChatLikeIn,
+    payload: MiogamesChatLikeIn,
     *,
     user: User | None,
-) -> FrogChatMessageOut:
+) -> MiogamesChatMessageOut:
     from fastapi import HTTPException
 
-    msg = db.get(FrogChatMessage, message_id)
+    msg = db.get(MiogamesChatMessage, message_id)
     if msg is None:
         raise HTTPException(status_code=404, detail="Сообщение не найдено")
     me = _liker_key(user=user, session_key=payload.session_key)
     if not me:
         raise HTTPException(status_code=400, detail="Нужна сессия или вход")
     existing = db.scalar(
-        select(FrogChatLike).where(
-            FrogChatLike.message_id == message_id,
-            FrogChatLike.liker_key == me,
+        select(MiogamesChatLike).where(
+            MiogamesChatLike.message_id == message_id,
+            MiogamesChatLike.liker_key == me,
         )
     )
     if existing is not None:
@@ -458,7 +458,7 @@ def toggle_chat_like(
         db.commit()
     else:
         db.add(
-            FrogChatLike(
+            MiogamesChatLike(
                 message_id=message_id,
                 liker_key=me,
                 user_id=user.id if user else None,

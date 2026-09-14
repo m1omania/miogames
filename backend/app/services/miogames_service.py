@@ -1,4 +1,4 @@
-"""Frog squeeze stats, gifts, credits, statuses, and referrals."""
+"""Miogames squeeze stats, gifts, credits, statuses, and referrals."""
 
 from __future__ import annotations
 
@@ -9,17 +9,17 @@ from dataclasses import dataclass
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models.frog import FrogGift, FrogScore
+from app.models.miogames import MiogamesGift, MiogamesScore
 from app.models.user import User
-from app.schemas.frog import (
-    FrogFriendOut,
-    FrogFriendsOut,
-    FrogGiftOut,
-    FrogLeaderboardEntryOut,
-    FrogLeaderboardOut,
-    FrogScoreOut,
-    FrogStatusOut,
-    FrogSyncIn,
+from app.schemas.miogames import (
+    MiogamesFriendOut,
+    MiogamesFriendsOut,
+    MiogamesGiftOut,
+    MiogamesLeaderboardEntryOut,
+    MiogamesLeaderboardOut,
+    MiogamesScoreOut,
+    MiogamesStatusOut,
+    MiogamesSyncIn,
 )
 from app.services import credits_service
 from app.services.telegram_avatar_service import public_avatar_url
@@ -33,21 +33,21 @@ MAX_GIFTS_PER_SYNC = 20
 
 
 @dataclass(frozen=True)
-class FrogStatusDef:
+class MiogamesStatusDef:
     id: str
     title: str
     description: str
     min_score: int
 
 
-FROG_STATUSES: tuple[FrogStatusDef, ...] = (
-    FrogStatusDef("tadpole", "Лягушонок", "Только сел на палец", 0),
-    FrogStatusDef("softie", "Мякушка", "Мягко и робко давишь", 15),
-    FrogStatusDef("squeezer", "Давилка", "Лягушка уже знакома с тобой", 50),
-    FrogStatusDef("bugeye", "Пучеглаз", "Глаза уже на максимум", 150),
-    FrogStatusDef("antistress", "Антистресс", "Официальный терапевт дня", 400),
-    FrogStatusDef("legend", "Жабья легенда", "О тебе шепчут в пруду", 1_000),
-    FrogStatusDef("overlord", "Верховный скваш", "Лягушка признала хозяина", 5_000),
+MIOGAMES_STATUSES: tuple[MiogamesStatusDef, ...] = (
+    MiogamesStatusDef("tadpole", "Лягушонок", "Только сел на палец", 0),
+    MiogamesStatusDef("softie", "Мякушка", "Мягко и робко давишь", 15),
+    MiogamesStatusDef("squeezer", "Давилка", "Лягушка уже знакома с тобой", 50),
+    MiogamesStatusDef("bugeye", "Пучеглаз", "Глаза уже на максимум", 150),
+    MiogamesStatusDef("antistress", "Антистресс", "Официальный терапевт дня", 400),
+    MiogamesStatusDef("legend", "Жабья легенда", "О тебе шепчут в пруду", 1_000),
+    MiogamesStatusDef("overlord", "Верховный скваш", "Лягушка признала хозяина", 5_000),
 )
 
 
@@ -57,14 +57,14 @@ def compute_score(press_count: int, hold_ms: int) -> int:
     return presses + hold_seconds // 2
 
 
-def resolve_status(score: int) -> FrogStatusOut:
+def resolve_status(score: int) -> MiogamesStatusOut:
     score = max(0, int(score))
-    current = FROG_STATUSES[0]
-    nxt: FrogStatusDef | None = None
-    for i, status in enumerate(FROG_STATUSES):
+    current = MIOGAMES_STATUSES[0]
+    nxt: MiogamesStatusDef | None = None
+    for i, status in enumerate(MIOGAMES_STATUSES):
         if score >= status.min_score:
             current = status
-            nxt = FROG_STATUSES[i + 1] if i + 1 < len(FROG_STATUSES) else None
+            nxt = MIOGAMES_STATUSES[i + 1] if i + 1 < len(MIOGAMES_STATUSES) else None
         else:
             break
 
@@ -74,7 +74,7 @@ def resolve_status(score: int) -> FrogStatusOut:
         span = max(1, nxt.min_score - current.min_score)
         progress = min(1.0, max(0.0, (score - current.min_score) / span))
 
-    return FrogStatusOut(
+    return MiogamesStatusOut(
         id=current.id,
         title=current.title,
         description=current.description,
@@ -90,12 +90,12 @@ def _new_referral_code() -> str:
     return secrets.token_urlsafe(6).replace("-", "").replace("_", "")[:10].lower()
 
 
-def _ensure_referral_code(db: Session, row: FrogScore) -> str:
+def _ensure_referral_code(db: Session, row: MiogamesScore) -> str:
     if row.referral_code:
         return row.referral_code
     for _ in range(8):
         code = _new_referral_code()
-        exists = db.scalar(select(FrogScore.id).where(FrogScore.referral_code == code))
+        exists = db.scalar(select(MiogamesScore.id).where(MiogamesScore.referral_code == code))
         if exists is None:
             row.referral_code = code
             db.add(row)
@@ -109,17 +109,17 @@ def _ensure_referral_code(db: Session, row: FrogScore) -> str:
     return row.referral_code or f"f{row.user_id}"
 
 
-def _get_or_create_score(db: Session, user: User) -> FrogScore:
-    row = db.scalar(select(FrogScore).where(FrogScore.user_id == user.id))
+def _get_or_create_score(db: Session, user: User) -> MiogamesScore:
+    row = db.scalar(select(MiogamesScore).where(MiogamesScore.user_id == user.id))
     if row is not None:
         _ensure_referral_code(db, row)
         return row
-    row = FrogScore(
+    row = MiogamesScore(
         user_id=user.id,
         press_count=0,
         hold_ms=0,
         referral_code=_new_referral_code(),
-        frog_credits_earned=0,
+        miogames_credits_earned=0,
     )
     db.add(row)
     db.commit()
@@ -127,13 +127,13 @@ def _get_or_create_score(db: Session, user: User) -> FrogScore:
     return row
 
 
-def _attach_referral(db: Session, row: FrogScore, ref_code: str | None) -> None:
+def _attach_referral(db: Session, row: MiogamesScore, ref_code: str | None) -> None:
     if not ref_code or row.referred_by_user_id is not None:
         return
     code = ref_code.strip().lower()
     if not code or code == (row.referral_code or "").lower():
         return
-    referrer = db.scalar(select(FrogScore).where(FrogScore.referral_code == code))
+    referrer = db.scalar(select(MiogamesScore).where(MiogamesScore.referral_code == code))
     if referrer is None or referrer.user_id == row.user_id:
         return
     row.referred_by_user_id = referrer.user_id
@@ -143,37 +143,37 @@ def _attach_referral(db: Session, row: FrogScore, ref_code: str | None) -> None:
 
 
 def _rank_for_score(db: Session, score: int) -> int:
-    rows = db.execute(select(FrogScore.press_count, FrogScore.hold_ms)).all()
+    rows = db.execute(select(MiogamesScore.press_count, MiogamesScore.hold_ms)).all()
     higher_n = sum(1 for p, h in rows if compute_score(int(p), int(h)) > score)
     return higher_n + 1
 
 
-def score_to_out(db: Session, row: FrogScore, user: User | None = None, *, include_rank: bool = True) -> FrogScoreOut:
+def score_to_out(db: Session, row: MiogamesScore, user: User | None = None, *, include_rank: bool = True) -> MiogamesScoreOut:
     score = compute_score(row.press_count, int(row.hold_ms))
     balance = None
     if user is not None:
         balance = credits_service.get_balance(db, user)
-    return FrogScoreOut(
+    return MiogamesScoreOut(
         press_count=row.press_count,
         hold_ms=int(row.hold_ms),
         score=score,
         rank=_rank_for_score(db, score) if include_rank else None,
         status=resolve_status(score),
         referral_code=row.referral_code,
-        frog_credits_earned=int(row.frog_credits_earned or 0),
+        miogames_credits_earned=int(row.miogames_credits_earned or 0),
         credits_balance=balance,
     )
 
 
-def get_my_score(db: Session, user: User) -> FrogScoreOut:
+def get_my_score(db: Session, user: User) -> MiogamesScoreOut:
     row = _get_or_create_score(db, user)
     return score_to_out(db, row, user)
 
 
-def _grant_frog_credits(
+def _grant_miogames_credits(
     db: Session,
     user: User,
-    row: FrogScore,
+    row: MiogamesScore,
     amount: int,
     *,
     campaign_name: str | None = None,
@@ -183,10 +183,10 @@ def _grant_frog_credits(
         return 0
     name = (campaign_name or "").strip()
     if name:
-        reason = "frog_partner_squeeze"
+        reason = "miogames_partner_squeeze"
         note = f"Состязание «{name}»: +{credit} кр."
     else:
-        reason = "frog_squeeze"
+        reason = "miogames_squeeze"
         note = f"Лягушка: +{credit} кр."
     credits_service.grant_credits(
         db,
@@ -195,7 +195,7 @@ def _grant_frog_credits(
         reason=reason,
         note=note,
     )
-    row.frog_credits_earned = int(row.frog_credits_earned or 0) + credit
+    row.miogames_credits_earned = int(row.miogames_credits_earned or 0) + credit
     db.add(row)
     db.commit()
     db.refresh(row)
@@ -215,23 +215,23 @@ def _grant_frog_credits(
                     db,
                     referrer,
                     amount=kick,
-                    reason="frog_referral",
+                    reason="miogames_referral",
                     note=ref_note,
                 )
                 try:
-                    from app.services import frog_notify_service
-                    from app.models.frog import FrogPartner
+                    from app.services import miogames_notify_service
+                    from app.models.miogames import MiogamesPartner
 
                     partner = None
                     if name:
                         partner = db.scalar(
-                            select(FrogPartner).where(
-                                FrogPartner.name == name,
-                                FrogPartner.deleted_at.is_(None),
+                            select(MiogamesPartner).where(
+                                MiogamesPartner.name == name,
+                                MiogamesPartner.deleted_at.is_(None),
                             )
                         )
                     friend = (user.display_name or user.email or f"Игрок {user.id}").strip()[:80]
-                    frog_notify_service.alert_referral_bonus(
+                    miogames_notify_service.alert_referral_bonus(
                         db,
                         referrer_user_id=int(referrer.id),
                         bonus_credits=kick,
@@ -240,23 +240,23 @@ def _grant_frog_credits(
                         partner=partner,
                     )
                 except Exception:
-                    logger.exception("frog referral notify failed user_id=%s", row.user_id)
+                    logger.exception("miogames referral notify failed user_id=%s", row.user_id)
     return credit
 
 
-def _save_gifts(db: Session, user: User, gifts: list) -> list[FrogGift]:
-    saved: list[FrogGift] = []
+def _save_gifts(db: Session, user: User, gifts: list) -> list[MiogamesGift]:
+    saved: list[MiogamesGift] = []
     for raw in gifts[:MAX_GIFTS_PER_SYNC]:
         client_id = (raw.client_id or "").strip()[:64]
         if not client_id:
             continue
         existing = db.scalar(
-            select(FrogGift).where(FrogGift.user_id == user.id, FrogGift.client_id == client_id)
+            select(MiogamesGift).where(MiogamesGift.user_id == user.id, MiogamesGift.client_id == client_id)
         )
         if existing is not None:
             saved.append(existing)
             continue
-        gift = FrogGift(
+        gift = MiogamesGift(
             user_id=user.id,
             client_id=client_id,
             title=(raw.title or "Подарок")[:200],
@@ -271,7 +271,7 @@ def _save_gifts(db: Session, user: User, gifts: list) -> list[FrogGift]:
     return saved
 
 
-def sync_score(db: Session, user: User, payload: FrogSyncIn) -> FrogScoreOut:
+def sync_score(db: Session, user: User, payload: MiogamesSyncIn) -> MiogamesScoreOut:
     row = _get_or_create_score(db, user)
     _attach_referral(db, row, payload.ref_code)
 
@@ -289,14 +289,14 @@ def sync_score(db: Session, user: User, payload: FrogSyncIn) -> FrogScoreOut:
         campaign_name: str | None = None
         slug = (payload.partner_slug or "").strip()
         if slug:
-            from app.models.frog import FrogPartner
+            from app.models.miogames import MiogamesPartner
 
             partner = db.scalar(
-                select(FrogPartner).where(FrogPartner.slug == slug, FrogPartner.deleted_at.is_(None))
+                select(MiogamesPartner).where(MiogamesPartner.slug == slug, MiogamesPartner.deleted_at.is_(None))
             )
             if partner is not None:
                 campaign_name = (partner.name or "").strip() or slug
-        _grant_frog_credits(db, user, row, credits_added, campaign_name=campaign_name)
+        _grant_miogames_credits(db, user, row, credits_added, campaign_name=campaign_name)
 
     if payload.gifts:
         _save_gifts(db, user, payload.gifts)
@@ -304,15 +304,15 @@ def sync_score(db: Session, user: User, payload: FrogSyncIn) -> FrogScoreOut:
     return score_to_out(db, row, user)
 
 
-def list_gifts(db: Session, user: User) -> list[FrogGiftOut]:
+def list_gifts(db: Session, user: User) -> list[MiogamesGiftOut]:
     rows = db.scalars(
-        select(FrogGift)
-        .where(FrogGift.user_id == user.id)
-        .order_by(FrogGift.id.desc())
+        select(MiogamesGift)
+        .where(MiogamesGift.user_id == user.id)
+        .order_by(MiogamesGift.id.desc())
         .limit(200)
     ).all()
     return [
-        FrogGiftOut(
+        MiogamesGiftOut(
             id=g.id,
             client_id=g.client_id,
             title=g.title,
@@ -326,39 +326,39 @@ def list_gifts(db: Session, user: User) -> list[FrogGiftOut]:
 
 
 def attach_referral(db: Session, user: User, ref_code: str | None) -> None:
-    """Public helper: bind user to referrer once via frog referral code."""
+    """Public helper: bind user to referrer once via referral code."""
     row = _get_or_create_score(db, user)
     _attach_referral(db, row, ref_code)
 
 
-def list_friends(db: Session, user: User) -> FrogFriendsOut:
+def list_friends(db: Session, user: User) -> MiogamesFriendsOut:
     row = _get_or_create_score(db, user)
     code = _ensure_referral_code(db, row)
     friend_rows = db.execute(
-        select(FrogScore, User)
-        .join(User, User.id == FrogScore.user_id)
-        .where(FrogScore.referred_by_user_id == user.id, User.deleted_at.is_(None))
-        .order_by(FrogScore.frog_credits_earned.desc(), FrogScore.press_count.desc())
+        select(MiogamesScore, User)
+        .join(User, User.id == MiogamesScore.user_id)
+        .where(MiogamesScore.referred_by_user_id == user.id, User.deleted_at.is_(None))
+        .order_by(MiogamesScore.miogames_credits_earned.desc(), MiogamesScore.press_count.desc())
     ).all()
-    friends: list[FrogFriendOut] = []
+    friends: list[MiogamesFriendOut] = []
     total_ref_credits = 0
     for score_row, friend_user in friend_rows:
-        earned = int(score_row.frog_credits_earned or 0)
+        earned = int(score_row.miogames_credits_earned or 0)
         total_ref_credits += (earned * REFERRAL_PERCENT) // 100
         sc = compute_score(score_row.press_count, int(score_row.hold_ms))
         friends.append(
-            FrogFriendOut(
+            MiogamesFriendOut(
                 user_id=friend_user.id,
                 display_name=(friend_user.display_name or f"Игрок {friend_user.id}").strip()
                 or f"Игрок {friend_user.id}",
                 press_count=score_row.press_count,
                 hold_ms=int(score_row.hold_ms),
-                frog_credits_earned=earned,
+                miogames_credits_earned=earned,
                 score=sc,
                 status=resolve_status(sc),
             )
         )
-    return FrogFriendsOut(
+    return MiogamesFriendsOut(
         referral_code=code,
         referral_percent=REFERRAL_PERCENT,
         partner_referral_percent=PARTNER_REFERRAL_PERCENT,
@@ -370,8 +370,8 @@ def list_friends(db: Session, user: User) -> FrogFriendsOut:
 def global_totals(db: Session) -> tuple[int, int]:
     presses, hold = db.execute(
         select(
-            func.coalesce(func.sum(FrogScore.press_count), 0),
-            func.coalesce(func.sum(FrogScore.hold_ms), 0),
+            func.coalesce(func.sum(MiogamesScore.press_count), 0),
+            func.coalesce(func.sum(MiogamesScore.hold_ms), 0),
         )
     ).one()
     return int(presses or 0), int(hold or 0)
@@ -383,17 +383,17 @@ def leaderboard(
     limit: int = 20,
     sort: str = "score",
     viewer: User | None = None,
-) -> FrogLeaderboardOut:
+) -> MiogamesLeaderboardOut:
     limit = max(1, min(50, int(limit)))
     sort_key = sort if sort in {"score", "presses", "hold"} else "score"
 
     rows = db.execute(
-        select(FrogScore, User)
-        .join(User, User.id == FrogScore.user_id)
+        select(MiogamesScore, User)
+        .join(User, User.id == MiogamesScore.user_id)
         .where(User.deleted_at.is_(None))
     ).all()
 
-    entries_data: list[tuple[FrogScore, User, int]] = []
+    entries_data: list[tuple[MiogamesScore, User, int]] = []
     for score_row, u in rows:
         sc = compute_score(score_row.press_count, int(score_row.hold_ms))
         entries_data.append((score_row, u, sc))
@@ -405,10 +405,10 @@ def leaderboard(
     else:
         entries_data.sort(key=lambda t: (-t[2], -t[0].press_count, t[1].id))
 
-    entries: list[FrogLeaderboardEntryOut] = []
+    entries: list[MiogamesLeaderboardEntryOut] = []
     for idx, (score_row, u, sc) in enumerate(entries_data[:limit], start=1):
         entries.append(
-            FrogLeaderboardEntryOut(
+            MiogamesLeaderboardEntryOut(
                 rank=idx,
                 user_id=u.id,
                 display_name=(u.display_name or f"Игрок {u.id}").strip() or f"Игрок {u.id}",
@@ -421,12 +421,12 @@ def leaderboard(
             )
         )
 
-    me_out: FrogScoreOut | None = None
+    me_out: MiogamesScoreOut | None = None
     if viewer is not None:
         me_out = get_my_score(db, viewer)
 
     g_press, g_hold = global_totals(db)
-    return FrogLeaderboardOut(
+    return MiogamesLeaderboardOut(
         sort=sort_key,
         entries=entries,
         me=me_out,
@@ -441,7 +441,7 @@ def leaderboard_from_holds(
     holds_by_user: list[tuple[int, int]],
     limit: int = 20,
     viewer: User | None = None,
-) -> FrogLeaderboardOut:
+) -> MiogamesLeaderboardOut:
     """Rank users by game/week hold time (seconds as score)."""
     limit = max(1, min(50, int(limit)))
     filtered = [(uid, max(0, int(h))) for uid, h in holds_by_user if int(h) > 0]
@@ -456,10 +456,10 @@ def leaderboard_from_holds(
     } if user_ids else {}
     score_rows = {
         r.user_id: r
-        for r in db.scalars(select(FrogScore).where(FrogScore.user_id.in_(user_ids))).all()
+        for r in db.scalars(select(MiogamesScore).where(MiogamesScore.user_id.in_(user_ids))).all()
     } if user_ids else {}
 
-    entries: list[FrogLeaderboardEntryOut] = []
+    entries: list[MiogamesLeaderboardEntryOut] = []
     for idx, (uid, hold) in enumerate(filtered[:limit], start=1):
         u = users.get(uid)
         if u is None:
@@ -469,7 +469,7 @@ def leaderboard_from_holds(
             compute_score(lifetime.press_count, int(lifetime.hold_ms)) if lifetime else 0
         )
         entries.append(
-            FrogLeaderboardEntryOut(
+            MiogamesLeaderboardEntryOut(
                 rank=idx,
                 user_id=u.id,
                 display_name=(u.display_name or f"Игрок {u.id}").strip() or f"Игрок {u.id}",
@@ -482,11 +482,11 @@ def leaderboard_from_holds(
             )
         )
 
-    me_out: FrogScoreOut | None = None
+    me_out: MiogamesScoreOut | None = None
     if viewer is not None:
         me_out = get_my_score(db, viewer)
 
-    return FrogLeaderboardOut(
+    return MiogamesLeaderboardOut(
         sort="hold",
         entries=entries,
         me=me_out,

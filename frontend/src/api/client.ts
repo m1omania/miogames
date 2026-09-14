@@ -198,10 +198,10 @@ export interface PublicProfile {
   is_owner?: boolean;
   is_admin_viewer?: boolean;
   is_bot?: boolean;
-  frog_press_count?: number;
-  frog_hold_ms?: number;
-  frog_credits_earned?: number;
-  frog_status_title?: string | null;
+  miogames_press_count?: number;
+  miogames_hold_ms?: number;
+  miogames_credits_earned?: number;
+  miogames_status_title?: string | null;
   watches: PublicWatchItem[];
 }
 
@@ -2114,50 +2114,50 @@ export async function deleteQuestion(questionId: number): Promise<void> {
 }
 
 export type {
-  FrogFriends,
-  FrogGift,
-  FrogLeaderboard,
-  FrogLeaderboardEntry,
-  FrogScore,
-  FrogStatus,
-} from "../lib/frog";
+  MiogamesFriends,
+  MiogamesGift,
+  MiogamesLeaderboard,
+  MiogamesLeaderboardEntry,
+  MiogamesScore,
+  MiogamesStatus,
+} from "../lib/miogames";
 
-export async function fetchFrogLeaderboard(
+export async function fetchMiogamesLeaderboard(
   opts: { limit?: number; sort?: "score" | "presses" | "hold" } = {},
-): Promise<import("../lib/frog").FrogLeaderboard> {
+): Promise<import("../lib/miogames").MiogamesLeaderboard> {
   const params = new URLSearchParams();
   if (opts.limit) params.set("limit", String(opts.limit));
   if (opts.sort) params.set("sort", opts.sort);
   const qs = params.toString();
-  const response = await apiFetch(`/api/frog/leaderboard${qs ? `?${qs}` : ""}`);
+  const response = await apiFetch(`/api/miogames/leaderboard${qs ? `?${qs}` : ""}`);
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить рейтинг лягушки");
   }
   return response.json();
 }
 
-export async function fetchFrogWeekLeaderboard(
+export async function fetchMiogamesWeekLeaderboard(
   opts: { limit?: number } = {},
-): Promise<import("../lib/frog").FrogLeaderboard> {
+): Promise<import("../lib/miogames").MiogamesLeaderboard> {
   const params = new URLSearchParams();
   if (opts.limit) params.set("limit", String(opts.limit));
   const qs = params.toString();
-  const response = await apiFetch(`/api/frog/week/leaderboard${qs ? `?${qs}` : ""}`);
+  const response = await apiFetch(`/api/miogames/week/leaderboard${qs ? `?${qs}` : ""}`);
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить топ недели");
   }
   return response.json();
 }
 
-export async function fetchFrogPartnerLeaderboard(
+export async function fetchMiogamesPartnerLeaderboard(
   slug: string,
   opts: { limit?: number } = {},
-): Promise<import("../lib/frog").FrogLeaderboard> {
+): Promise<import("../lib/miogames").MiogamesLeaderboard> {
   const params = new URLSearchParams();
   if (opts.limit) params.set("limit", String(opts.limit));
   const qs = params.toString();
   const response = await apiFetch(
-    `/api/frog/partners/${encodeURIComponent(slug)}/leaderboard${qs ? `?${qs}` : ""}`,
+    `/api/miogames/partners/${encodeURIComponent(slug)}/leaderboard${qs ? `?${qs}` : ""}`,
   );
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить топ состязания");
@@ -2165,15 +2165,15 @@ export async function fetchFrogPartnerLeaderboard(
   return response.json();
 }
 
-export async function fetchMyFrogScore(): Promise<import("../lib/frog").FrogScore> {
-  const response = await apiFetch("/api/frog/me");
+export async function fetchMyMiogamesScore(): Promise<import("../lib/miogames").MiogamesScore> {
+  const response = await apiFetch("/api/miogames/me");
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить прогресс лягушки");
   }
   return response.json();
 }
 
-export async function syncFrogScore(payload: {
+export async function syncMiogamesScore(payload: {
   presses_added: number;
   hold_ms_added: number;
   credits_added?: number;
@@ -2186,8 +2186,8 @@ export async function syncFrogScore(payload: {
   }>;
   ref_code?: string | null;
   partner_slug?: string | null;
-}): Promise<import("../lib/frog").FrogScore> {
-  const response = await apiFetch("/api/frog/sync", {
+}): Promise<import("../lib/miogames").MiogamesScore> {
+  const response = await apiFetch("/api/miogames/sync", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -2198,23 +2198,23 @@ export async function syncFrogScore(payload: {
   return response.json();
 }
 
-export async function fetchFrogGifts(): Promise<import("../lib/frog").FrogGift[]> {
-  const response = await apiFetch("/api/frog/gifts");
+export async function fetchMiogamesGifts(): Promise<import("../lib/miogames").MiogamesGift[]> {
+  const response = await apiFetch("/api/miogames/gifts");
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить подарки");
   }
   return response.json();
 }
 
-export async function fetchFrogFriends(): Promise<import("../lib/frog").FrogFriends> {
-  const response = await apiFetch("/api/frog/friends");
+export async function fetchMiogamesFriends(): Promise<import("../lib/miogames").MiogamesFriends> {
+  const response = await apiFetch("/api/miogames/friends");
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить друзей");
   }
   return response.json();
 }
 
-export interface FrogPresser {
+export interface MiogamesPresser {
   session_key: string;
   user_id: number | null;
   display_name: string;
@@ -2226,18 +2226,18 @@ export interface FrogPresser {
   pointer_y?: number | null;
 }
 
-export interface FrogParticipant {
+export interface MiogamesParticipant {
   user_id: number;
   display_name: string;
   photo_url?: string | null;
   is_me?: boolean;
 }
 
-export interface FrogLive {
+export interface MiogamesLive {
   week_key: string;
   pool_value: number;
   pressers_count: number;
-  pressers: FrogPresser[];
+  pressers: MiogamesPresser[];
   grow_per_presser_per_sec: number;
   deflate_per_sec: number;
   week_ends_at: string;
@@ -2246,7 +2246,7 @@ export interface FrogLive {
   eligible_for_payout: boolean;
 }
 
-export interface FrogChatMessage {
+export interface MiogamesChatMessage {
   id: number;
   user_id: number | null;
   display_name: string;
@@ -2257,24 +2257,24 @@ export interface FrogChatMessage {
   photo_url?: string | null;
 }
 
-export async function fetchFrogLive(sessionKey?: string): Promise<FrogLive> {
+export async function fetchMiogamesLive(sessionKey?: string): Promise<MiogamesLive> {
   const qs = sessionKey ? `?session_key=${encodeURIComponent(sessionKey)}` : "";
-  const response = await apiFetch(`/api/frog/live${qs}`);
+  const response = await apiFetch(`/api/miogames/live${qs}`);
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить общий счёт");
   }
   return response.json();
 }
 
-export async function pulseFrog(payload: {
+export async function pulseMiogames(payload: {
   session_key: string;
   pressing: boolean;
   hold_delta_ms?: number;
   display_name?: string;
   pointer_x?: number | null;
   pointer_y?: number | null;
-}): Promise<FrogLive> {
-  const response = await apiFetch("/api/frog/pulse", {
+}): Promise<MiogamesLive> {
+  const response = await apiFetch("/api/miogames/pulse", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -2285,24 +2285,24 @@ export async function pulseFrog(payload: {
   return response.json();
 }
 
-export async function fetchFrogChat(afterId = 0, sessionKey?: string): Promise<FrogChatMessage[]> {
+export async function fetchMiogamesChat(afterId = 0, sessionKey?: string): Promise<MiogamesChatMessage[]> {
   const params = new URLSearchParams();
   if (afterId > 0) params.set("after_id", String(afterId));
   if (sessionKey) params.set("session_key", sessionKey);
   const qs = params.toString() ? `?${params}` : "";
-  const response = await apiFetch(`/api/frog/chat${qs}`);
+  const response = await apiFetch(`/api/miogames/chat${qs}`);
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить чат");
   }
   return response.json();
 }
 
-export async function postFrogChat(payload: {
+export async function postMiogamesChat(payload: {
   text: string;
   session_key?: string;
   display_name?: string;
-}): Promise<FrogChatMessage> {
-  const response = await apiFetch("/api/frog/chat", {
+}): Promise<MiogamesChatMessage> {
+  const response = await apiFetch("/api/miogames/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -2313,11 +2313,11 @@ export async function postFrogChat(payload: {
   return response.json();
 }
 
-export async function likeFrogChat(
+export async function likeMiogamesChat(
   messageId: number,
   sessionKey?: string,
-): Promise<FrogChatMessage> {
-  const response = await apiFetch(`/api/frog/chat/${messageId}/like`, {
+): Promise<MiogamesChatMessage> {
+  const response = await apiFetch(`/api/miogames/chat/${messageId}/like`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ session_key: sessionKey }),
@@ -2328,7 +2328,7 @@ export async function likeFrogChat(
   return response.json();
 }
 
-export interface FrogPartner {
+export interface MiogamesPartner {
   id: number;
   name: string;
   slug: string;
@@ -2349,24 +2349,24 @@ export interface FrogPartner {
   referral_bonus_credits?: number;
 }
 
-export interface FrogPartnerPayout {
+export interface MiogamesPartnerPayout {
   user_id: number;
   display_name: string;
   payout_credits: number;
   is_me: boolean;
 }
 
-export interface FrogPartnerLive {
-  partner: FrogPartner;
+export interface MiogamesPartnerLive {
+  partner: MiogamesPartner;
   pool_value: number;
   pool_size: number;
   guaranteed_amount: number;
   guaranteed_unlocked?: boolean;
   entry_fee?: number;
   pressers_count: number;
-  pressers: FrogPresser[];
+  pressers: MiogamesPresser[];
   participants_count?: number;
-  participants?: FrogParticipant[];
+  participants?: MiogamesParticipant[];
   grow_per_presser_per_sec: number;
   deflate_per_sec: number;
   ends_at: string;
@@ -2383,24 +2383,24 @@ export interface FrogPartnerLive {
   notify_enabled?: boolean;
   sos_available_in_sec?: number;
   status: string;
-  payouts?: FrogPartnerPayout[];
+  payouts?: MiogamesPartnerPayout[];
 }
 
-export interface FrogPartnerNotifyStatus {
+export interface MiogamesPartnerNotifyStatus {
   enabled: boolean;
   sos_available_in_sec: number;
 }
 
-export interface FrogPartnerSosResult {
+export interface MiogamesPartnerSosResult {
   ok: boolean;
   notified: number;
   sos_available_in_sec: number;
   notify_enabled: boolean;
-  chat?: FrogChatMessage | null;
+  chat?: MiogamesChatMessage | null;
   bots_invited?: number;
 }
 
-export interface FrogPartnerPlayer {
+export interface MiogamesPartnerPlayer {
   user_id: number;
   display_name: string;
   photo_url?: string | null;
@@ -2412,16 +2412,16 @@ export interface FrogPartnerPlayer {
   profile_path: string;
 }
 
-export interface FrogPartnerPlayers {
+export interface MiogamesPartnerPlayers {
   partner_slug: string;
   partner_name: string;
   status: string;
-  players: FrogPartnerPlayer[];
+  players: MiogamesPartnerPlayer[];
   players_count: number;
 }
 
-export async function fetchFrogPartnerPlayers(slug: string): Promise<FrogPartnerPlayers> {
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}/players`);
+export async function fetchMiogamesPartnerPlayers(slug: string): Promise<MiogamesPartnerPlayers> {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/players`);
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить участников");
   }
@@ -2429,7 +2429,7 @@ export async function fetchFrogPartnerPlayers(slug: string): Promise<FrogPartner
 }
 
 
-export async function createFrogPartner(payload: {
+export async function createMiogamesPartner(payload: {
   name: string;
   description: string;
   theme?: string;
@@ -2440,8 +2440,8 @@ export async function createFrogPartner(payload: {
   duration_minutes?: number;
   logo_url?: string | null;
   ref_code?: string | null;
-}): Promise<FrogPartner> {
-  const response = await apiFetch("/api/frog/partners", {
+}): Promise<MiogamesPartner> {
+  const response = await apiFetch("/api/miogames/partners", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -2452,19 +2452,19 @@ export async function createFrogPartner(payload: {
   return response.json();
 }
 
-export async function checkFrogPartnerSlug(
+export async function checkMiogamesPartnerSlug(
   name: string,
 ): Promise<{ slug: string; available: boolean }> {
   const params = new URLSearchParams();
   params.set("name", name);
-  const response = await apiFetch(`/api/frog/partners/slug-check?${params}`);
+  const response = await apiFetch(`/api/miogames/partners/slug-check?${params}`);
   if (!response.ok) {
     throw await parseError(response, "Не удалось проверить ссылку");
   }
   return response.json();
 }
 
-export async function updateFrogPartner(
+export async function updateMiogamesPartner(
   slug: string,
   payload: {
     name?: string;
@@ -2472,8 +2472,8 @@ export async function updateFrogPartner(
     duration_days?: number;
     entry_fee?: number;
   },
-): Promise<FrogPartner> {
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}`, {
+): Promise<MiogamesPartner> {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -2484,14 +2484,14 @@ export async function updateFrogPartner(
   return response.json();
 }
 
-export async function enterFrogPartner(slug: string): Promise<{
+export async function enterMiogamesPartner(slug: string): Promise<{
   entered: boolean;
   entry_fee: number;
   charged: number;
   balance: number | null;
   pool_value: number;
 }> {
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}/enter`, {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/enter`, {
     method: "POST",
   });
   if (!response.ok) {
@@ -2500,10 +2500,10 @@ export async function enterFrogPartner(slug: string): Promise<{
   return response.json();
 }
 
-export async function uploadFrogPartnerLogo(slug: string, file: File): Promise<FrogPartner> {
+export async function uploadMiogamesPartnerLogo(slug: string, file: File): Promise<MiogamesPartner> {
   const body = new FormData();
   body.append("file", file);
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}/logo`, {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/logo`, {
     method: "POST",
     body,
   });
@@ -2513,35 +2513,35 @@ export async function uploadFrogPartnerLogo(slug: string, file: File): Promise<F
   return response.json();
 }
 
-export async function listFrogPartners(mine = false): Promise<FrogPartner[]> {
-  const response = await apiFetch(`/api/frog/partners${mine ? "?mine=true" : ""}`);
+export async function listMiogamesPartners(mine = false): Promise<MiogamesPartner[]> {
+  const response = await apiFetch(`/api/miogames/partners${mine ? "?mine=true" : ""}`);
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить состязания");
   }
   return response.json();
 }
 
-export async function fetchFrogPartner(slug: string): Promise<FrogPartner> {
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}`);
+export async function fetchMiogamesPartner(slug: string): Promise<MiogamesPartner> {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}`);
   if (!response.ok) {
     throw await parseError(response, "Состязание не найдено");
   }
   return response.json();
 }
 
-export async function fetchFrogPartnerLive(
+export async function fetchMiogamesPartnerLive(
   slug: string,
   sessionKey?: string,
-): Promise<FrogPartnerLive> {
+): Promise<MiogamesPartnerLive> {
   const qs = sessionKey ? `?session_key=${encodeURIComponent(sessionKey)}` : "";
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}/live${qs}`);
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/live${qs}`);
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить пул состязания");
   }
   return response.json();
 }
 
-export async function pulseFrogPartner(
+export async function pulseMiogamesPartner(
   slug: string,
   payload: {
     session_key: string;
@@ -2551,8 +2551,8 @@ export async function pulseFrogPartner(
     pointer_x?: number | null;
     pointer_y?: number | null;
   },
-): Promise<FrogPartnerLive> {
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}/pulse`, {
+): Promise<MiogamesPartnerLive> {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/pulse`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -2563,27 +2563,27 @@ export async function pulseFrogPartner(
   return response.json();
 }
 
-export async function fetchFrogPartnerChat(
+export async function fetchMiogamesPartnerChat(
   slug: string,
   afterId = 0,
   sessionKey?: string,
-): Promise<FrogChatMessage[]> {
+): Promise<MiogamesChatMessage[]> {
   const params = new URLSearchParams();
   if (afterId > 0) params.set("after_id", String(afterId));
   if (sessionKey) params.set("session_key", sessionKey);
   const qs = params.toString() ? `?${params}` : "";
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}/chat${qs}`);
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/chat${qs}`);
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить чат");
   }
   return response.json();
 }
 
-export async function postFrogPartnerChat(
+export async function postMiogamesPartnerChat(
   slug: string,
   payload: { text: string; session_key?: string; display_name?: string },
-): Promise<FrogChatMessage> {
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}/chat`, {
+): Promise<MiogamesChatMessage> {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -2594,13 +2594,13 @@ export async function postFrogPartnerChat(
   return response.json();
 }
 
-export async function likeFrogPartnerChat(
+export async function likeMiogamesPartnerChat(
   slug: string,
   messageId: number,
   sessionKey?: string,
-): Promise<FrogChatMessage> {
+): Promise<MiogamesChatMessage> {
   const response = await apiFetch(
-    `/api/frog/partners/${encodeURIComponent(slug)}/chat/${messageId}/like`,
+    `/api/miogames/partners/${encodeURIComponent(slug)}/chat/${messageId}/like`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -2613,8 +2613,8 @@ export async function likeFrogPartnerChat(
   return response.json();
 }
 
-export async function settleFrogPartner(slug: string): Promise<FrogPartner> {
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}/settle`, {
+export async function settleMiogamesPartner(slug: string): Promise<MiogamesPartner> {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/settle`, {
     method: "POST",
   });
   if (!response.ok) {
@@ -2623,19 +2623,19 @@ export async function settleFrogPartner(slug: string): Promise<FrogPartner> {
   return response.json();
 }
 
-export async function fetchFrogPartnerNotify(slug: string): Promise<FrogPartnerNotifyStatus> {
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}/notify`);
+export async function fetchMiogamesPartnerNotify(slug: string): Promise<MiogamesPartnerNotifyStatus> {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/notify`);
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить уведомления");
   }
   return response.json();
 }
 
-export async function setFrogPartnerNotify(
+export async function setMiogamesPartnerNotify(
   slug: string,
   enabled: boolean,
-): Promise<FrogPartnerNotifyStatus> {
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}/notify`, {
+): Promise<MiogamesPartnerNotifyStatus> {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/notify`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ enabled }),
@@ -2646,11 +2646,11 @@ export async function setFrogPartnerNotify(
   return response.json();
 }
 
-export async function postFrogPartnerSos(
+export async function postMiogamesPartnerSos(
   slug: string,
   sessionKey?: string,
-): Promise<FrogPartnerSosResult> {
-  const response = await apiFetch(`/api/frog/partners/${encodeURIComponent(slug)}/sos`, {
+): Promise<MiogamesPartnerSosResult> {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/sos`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ session_key: sessionKey || "" }),

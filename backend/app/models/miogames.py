@@ -1,4 +1,4 @@
-"""Per-user frog squeeze stats, gifts, and referrals."""
+"""Per-user miogames squeeze stats, gifts, and referrals."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
 
-class FrogScore(Base):
-    __tablename__ = "frog_scores"
-    __table_args__ = (UniqueConstraint("user_id", name="uq_frog_scores_user"),)
+class MiogamesScore(Base):
+    __tablename__ = "miogames_scores"
+    __table_args__ = (UniqueConstraint("user_id", name="uq_miogames_scores_user"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(
@@ -29,7 +29,7 @@ class FrogScore(Base):
         nullable=True,
         index=True,
     )
-    frog_credits_earned: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    miogames_credits_earned: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
@@ -45,10 +45,10 @@ class FrogScore(Base):
     user: Mapped["User"] = relationship("User", foreign_keys=[user_id])  # noqa: F821
 
 
-class FrogGift(Base):
-    __tablename__ = "frog_gifts"
+class MiogamesGift(Base):
+    __tablename__ = "miogames_gifts"
     __table_args__ = (
-        UniqueConstraint("user_id", "client_id", name="uq_frog_gifts_user_client"),
+        UniqueConstraint("user_id", "client_id", name="uq_miogames_gifts_user_client"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -71,10 +71,10 @@ class FrogGift(Base):
     user: Mapped["User"] = relationship("User")  # noqa: F821
 
 
-class FrogGlobalState(Base):
+class MiogamesGlobalState(Base):
     """Singleton row (id=1): shared pool for the current ISO week."""
 
-    __tablename__ = "frog_global_state"
+    __tablename__ = "miogames_global_state"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     week_key: Mapped[str] = mapped_column(String(16), nullable=False, default="")
@@ -92,9 +92,9 @@ class FrogGlobalState(Base):
     )
 
 
-class FrogPresence(Base):
-    __tablename__ = "frog_presence"
-    __table_args__ = (UniqueConstraint("session_key", name="uq_frog_presence_session"),)
+class MiogamesPresence(Base):
+    __tablename__ = "miogames_presence"
+    __table_args__ = (UniqueConstraint("session_key", name="uq_miogames_presence_session"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     session_key: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -115,9 +115,9 @@ class FrogPresence(Base):
     )
 
 
-class FrogWeekStat(Base):
-    __tablename__ = "frog_week_stats"
-    __table_args__ = (UniqueConstraint("week_key", "user_id", name="uq_frog_week_user"),)
+class MiogamesWeekStat(Base):
+    __tablename__ = "miogames_week_stats"
+    __table_args__ = (UniqueConstraint("week_key", "user_id", name="uq_miogames_week_user"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     week_key: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
@@ -131,8 +131,8 @@ class FrogWeekStat(Base):
     paid_out: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
 
-class FrogChatMessage(Base):
-    __tablename__ = "frog_chat_messages"
+class MiogamesChatMessage(Base):
+    __tablename__ = "miogames_chat_messages"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[Optional[int]] = mapped_column(
@@ -151,15 +151,15 @@ class FrogChatMessage(Base):
     )
 
 
-class FrogChatLike(Base):
-    __tablename__ = "frog_chat_likes"
+class MiogamesChatLike(Base):
+    __tablename__ = "miogames_chat_likes"
     __table_args__ = (
-        UniqueConstraint("message_id", "liker_key", name="uq_frog_chat_like"),
+        UniqueConstraint("message_id", "liker_key", name="uq_miogames_chat_like"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     message_id: Mapped[int] = mapped_column(
-        ForeignKey("frog_chat_messages.id", ondelete="CASCADE"),
+        ForeignKey("miogames_chat_messages.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -177,10 +177,10 @@ class FrogChatLike(Base):
     )
 
 
-class FrogPartner(Base):
+class MiogamesPartner(Base):
     """Partner campaign: fixed pool, guaranteed floor, activity-weighted payout."""
 
-    __tablename__ = "frog_partners"
+    __tablename__ = "miogames_partners"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     owner_user_id: Mapped[int] = mapped_column(
@@ -229,17 +229,17 @@ class FrogPartner(Base):
     )
 
 
-class FrogPartnerNotifySub(Base):
+class MiogamesPartnerNotifySub(Base):
     """Per-user opt-in for partner contest Telegram/inbox alerts."""
 
-    __tablename__ = "frog_partner_notify_subs"
+    __tablename__ = "miogames_partner_notify_subs"
     __table_args__ = (
-        UniqueConstraint("partner_id", "user_id", name="uq_frog_partner_notify_user"),
+        UniqueConstraint("partner_id", "user_id", name="uq_miogames_partner_notify_user"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     partner_id: Mapped[int] = mapped_column(
-        ForeignKey("frog_partners.id", ondelete="CASCADE"),
+        ForeignKey("miogames_partners.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -271,15 +271,15 @@ class FrogPartnerNotifySub(Base):
     )
 
 
-class FrogPartnerStat(Base):
-    __tablename__ = "frog_partner_stats"
+class MiogamesPartnerStat(Base):
+    __tablename__ = "miogames_partner_stats"
     __table_args__ = (
-        UniqueConstraint("partner_id", "user_id", name="uq_frog_partner_user"),
+        UniqueConstraint("partner_id", "user_id", name="uq_miogames_partner_user"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     partner_id: Mapped[int] = mapped_column(
-        ForeignKey("frog_partners.id", ondelete="CASCADE"),
+        ForeignKey("miogames_partners.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -295,15 +295,15 @@ class FrogPartnerStat(Base):
     entered: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
 
-class FrogPartnerPresence(Base):
-    __tablename__ = "frog_partner_presence"
+class MiogamesPartnerPresence(Base):
+    __tablename__ = "miogames_partner_presence"
     __table_args__ = (
-        UniqueConstraint("partner_id", "session_key", name="uq_frog_partner_presence"),
+        UniqueConstraint("partner_id", "session_key", name="uq_miogames_partner_presence"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     partner_id: Mapped[int] = mapped_column(
-        ForeignKey("frog_partners.id", ondelete="CASCADE"),
+        ForeignKey("miogames_partners.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -325,12 +325,12 @@ class FrogPartnerPresence(Base):
     )
 
 
-class FrogPartnerChatMessage(Base):
-    __tablename__ = "frog_partner_chat_messages"
+class MiogamesPartnerChatMessage(Base):
+    __tablename__ = "miogames_partner_chat_messages"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     partner_id: Mapped[int] = mapped_column(
-        ForeignKey("frog_partners.id", ondelete="CASCADE"),
+        ForeignKey("miogames_partners.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -350,15 +350,15 @@ class FrogPartnerChatMessage(Base):
     )
 
 
-class FrogPartnerChatLike(Base):
-    __tablename__ = "frog_partner_chat_likes"
+class MiogamesPartnerChatLike(Base):
+    __tablename__ = "miogames_partner_chat_likes"
     __table_args__ = (
-        UniqueConstraint("message_id", "liker_key", name="uq_frog_partner_chat_like"),
+        UniqueConstraint("message_id", "liker_key", name="uq_miogames_partner_chat_like"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     message_id: Mapped[int] = mapped_column(
-        ForeignKey("frog_partner_chat_messages.id", ondelete="CASCADE"),
+        ForeignKey("miogames_partner_chat_messages.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -376,17 +376,17 @@ class FrogPartnerChatLike(Base):
     )
 
 
-class FrogBotMission(Base):
+class MiogamesBotMission(Base):
     """Active test-bot pressing session for a partner contest (SOS-triggered)."""
 
-    __tablename__ = "frog_bot_missions"
+    __tablename__ = "miogames_bot_missions"
     __table_args__ = (
-        UniqueConstraint("partner_id", "bot_user_id", name="uq_frog_bot_mission_partner_bot"),
+        UniqueConstraint("partner_id", "bot_user_id", name="uq_miogames_bot_mission_partner_bot"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     partner_id: Mapped[int] = mapped_column(
-        ForeignKey("frog_partners.id", ondelete="CASCADE"),
+        ForeignKey("miogames_partners.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )

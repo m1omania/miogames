@@ -1,4 +1,4 @@
-"""Render frog contest result / top-10 cards as PNG for Telegram."""
+"""Render contest result / top-10 cards as PNG for Telegram."""
 
 from __future__ import annotations
 

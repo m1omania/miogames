@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models.catalog import Product
-from app.models.frog import FrogPartner
+from app.models.miogames import MiogamesPartner
 from app.services import collection_service, profile_service
 from app.services.telegram_avatar_service import is_cached_avatar, local_avatar_url
 from app.sources.image_preview import to_preview_url
@@ -37,7 +37,7 @@ _LINK_PREVIEW_BOTS = (
 _PATH_COLLECTION = re.compile(r"^c/([^/]+)/?$")
 _PATH_PRODUCT = re.compile(r"^p/(\d+)/?$")
 _PATH_PROFILE = re.compile(r"^u/(\d+)/?$")
-_PATH_FROG_LEGACY = re.compile(r"^frog/([^/]+)/?$", re.I)
+_PATH_MIOGAMES_LEGACY = re.compile(r"^frog/([^/]+)/?$", re.I)
 _PATH_PARTNER = re.compile(r"^([a-z0-9][a-z0-9-]{0,79})/?$", re.I)
 
 _RESERVED_SLUGS = frozenset(
@@ -82,7 +82,7 @@ DEFAULT_DESCRIPTION = (
 )
 # Absolute path under the static frontend; JPEG/PNG for Telegram compatibility.
 DEFAULT_OG_IMAGE = "/S-LG.png"
-FROG_OG_IMAGE = "/frog-bg.jpg"
+MIOGAMES_OG_IMAGE = "/frog-bg.jpg"
 
 
 @dataclass(frozen=True)
@@ -221,7 +221,7 @@ def resolve_og_page(db: Session, path: str, origin: str) -> OgPage | None:
     if m:
         return _profile_og(db, int(m.group(1)), origin)
 
-    m = _PATH_FROG_LEGACY.match(path)
+    m = _PATH_MIOGAMES_LEGACY.match(path)
     if m:
         slug = m.group(1)
         if slug.lower() != "partners":
@@ -372,7 +372,7 @@ def _partner_og(db: Session, slug: str, origin: str) -> OgPage | None:
     key = (slug or "").strip()
     if not key:
         return None
-    partner = db.scalar(select(FrogPartner).where(FrogPartner.slug == key))
+    partner = db.scalar(select(MiogamesPartner).where(MiogamesPartner.slug == key))
     if partner is None:
         return None
 
@@ -394,7 +394,7 @@ def _partner_og(db: Session, slug: str, origin: str) -> OgPage | None:
     if image:
         image = to_preview_url(image) or image
     if not image:
-        image = _default_image(origin, FROG_OG_IMAGE)
+        image = _default_image(origin, MIOGAMES_OG_IMAGE)
 
     return OgPage(
         title=title,

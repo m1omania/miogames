@@ -8,9 +8,9 @@ import {
 } from "./lib/auth";
 import { AuthGateProvider } from "./lib/authGate";
 import { AuthPage } from "./pages/AuthPage";
-import { FrogPage } from "./pages/FrogPage";
-import { FrogPartnersPage } from "./pages/FrogPartnersPage";
-import { FROG_GAME_PATH, FROG_GAME_SLUG, applyTelegramFrogStartParam } from "./lib/frog";
+import { MiogamesContestPage } from "./pages/MiogamesContestPage";
+import { MiogamesPartnersPage } from "./pages/MiogamesPartnersPage";
+import { MIOGAMES_GAME_PATH, MIOGAMES_GAME_SLUG, applyTelegramMiogamesStartParam } from "./lib/miogames";
 import { resetMobileViewport } from "./lib/mobileViewport";
 import { trackMetrikaHit } from "./lib/metrika";
 import {
@@ -86,7 +86,7 @@ function parseFrogPlayersRoute(path: string): string | null {
 
 export default function App() {
   const [path, setPath] = useState(() => {
-    applyTelegramFrogStartParam();
+    applyTelegramMiogamesStartParam();
     return pathFromLocation();
   });
   const [user, setUser] = useState<AuthUser | null>(() => getStoredUser());
@@ -99,7 +99,7 @@ export default function App() {
 
   useEffect(() => {
     // Direct Link start_param may land after telegram-web-app.js injects initDataUnsafe.
-    applyTelegramFrogStartParam();
+    applyTelegramMiogamesStartParam();
     setPath(pathFromLocation());
     if (mightBeTelegramMiniApp()) {
       armTelegramFullscreenOnGesture();
@@ -177,7 +177,7 @@ export default function App() {
         if (!maybeMiniApp) return;
         const wa = await prepareTelegramMiniApp();
         if (cancelled) return;
-        applyTelegramFrogStartParam();
+        applyTelegramMiogamesStartParam();
         setPath(pathFromLocation());
         if (!wa?.initData) return;
         const result = await loginTelegramWebApp(wa.initData);
@@ -218,13 +218,13 @@ export default function App() {
     if (/^[a-z0-9][a-z0-9-]{0,79}$/i.test(from)) return `/${from}`;
     const partner = parseFrogPartnerRoute(path);
     if (partner) return `/${partner}`;
-    return FROG_GAME_PATH;
+    return MIOGAMES_GAME_PATH;
   }
 
   function renderContestCreateOverlay() {
     if (!contestCreateOpen && path !== "/frog/partners" && path !== "/partners") return null;
     return (
-      <FrogPartnersPage
+      <MiogamesPartnersPage
         user={user}
         onBack={() => {
           closeContestCreate();
@@ -266,7 +266,7 @@ export default function App() {
   if (path === "/") {
     const search = typeof window !== "undefined" ? window.location.search : "";
     const hash = typeof window !== "undefined" ? window.location.hash : "";
-    const target = `${FROG_GAME_PATH}${search}${hash}`;
+    const target = `${MIOGAMES_GAME_PATH}${search}${hash}`;
     if (typeof window !== "undefined") {
       const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (current !== target) {
@@ -274,12 +274,12 @@ export default function App() {
       }
     }
     return withFrogShell(
-      <FrogPage
+      <MiogamesContestPage
         user={user}
-        partnerSlug={FROG_GAME_SLUG}
+        partnerSlug={MIOGAMES_GAME_SLUG}
         onBack={() => navigate("/")}
         onOpenProfile={() => navigate("/profile")}
-        onOpenPartners={() => openContestCreate(FROG_GAME_SLUG)}
+        onOpenPartners={() => openContestCreate(MIOGAMES_GAME_SLUG)}
         onOpenPartner={(slug) => navigate(`/${slug}`)}
         onOpenUserProfile={(id) => navigate(`/u/${id}`)}
       />,
@@ -290,17 +290,17 @@ export default function App() {
   if (path === "/frog" || path === "/skachooha") {
     const search = typeof window !== "undefined" ? window.location.search : "";
     const hash = typeof window !== "undefined" ? window.location.hash : "";
-    const target = `${FROG_GAME_PATH}${search}${hash}`;
+    const target = `${MIOGAMES_GAME_PATH}${search}${hash}`;
     if (typeof window !== "undefined") {
       window.history.replaceState({}, "", target);
     }
     return withFrogShell(
-      <FrogPage
+      <MiogamesContestPage
         user={user}
-        partnerSlug={FROG_GAME_SLUG}
+        partnerSlug={MIOGAMES_GAME_SLUG}
         onBack={() => navigate("/")}
         onOpenProfile={() => navigate("/profile")}
-        onOpenPartners={() => openContestCreate(FROG_GAME_SLUG)}
+        onOpenPartners={() => openContestCreate(MIOGAMES_GAME_SLUG)}
         onOpenPartner={(slug) => navigate(`/${slug}`)}
         onOpenUserProfile={(id) => navigate(`/u/${id}`)}
       />,
@@ -310,9 +310,9 @@ export default function App() {
   // /frog/partners or /partners → contest create
   if (path === "/frog/partners" || path === "/partners") {
     const from = new URLSearchParams(window.location.search).get("from")?.trim() || "";
-    const slug = /^[a-z0-9][a-z0-9-]{0,79}$/i.test(from) ? from : FROG_GAME_SLUG;
+    const slug = /^[a-z0-9][a-z0-9-]{0,79}$/i.test(from) ? from : MIOGAMES_GAME_SLUG;
     return withFrogShell(
-      <FrogPage
+      <MiogamesContestPage
         user={user}
         partnerSlug={slug}
         onBack={() => navigate("/")}
@@ -324,21 +324,21 @@ export default function App() {
     );
   }
 
-  // /{slug}/players → FrogPage with players sheet
-  const frogPlayersSlug = parseFrogPlayersRoute(path);
-  if (frogPlayersSlug) {
+  // /{slug}/players → MiogamesContestPage with players sheet
+  const miogamesPlayersSlug = parseFrogPlayersRoute(path);
+  if (miogamesPlayersSlug) {
     if (typeof window !== "undefined") {
       const search = window.location.search;
       const hash = window.location.hash;
-      window.history.replaceState({}, "", `/${frogPlayersSlug}${search}${hash}`);
+      window.history.replaceState({}, "", `/${miogamesPlayersSlug}${search}${hash}`);
     }
     return withFrogShell(
-      <FrogPage
+      <MiogamesContestPage
         user={user}
-        partnerSlug={frogPlayersSlug}
-        onBack={() => navigate(FROG_GAME_PATH)}
+        partnerSlug={miogamesPlayersSlug}
+        onBack={() => navigate(MIOGAMES_GAME_PATH)}
         onOpenProfile={() => navigate("/profile")}
-        onOpenPartners={() => openContestCreate(frogPlayersSlug)}
+        onOpenPartners={() => openContestCreate(miogamesPlayersSlug)}
         onOpenPartner={(slug) => navigate(`/${slug}`)}
         onOpenUserProfile={(id) => navigate(`/u/${id}`)}
         initialSheet="players"
@@ -347,15 +347,15 @@ export default function App() {
   }
 
   // /{slug} → partner contest
-  const frogPartnerSlug = parseFrogPartnerRoute(path);
-  if (frogPartnerSlug) {
+  const miogamesPartnerSlug = parseFrogPartnerRoute(path);
+  if (miogamesPartnerSlug) {
     return withFrogShell(
-      <FrogPage
+      <MiogamesContestPage
         user={user}
-        partnerSlug={frogPartnerSlug}
-        onBack={() => navigate(FROG_GAME_PATH)}
+        partnerSlug={miogamesPartnerSlug}
+        onBack={() => navigate(MIOGAMES_GAME_PATH)}
         onOpenProfile={() => navigate("/profile")}
-        onOpenPartners={() => openContestCreate(frogPartnerSlug)}
+        onOpenPartners={() => openContestCreate(miogamesPartnerSlug)}
         onOpenPartner={(slug) => navigate(`/${slug}`)}
         onOpenUserProfile={(id) => navigate(`/u/${id}`)}
       />,
@@ -367,8 +367,8 @@ export default function App() {
     return withAuthGate(
       <MiogamesProfilePage
         user={user}
-        onBack={() => navigate(FROG_GAME_PATH)}
-        onOpenFrog={() => navigate(FROG_GAME_PATH)}
+        onBack={() => navigate(MIOGAMES_GAME_PATH)}
+        onOpenFrog={() => navigate(MIOGAMES_GAME_PATH)}
         onLogout={user ? () => void onLogout() : undefined}
       />,
     );
@@ -390,12 +390,12 @@ export default function App() {
 
   // Fallback: any other path → default game
   return withFrogShell(
-    <FrogPage
+    <MiogamesContestPage
       user={user}
-      partnerSlug={FROG_GAME_SLUG}
+      partnerSlug={MIOGAMES_GAME_SLUG}
       onBack={() => navigate("/")}
       onOpenProfile={() => navigate("/profile")}
-      onOpenPartners={() => openContestCreate(FROG_GAME_SLUG)}
+      onOpenPartners={() => openContestCreate(MIOGAMES_GAME_SLUG)}
       onOpenPartner={(slug) => navigate(`/${slug}`)}
       onOpenUserProfile={(id) => navigate(`/u/${id}`)}
     />,

@@ -2,7 +2,7 @@
 
 import { toPng } from "html-to-image";
 
-export function frogResultShareText(gameTitle: string, inviteUrl: string): string {
+export function miogamesResultShareText(gameTitle: string, inviteUrl: string): string {
   const title = (gameTitle || "Скачуху").trim() || "Скачуху";
   return `Жму лягушку в «${title}» 🐸 Залетай, пока общий счёт не сдулся!\n${inviteUrl}`;
 }

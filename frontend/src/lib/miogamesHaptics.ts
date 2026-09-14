@@ -67,7 +67,7 @@ function vibratePattern(pattern: number | number[]): boolean {
 }
 
 /** Strong squeeze start. */
-export function frogHapticPress(): void {
+export function miogamesHapticPress(): void {
   if (tgImpact("heavy")) return;
   if (isTelegramMiniApp() && tgNotify("warning")) return;
   // Outside Mini App / desktop: best-effort vibration (often blocked in TG webview).
@@ -77,7 +77,7 @@ export function frogHapticPress(): void {
 }
 
 /** Release. */
-export function frogHapticRelease(): void {
+export function miogamesHapticRelease(): void {
   if (tgImpact("medium")) return;
   if (isAndroidTg() || !isTelegramMiniApp()) {
     vibratePattern([14, 10, 18]);
@@ -85,7 +85,7 @@ export function frogHapticRelease(): void {
 }
 
 /** UI button tap. */
-export function frogHapticTap(): void {
+export function miogamesHapticTap(): void {
   if (tgImpact("medium")) return;
   if (isAndroidTg() || !isTelegramMiniApp()) {
     vibratePattern(18);
@@ -93,7 +93,7 @@ export function frogHapticTap(): void {
 }
 
 /** Milestone (несгораемая, раздача, крупный unlock). */
-export function frogHapticSuccess(): void {
+export function miogamesHapticSuccess(): void {
   if (tgNotify("success")) return;
   if (tgImpact("heavy")) return;
   if (isAndroidTg() || !isTelegramMiniApp()) {
@@ -102,7 +102,7 @@ export function frogHapticSuccess(): void {
 }
 
 /** Combo latch — pressed another player's cursor. */
-export function frogHapticCombo(): void {
+export function miogamesHapticCombo(): void {
   if (tgNotify("success")) return;
   if (tgImpact("rigid")) return;
   if (isAndroidTg() || !isTelegramMiniApp()) {

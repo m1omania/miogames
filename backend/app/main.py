@@ -8,14 +8,14 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.routes_auth import router as auth_router
 from app.api.routes_credits import router as credits_router
-from app.api.routes_frog import router as frog_router
+from app.api.routes_miogames import router as miogames_router
 from app.api.routes_notifications import router as notifications_router
 from app.api.routes_telegram import router as telegram_router
 from app.api.routes_users import router as users_router
 from app.config import get_settings
 from app.database import init_db
 from app.runtime import start_background_services, stop_background_services
-from app.services.frog_partner_service import partner_logos_dir
+from app.services.miogames_partner_service import partner_logos_dir
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -52,7 +52,7 @@ app.include_router(users_router)
 app.include_router(credits_router)
 app.include_router(notifications_router)
 app.include_router(telegram_router)
-app.include_router(frog_router)
+app.include_router(miogames_router)
 
 
 @app.get("/api/health")

@@ -1,8 +1,8 @@
 /** Shared coin particle for GSAP bursts — emoji by default, optional custom image. */
 
-export const FROG_COIN_EMOJI_DEFAULT = "🪙";
+export const MIOGAMES_COIN_EMOJI_DEFAULT = "🪙";
 
-export type FrogCoinVisual = {
+export type MiogamesCoinVisual = {
   /** Custom coin image URL. When set, particles use <img> instead of emoji. */
   coinSrc?: string | null;
   /** Emoji used when coinSrc is empty. */
@@ -10,7 +10,7 @@ export type FrogCoinVisual = {
 };
 
 export function createFrogCoinParticle(
-  visual: FrogCoinVisual = {},
+  visual: MiogamesCoinVisual = {},
   className: string,
 ): HTMLElement {
   const src = visual.coinSrc?.trim();
@@ -27,6 +27,6 @@ export function createFrogCoinParticle(
   const node = document.createElement("span");
   node.className = `${className} is-emoji`;
   node.setAttribute("aria-hidden", "true");
-  node.textContent = visual.coinEmoji?.trim() || FROG_COIN_EMOJI_DEFAULT;
+  node.textContent = visual.coinEmoji?.trim() || MIOGAMES_COIN_EMOJI_DEFAULT;
   return node;
 }

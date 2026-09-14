@@ -10,7 +10,7 @@ type NormPoint = { x: number; y: number };
  * Clicker-style floating reward / % pops near the finger while pressing.
  * Mount only while pressing — unmount clears instantly.
  */
-export function FrogFloatPops({
+export function MiogamesFloatPops({
   sceneRef,
   point,
   rewardLabel,
@@ -86,7 +86,7 @@ export function FrogFloatPops({
         const startY = baseY + jitterY - 8;
 
         const node = document.createElement("span");
-        node.className = `frog-float-pop frog-float-pop--${kind}`;
+        node.className = `miogames-float-pop miogames-float-pop--${kind}`;
         node.textContent = text;
         root.appendChild(node);
 
@@ -137,12 +137,12 @@ export function FrogFloatPops({
       return () => {
         alive = false;
         window.clearInterval(id);
-        gsap.killTweensOf(root.querySelectorAll(".frog-float-pop"));
+        gsap.killTweensOf(root.querySelectorAll(".miogames-float-pop"));
         root.replaceChildren();
       };
     },
     { scope: rootRef, dependencies: [] },
   );
 
-  return <div ref={rootRef} className="frog-float-pops" aria-hidden />;
+  return <div ref={rootRef} className="miogames-float-pops" aria-hidden />;
 }

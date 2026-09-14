@@ -1862,7 +1862,7 @@ button:focus-visible {
   height: 28px;
 }
 
-.balance-frog-cta {
+.balance-miogames-cta {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1874,24 +1874,24 @@ button:focus-visible {
   border-radius: 12px;
 }
 
-.balance-frog-cta-copy {
+.balance-miogames-cta-copy {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
-.balance-frog-cta-copy strong {
+.balance-miogames-cta-copy strong {
   font-size: 1rem;
   line-height: 1.25;
 }
 
-.balance-frog-cta-copy span {
+.balance-miogames-cta-copy span {
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.balance-frog-cta .secondary-button {
+.balance-miogames-cta .secondary-button {
   flex-shrink: 0;
 }
 
@@ -9483,8 +9483,8 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Interactive anti-stress frog */
-.frog-page {
-  --frog-bg: #f0f0f0;
+.miogames-page {
+  --miogames-bg: #f0f0f0;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -9494,7 +9494,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   z-index: 80;
   display: grid;
   place-items: center;
-  background: var(--frog-bg);
+  background: var(--miogames-bg);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -9503,16 +9503,16 @@ a.product-hero-cta-primary.product-store-button:hover {
   touch-action: none;
 }
 
-.frog-page input,
-.frog-page textarea {
+.miogames-page input,
+.miogames-page textarea {
   user-select: text;
   -webkit-user-select: text;
   -webkit-touch-callout: default;
 }
 
 /* Temporary: hide chrome while redesigning — markup stays in DOM. */
-.frog-page.frog-page--ui-hidden,
-.frog-page--partner.frog-page--ui-hidden {
+.miogames-page.miogames-page--ui-hidden,
+.miogames-page--partner.miogames-page--ui-hidden {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
@@ -9525,7 +9525,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-touch-callout: none !important;
 }
 
-.frog-page--ui-hidden .frog-scene {
+.miogames-page--ui-hidden .miogames-scene {
   order: 3 !important;
   position: relative;
   z-index: 5 !important;
@@ -9537,19 +9537,19 @@ a.product-hero-cta-primary.product-store-button:hover {
   max-width: none !important;
   max-height: none !important;
   margin: 0 !important;
-  background: var(--frog-bg) !important;
+  background: var(--miogames-bg) !important;
   /* Let press FX / pops paint outside the green zone. */
   overflow: visible !important;
   /* Squeeze only works here — chrome above/below is outside this node. */
   touch-action: none !important;
 }
 
-.frog-page--ui-hidden .frog-frame {
+.miogames-page--ui-hidden .miogames-frame {
   /* Frame webps are shot on white — blend so page grey shows through. */
   mix-blend-mode: darken;
 }
 
-.frog-page--ui-hidden .frog-partner-banner {
+.miogames-page--ui-hidden .miogames-partner-banner {
   order: 4 !important;
   flex: 0 0 auto !important;
   align-self: stretch !important;
@@ -9558,29 +9558,29 @@ a.product-hero-cta-primary.product-store-button:hover {
   margin: 8px 12px max(12px, env(safe-area-inset-bottom, 0px)) !important;
 }
 
-.frog-page--ui-hidden :is(
-  .frog-zone-header,
-  .frog-zone-header-row,
-  .frog-zone-header-brand,
-  .frog-zone-panels,
-  .frog-partner-logo-corner,
-  .frog-partner-brand,
-  .frog-partner-brand-name--compact,
-  .frog-status-card,
-  .frog-topbar,
-  .frog-credit-hint,
-  .frog-stats,
-  .frog-dock,
-  .frog-pool,
-  .frog-side-stack,
-  .frog-auth-cta,
-  .frog-board
+.miogames-page--ui-hidden :is(
+  .miogames-zone-header,
+  .miogames-zone-header-row,
+  .miogames-zone-header-brand,
+  .miogames-zone-panels,
+  .miogames-partner-logo-corner,
+  .miogames-partner-brand,
+  .miogames-partner-brand-name--compact,
+  .miogames-status-card,
+  .miogames-topbar,
+  .miogames-credit-hint,
+  .miogames-stats,
+  .miogames-dock,
+  .miogames-pool,
+  .miogames-side-stack,
+  .miogames-auth-cta,
+  .miogames-board
 ) {
   display: none !important;
 }
 
 /* Campaign header — chips + avatar, pinned to bottom (below scene) */
-.frog-campaign-header {
+.miogames-campaign-header {
   order: 5;
   position: relative;
   z-index: 7;
@@ -9600,33 +9600,33 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: transparent;
 }
 
-.frog-campaign-header-slot {
+.miogames-campaign-header-slot {
   display: flex;
   align-items: center;
   min-width: 0;
 }
 
-.frog-campaign-header-slot--center {
+.miogames-campaign-header-slot--center {
   justify-content: center;
   position: relative;
   z-index: 6;
 }
 
-.frog-campaign-header-slot--start {
+.miogames-campaign-header-slot--start {
   justify-content: flex-start;
   position: relative;
   z-index: 6;
 }
 
-.frog-campaign-header-slot--end {
+.miogames-campaign-header-slot--end {
   justify-content: flex-end;
   position: relative;
   z-index: 6;
 }
 
 /* Bank — counters + progress bar (not pressable) */
-.frog-tug {
-  --frog-campaign-accent: #ff4b2b;
+.miogames-tug {
+  --miogames-campaign-accent: #ff4b2b;
   order: 1;
   position: relative;
   z-index: 2;
@@ -9646,8 +9646,8 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Legacy wrap kept for any leftover selectors */
-.frog-campaign-wrap {
-  --frog-campaign-accent: #ff4b2b;
+.miogames-campaign-wrap {
+  --miogames-campaign-accent: #ff4b2b;
   order: 1;
   position: relative;
   z-index: auto;
@@ -9662,7 +9662,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: auto;
 }
 
-.frog-live-status {
+.miogames-live-status {
   margin: 0;
   padding: 0;
   text-align: center;
@@ -9682,7 +9682,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   will-change: transform, opacity;
 }
 
-.frog-live-status-emoji {
+.miogames-live-status-emoji {
   display: block;
   flex-shrink: 0;
   font-size: 22px;
@@ -9690,73 +9690,73 @@ a.product-hero-cta-primary.product-store-button:hover {
   will-change: transform;
 }
 
-.frog-live-status-text {
+.miogames-live-status-text {
   display: block;
   width: 100%;
   text-align: center;
   max-width: 11.5em;
 }
 
-.frog-live-status.is-up,
-.frog-live-status.is-you {
+.miogames-live-status.is-up,
+.miogames-live-status.is-you {
   color: #1aa34a;
 }
 
-.frog-live-status.is-down {
+.miogames-live-status.is-down {
   color: #e23b2f;
 }
 
-.frog-live-status.is-floor {
+.miogames-live-status.is-floor {
   color: #2563eb;
 }
 
-.frog-live-status.is-credit {
+.miogames-live-status.is-credit {
   color: #ca8a04;
 }
 
-.frog-live-status.is-gift {
+.miogames-live-status.is-gift {
   color: #c026d3;
 }
 
-.frog-live-status.is-empty,
-.frog-live-status.is-settled,
-.frog-live-status.is-idle {
+.miogames-live-status.is-empty,
+.miogames-live-status.is-settled,
+.miogames-live-status.is-idle {
   color: #1a1a1a;
 }
 
 /* Horizontal swipe between partner contests — whole playfield except header */
-.frog-page--partner {
-  --frog-swipe-x: 0px;
+.miogames-page--partner {
+  --miogames-swipe-x: 0px;
 }
 
-.frog-page--partner .frog-campaign-header {
+.miogames-page--partner .miogames-campaign-header {
   position: relative;
   z-index: 8;
 }
 
-.frog-page--partner .frog-tug.frog-swipe-layer,
-.frog-page--partner .frog-scene.frog-swipe-layer,
-.frog-page--partner .frog-partner-banner.frog-swipe-layer {
+.miogames-page--partner .miogames-tug.miogames-swipe-layer,
+.miogames-page--partner .miogames-scene.miogames-swipe-layer,
+.miogames-page--partner .miogames-partner-banner.miogames-swipe-layer {
   position: relative;
   z-index: 1;
 }
 
-.frog-page--partner .frog-bottom-chrome.frog-swipe-layer {
+.miogames-page--partner .miogames-bottom-chrome.miogames-swipe-layer {
   position: relative;
   /* Keep buttons above the video layer. */
   z-index: 12;
 }
 
-.frog-swipe-layer {
-  transform: translate3d(var(--frog-swipe-x, 0px), 0, 0);
+.miogames-swipe-layer {
+  transform: translate3d(var(--miogames-swipe-x, 0px), 0, 0);
   will-change: transform;
 }
 
-.frog-page--partner.is-swipe-settling .frog-swipe-layer {
+.miogames-page--partner.is-swipe-settling .miogames-swipe-layer {
   transition: transform 220ms cubic-bezier(0.22, 0.9, 0.3, 1);
 }
 
-.frog-swipe-peek {
+.miogames-swipe-peek {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -9766,7 +9766,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-sizing: border-box;
 }
 
-.frog-swipe-peek-inner {
+.miogames-swipe-peek-inner {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -9777,12 +9777,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
 }
 
-.frog-swipe-peek-text {
+.miogames-swipe-peek-text {
   min-width: 0;
   flex: 1 1 auto;
 }
 
-.frog-swipe-peek-name {
+.miogames-swipe-peek-name {
   font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -9790,7 +9790,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1.2;
 }
 
-.frog-swipe-peek-desc {
+.miogames-swipe-peek-desc {
   margin: 3px 0 0;
   font-size: 13px;
   font-weight: 500;
@@ -9802,7 +9802,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-swipe-peek-badge {
+.miogames-swipe-peek-badge {
   display: inline-block;
   margin-top: 6px;
   font-size: 11px;
@@ -9812,7 +9812,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-transform: uppercase;
 }
 
-.frog-swipe-reveals {
+.miogames-swipe-reveals {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -9820,7 +9820,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-swipe-reveal {
+.miogames-swipe-reveal {
   position: absolute;
   inset: 0;
   display: flex;
@@ -9829,24 +9829,24 @@ a.product-hero-cta-primary.product-store-button:hover {
   transition: none;
 }
 
-.frog-swipe-reveal--prev {
+.miogames-swipe-reveal--prev {
   justify-content: flex-start;
   padding-left: 8px;
 }
 
-.frog-swipe-reveal--next {
+.miogames-swipe-reveal--next {
   justify-content: flex-end;
   padding-right: 8px;
 }
 
-.frog-swipe-reveal .frog-swipe-peek {
+.miogames-swipe-reveal .miogames-swipe-peek {
   width: min(78%, 320px);
 }
 
 /* Partner banner — pinned under frog, equal side/bottom insets */
-.frog-partner-banner {
-  --frog-campaign-accent: #ff4b2b;
-  --frog-banner-edge: 12px;
+.miogames-partner-banner {
+  --miogames-campaign-accent: #ff4b2b;
+  --miogames-banner-edge: 12px;
   order: 3;
   position: relative;
   z-index: 2;
@@ -9854,21 +9854,21 @@ a.product-hero-cta-primary.product-store-button:hover {
   align-self: stretch;
   width: auto;
   max-width: none;
-  margin: 8px var(--frog-banner-edge) max(var(--frog-banner-edge), env(safe-area-inset-bottom));
+  margin: 8px var(--miogames-banner-edge) max(var(--miogames-banner-edge), env(safe-area-inset-bottom));
   pointer-events: auto;
 }
 
-.frog-page--partner .frog-partner-banner .frog-campaign-card {
+.miogames-page--partner .miogames-partner-banner .miogames-campaign-card {
   touch-action: none;
   cursor: grab;
 }
 
-.frog-page--partner.is-swiping .frog-partner-banner .frog-campaign-card,
-.frog-page--partner.is-swipe-settling .frog-partner-banner .frog-campaign-card {
+.miogames-page--partner.is-swiping .miogames-partner-banner .miogames-campaign-card,
+.miogames-page--partner.is-swipe-settling .miogames-partner-banner .miogames-campaign-card {
   cursor: grabbing;
 }
 
-.frog-campaign-card {
+.miogames-campaign-card {
   display: block;
   width: 100%;
   margin: 0;
@@ -9882,7 +9882,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-.frog-campaign-head {
+.miogames-campaign-head {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -9894,35 +9894,35 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-align: left;
 }
 
-.frog-campaign-head-text {
+.miogames-campaign-head-text {
   min-width: 0;
   flex: 1 1 auto;
 }
 
-.frog-campaign-logo {
+.miogames-campaign-logo {
   width: 56px;
   height: 56px;
   border-radius: 14px;
   overflow: hidden;
-  background: var(--frog-campaign-accent);
+  background: var(--miogames-campaign-accent);
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 
-.frog-campaign-logo.has-image {
+.miogames-campaign-logo.has-image {
   background: #fff;
   box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
 }
 
-.frog-campaign-logo img {
+.miogames-campaign-logo img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
 }
 
-.frog-campaign-logo span {
+.miogames-campaign-logo span {
   color: #fff;
   font-size: 26px;
   font-weight: 800;
@@ -9930,7 +9930,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   letter-spacing: -0.03em;
 }
 
-.frog-campaign-name {
+.miogames-campaign-name {
   margin: 0;
   font-size: 17px;
   font-weight: 800;
@@ -9939,7 +9939,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1.2;
 }
 
-.frog-campaign-desc {
+.miogames-campaign-desc {
   margin: 3px 0 0;
   font-size: 13px;
   font-weight: 500;
@@ -9951,11 +9951,11 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-campaign-desc--muted {
+.miogames-campaign-desc--muted {
   color: rgba(28, 28, 28, 0.38);
 }
 
-.frog-tug-topbar {
+.miogames-tug-topbar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -9964,35 +9964,35 @@ a.product-hero-cta-primary.product-store-button:hover {
   margin-bottom: 20px;
 }
 
-.frog-tug-topbar-slot {
+.miogames-tug-topbar-slot {
   display: flex;
   align-items: center;
   min-width: 0;
 }
 
-.frog-tug-topbar-slot--center {
+.miogames-tug-topbar-slot--center {
   justify-content: center;
   position: relative;
   z-index: 6;
 }
 
-.frog-tug-topbar-slot--start {
+.miogames-tug-topbar-slot--start {
   justify-content: flex-start;
   position: relative;
   z-index: 6;
 }
 
-.frog-tug-topbar-slot--start.frog-swipe-layer {
+.miogames-tug-topbar-slot--start.miogames-swipe-layer {
   z-index: 1;
 }
 
-.frog-tug-topbar-slot--end {
+.miogames-tug-topbar-slot--end {
   justify-content: flex-end;
   position: relative;
   z-index: 6;
 }
 
-.frog-tug-profile {
+.miogames-tug-profile {
   width: 28px;
   height: 28px;
   padding: 0;
@@ -10006,12 +10006,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-.frog-tug-profile.is-open {
+.miogames-tug-profile.is-open {
   box-shadow: 0 0 0 2px rgba(255, 75, 43, 0.35), 0 1px 4px rgba(15, 23, 42, 0.1);
 }
 
-.frog-tug-profile-avatar,
-.frog-tug-profile-avatar.user-avatar-photo {
+.miogames-tug-profile-avatar,
+.miogames-tug-profile-avatar.user-avatar-photo {
   width: 28px !important;
   height: 28px !important;
   border-radius: 50%;
@@ -10026,21 +10026,21 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-tug-profile-avatar--guest {
+.miogames-tug-profile-avatar--guest {
   background: #9a9088;
 }
 
-.frog-top-chips {
+.miogames-top-chips {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.frog-top-chip-wrap {
+.miogames-top-chip-wrap {
   position: relative;
 }
 
-.frog-top-chip {
+.miogames-top-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -10060,30 +10060,30 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-.frog-top-chip.is-open {
-  color: var(--frog-campaign-accent, #ff4b2b);
+.miogames-top-chip.is-open {
+  color: var(--miogames-campaign-accent, #ff4b2b);
   box-shadow: 0 0 0 1.5px rgba(255, 75, 43, 0.35);
 }
 
-.frog-top-chip .credit-coin-icon,
-.frog-top-chip svg {
+.miogames-top-chip .credit-coin-icon,
+.miogames-top-chip svg {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
   display: block;
 }
 
-.frog-top-chip-emoji {
+.miogames-top-chip-emoji {
   flex-shrink: 0;
   font-size: 15px;
   line-height: 1;
 }
 
-.frog-top-chip--friends {
+.miogames-top-chip--friends {
   color: #3b82f6;
 }
 
-.frog-top-chip-toast {
+.miogames-top-chip-toast {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
@@ -10100,10 +10100,10 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
-  animation: frog-top-chip-toast-in 2.2s ease forwards;
+  animation: miogames-top-chip-toast-in 2.2s ease forwards;
 }
 
-@keyframes frog-top-chip-toast-in {
+@keyframes miogames-top-chip-toast-in {
   0% {
     opacity: 0;
     transform: translateY(-4px) scale(0.96);
@@ -10121,13 +10121,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-page--entry-gate .frog-campaign-header-slot--center,
-.frog-page--entry-gate .frog-tug-topbar-slot--center {
+.miogames-page--entry-gate .miogames-campaign-header-slot--center,
+.miogames-page--entry-gate .miogames-tug-topbar-slot--center {
   visibility: hidden;
   pointer-events: none;
 }
 
-.frog-tug-timer {
+.miogames-tug-timer {
   align-self: center;
   display: inline-flex;
   align-items: center;
@@ -10146,34 +10146,34 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1;
 }
 
-.frog-tug-timer.is-active {
+.miogames-tug-timer.is-active {
   background: rgba(34, 197, 94, 0.14);
   color: #15803d;
 }
 
-.frog-tug-timer.is-urgent {
+.miogames-tug-timer.is-urgent {
   background: rgba(239, 68, 68, 0.14);
   color: #dc2626;
 }
 
-.frog-tug-timer.is-over {
+.miogames-tug-timer.is-over {
   background: #0f172a;
   color: #f8fafc;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.28);
 }
 
-.frog-tug-timer.is-over .frog-tug-timer-dot {
+.miogames-tug-timer.is-over .miogames-tug-timer-dot {
   background: #fbbf24;
   box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35);
 }
 
-.frog-page--settled .frog-cursor-chip.is-settled {
+.miogames-page--settled .miogames-cursor-chip.is-settled {
   background: transparent;
   box-shadow: none;
 }
 
-/* Finished contest flag: rides with frog-scene swipe; under status bubble. */
-.frog-settled-cross {
+/* Finished contest flag: rides with miogames-scene swipe; under status bubble. */
+.miogames-settled-cross {
   position: absolute;
   inset: 0;
   z-index: 5;
@@ -10183,7 +10183,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   place-items: center;
 }
 
-.frog-settled-cross-flag {
+.miogames-settled-cross-flag {
   font-size: clamp(130px, 46vmin, 300px);
   line-height: 1;
   opacity: 1;
@@ -10192,23 +10192,23 @@ a.product-hero-cta-primary.product-store-button:hover {
   transform: rotate(-18deg);
 }
 
-.frog-cursor-chip.is-settled .frog-live-status-text {
+.miogames-cursor-chip.is-settled .miogames-live-status-text {
   color: var(--sticker-color, #ffffff);
 }
 
-.frog-page--settle-ceremony .frog-cursor-stack {
+.miogames-page--settle-ceremony .miogames-cursor-stack {
   z-index: 80;
 }
 
-.frog-page--settle-ceremony .frog-reward-fly {
+.miogames-page--settle-ceremony .miogames-reward-fly {
   z-index: 90;
 }
 
-.frog-page--settle-ceremony .frog-cursor-chip.is-settled {
-  animation: frog-settle-chip-pop 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+.miogames-page--settle-ceremony .miogames-cursor-chip.is-settled {
+  animation: miogames-settle-chip-pop 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) both;
 }
 
-@keyframes frog-settle-chip-pop {
+@keyframes miogames-settle-chip-pop {
   0% {
     transform: scale(0.82);
     opacity: 0.4;
@@ -10219,23 +10219,23 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-tug-col--me.is-draining .frog-tug-amount,
-.frog-me-center.is-draining .frog-tug-amount {
+.miogames-tug-col--me.is-draining .miogames-tug-amount,
+.miogames-me-center.is-draining .miogames-tug-amount {
   color: #ca8a04;
-  animation: frog-settle-drain 0.9s ease-in-out infinite alternate;
+  animation: miogames-settle-drain 0.9s ease-in-out infinite alternate;
 }
 
-.frog-tug-col--me.is-cashed .frog-tug-amount.is-up,
-.frog-me-center.is-cashed .frog-tug-amount.is-up {
+.miogames-tug-col--me.is-cashed .miogames-tug-amount.is-up,
+.miogames-me-center.is-cashed .miogames-tug-amount.is-up {
   color: #1aa34a;
 }
 
-.frog-tug-col--me.is-cashed .frog-tug-amount.is-flat,
-.frog-me-center.is-cashed .frog-tug-amount.is-flat {
+.miogames-tug-col--me.is-cashed .miogames-tug-amount.is-flat,
+.miogames-me-center.is-cashed .miogames-tug-amount.is-flat {
   color: #1a1a1a;
 }
 
-@keyframes frog-settle-drain {
+@keyframes miogames-settle-drain {
   from {
     opacity: 1;
     transform: scale(1);
@@ -10247,14 +10247,14 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frog-page--settle-ceremony .frog-cursor-chip.is-settled,
-  .frog-tug-col--me.is-draining .frog-tug-amount,
-  .frog-me-center.is-draining .frog-tug-amount {
+  .miogames-page--settle-ceremony .miogames-cursor-chip.is-settled,
+  .miogames-tug-col--me.is-draining .miogames-tug-amount,
+  .miogames-me-center.is-draining .miogames-tug-amount {
     animation: none;
   }
 }
 
-.frog-tug-timer-dot {
+.miogames-tug-timer-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -10263,17 +10263,17 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 22%, transparent);
 }
 
-.frog-tug-timer.is-active .frog-tug-timer-dot {
-  animation: frog-tug-timer-pulse 1.6s ease-in-out infinite;
+.miogames-tug-timer.is-active .miogames-tug-timer-dot {
+  animation: miogames-tug-timer-pulse 1.6s ease-in-out infinite;
 }
 
-.frog-tug-timer-flag {
+.miogames-tug-timer-flag {
   font-size: 12px;
   line-height: 1;
   flex-shrink: 0;
 }
 
-@keyframes frog-tug-timer-pulse {
+@keyframes miogames-tug-timer-pulse {
   0%,
   100% {
     opacity: 1;
@@ -10286,12 +10286,12 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frog-tug-timer.is-active .frog-tug-timer-dot {
+  .miogames-tug-timer.is-active .miogames-tug-timer-dot {
     animation: none;
   }
 }
 
-.frog-tug-board {
+.miogames-tug-board {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: start;
@@ -10300,17 +10300,17 @@ a.product-hero-cta-primary.product-store-button:hover {
   padding: 0 4px;
 }
 
-.frog-tug-board.is-solo {
+.miogames-tug-board.is-solo {
   grid-template-columns: minmax(0, 1fr) auto;
   justify-items: stretch;
 }
 
-.frog-tug-board.is-solo .frog-tug-col--partner {
+.miogames-tug-board.is-solo .miogames-tug-col--partner {
   width: auto;
   max-width: 100%;
 }
 
-.frog-tug-col {
+.miogames-tug-col {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -10319,9 +10319,9 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 8px;
 }
 
-.frog-tug-col--players,
-.frog-tug-col--partner,
-.frog-tug-col--me {
+.miogames-tug-col--players,
+.miogames-tug-col--partner,
+.miogames-tug-col--me {
   margin: 0;
   padding: 0;
   border: 0;
@@ -10335,7 +10335,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   align-items: center;
 }
 
-.frog-tug-col--partner {
+.miogames-tug-col--partner {
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
@@ -10345,7 +10345,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   margin-top: 72px;
 }
 
-.frog-tug-col--players {
+.miogames-tug-col--players {
   position: relative;
   flex-direction: row;
   align-items: center;
@@ -10357,14 +10357,14 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Optical: faces sit a hair low vs two-line type — nudge up to match text block. */
-.frog-tug-col--partner > .frog-tug-face,
-.frog-tug-col--players > .frog-tug-face,
-.frog-tug-col--players > .frog-tug-cluster,
-.frog-tug-col--players > .frog-tug-faces {
+.miogames-tug-col--partner > .miogames-tug-face,
+.miogames-tug-col--players > .miogames-tug-face,
+.miogames-tug-col--players > .miogames-tug-cluster,
+.miogames-tug-col--players > .miogames-tug-faces {
   margin-top: -3px;
 }
 
-.frog-tug-partner-copy {
+.miogames-tug-partner-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -10374,7 +10374,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: visible;
 }
 
-.frog-tug-players-copy {
+.miogames-tug-players-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -10386,7 +10386,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: visible;
 }
 
-.frog-tug-col--players .frog-tug-col-name {
+.miogames-tug-col--players .miogames-tug-col-name {
   text-align: right;
   margin: 0;
   flex: 0 0 auto;
@@ -10398,7 +10398,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-size: 12px;
 }
 
-.frog-tug-col--players .frog-tug-amount {
+.miogames-tug-col--players .miogames-tug-amount {
   margin: 0;
   text-align: right;
   font-size: 20px;
@@ -10407,25 +10407,25 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1.05;
 }
 
-.frog-tug-col--players > .frog-tug-face,
-.frog-tug-col--players > .frog-tug-cluster,
-.frog-tug-col--players > .frog-tug-faces {
+.miogames-tug-col--players > .miogames-tug-face,
+.miogames-tug-col--players > .miogames-tug-cluster,
+.miogames-tug-col--players > .miogames-tug-faces {
   flex: 0 0 auto;
 }
 
-.frog-tug-col--partner .frog-tug-col-name {
+.miogames-tug-col--partner .miogames-tug-col-name {
   text-align: left;
   font-size: 12px;
   font-weight: 800;
   color: #1a1a1a;
 }
 
-.frog-tug-col--partner .frog-tug-amount--bank,
-.frog-tug-col--players .frog-tug-amount {
+.miogames-tug-col--partner .miogames-tug-amount--bank,
+.miogames-tug-col--players .miogames-tug-amount {
   font-variant-numeric: tabular-nums;
 }
 
-.frog-tug-col--partner .frog-tug-amount--bank {
+.miogames-tug-col--partner .miogames-tug-amount--bank {
   margin: 0;
   font-size: 20px;
   font-weight: 800;
@@ -10433,7 +10433,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1.05;
 }
 
-.frog-tug-col--partner > .frog-tug-face {
+.miogames-tug-col--partner > .miogames-tug-face {
   width: 40px;
   height: 40px;
   min-height: 40px;
@@ -10442,11 +10442,11 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.12);
 }
 
-.frog-tug-col--partner > .frog-tug-face.frog-tug-face--logo.has-image {
+.miogames-tug-col--partner > .miogames-tug-face.miogames-tug-face--logo.has-image {
   box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.12);
 }
 
-.frog-tug-timer--board {
+.miogames-tug-timer--board {
   justify-self: center;
   flex-shrink: 0;
   font-size: 13px;
@@ -10454,7 +10454,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   min-width: 3.2em;
 }
 
-.frog-tug-timer-stack {
+.miogames-tug-timer-stack {
   justify-self: center;
   display: flex;
   flex-direction: column;
@@ -10463,24 +10463,24 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex-shrink: 0;
 }
 
-.frog-tug-timer-icon {
+.miogames-tug-timer-icon {
   font-size: 14px;
   line-height: 1;
   display: block;
 }
 
-.frog-tug-timer-stack.is-spacer {
+.miogames-tug-timer-stack.is-spacer {
   visibility: hidden;
   pointer-events: none;
 }
 
-.frog-tug-timer--board.is-spacer {
+.miogames-tug-timer--board.is-spacer {
   visibility: hidden;
   pointer-events: none;
 }
 
 /* Die-cut campaign timer — horizontal pill under TG chrome. */
-.frog-tug-timer-sticker {
+.miogames-tug-timer-sticker {
   justify-self: center;
   align-self: start;
   display: block;
@@ -10494,23 +10494,23 @@ a.product-hero-cta-primary.product-store-button:hover {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
 }
 
-.frog-tug-timer-sticker.is-spacer {
+.miogames-tug-timer-sticker.is-spacer {
   width: 120px;
   height: 34px;
   visibility: hidden;
   pointer-events: none;
 }
 
-.frog-tug-col--players .frog-tug-amount-shield {
+.miogames-tug-col--players .miogames-tug-amount-shield {
   position: static;
   font-size: 12px;
   flex-shrink: 0;
 }
 
-.frog-tug-col--players > .frog-tug-face,
-.frog-tug-col--me > .frog-tug-face,
-.frog-tug-col--players > .frog-tug-cluster,
-.frog-tug-col--players > .frog-tug-faces {
+.miogames-tug-col--players > .miogames-tug-face,
+.miogames-tug-col--me > .miogames-tug-face,
+.miogames-tug-col--players > .miogames-tug-cluster,
+.miogames-tug-col--players > .miogames-tug-faces {
   width: 40px;
   height: 40px;
   min-height: 40px;
@@ -10520,36 +10520,36 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* One participant: same 40px as company logo. */
-.frog-tug-col--players > .frog-tug-cluster.is-n1 {
+.miogames-tug-col--players > .miogames-tug-cluster.is-n1 {
   width: 40px;
   height: 40px;
   min-height: 40px;
   max-height: 40px;
 }
 
-.frog-tug-col--players > .frog-tug-face {
+.miogames-tug-col--players > .miogames-tug-face {
   width: 40px;
   height: 40px;
   min-height: 40px;
   max-height: 40px;
 }
 
-.frog-tug-col--partner .frog-tug-col-name,
-.frog-tug-col--me .frog-tug-col-name {
+.miogames-tug-col--partner .miogames-tug-col-name,
+.miogames-tug-col--me .miogames-tug-col-name {
   margin-top: 0;
   min-height: 1.15em;
 }
 
-.frog-tug-col--players .frog-tug-amount,
-.frog-tug-col--me .frog-tug-amount {
+.miogames-tug-col--players .miogames-tug-amount,
+.miogames-tug-col--me .miogames-tug-amount {
   margin-top: 0;
 }
 
-.frog-tug-col--status {
+.miogames-tug-col--status {
   display: none;
 }
 
-.frog-tug-col-name {
+.miogames-tug-col-name {
   max-width: 100%;
   font-family: "Nunito", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", ui-rounded,
     system-ui, sans-serif;
@@ -10563,7 +10563,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   white-space: nowrap;
 }
 
-.frog-tug-face {
+.miogames-tug-face {
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -10579,39 +10579,39 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: 0 0 0 2px #fff;
 }
 
-.frog-tug-face--logo {
-  background: var(--frog-campaign-accent, #ff4b2b);
+.miogames-tug-face--logo {
+  background: var(--miogames-campaign-accent, #ff4b2b);
 }
 
-.frog-tug-face--logo.has-image {
+.miogames-tug-face--logo.has-image {
   background: #fff;
   box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
 
-.frog-tug-face--logo img {
+.miogames-tug-face--logo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.frog-tug-face--empty {
+.miogames-tug-face--empty {
   background: #94a3b8;
   color: #fff;
 }
 
-.frog-tug-face--user {
+.miogames-tug-face--user {
   background: #3b82f6;
 }
 
-.frog-tug-face--user img {
+.miogames-tug-face--user img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.frog-tug-face--count {
+.miogames-tug-face--count {
   width: auto;
   min-width: 44px;
   padding: 0 10px;
@@ -10624,7 +10624,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 3px;
 }
 
-.frog-tug-face-count {
+.miogames-tug-face-count {
   font-family: "Nunito", ui-rounded, system-ui, sans-serif;
   font-size: 16px;
   font-weight: 800;
@@ -10632,22 +10632,22 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1;
 }
 
-.frog-tug-faces {
+.miogames-tug-faces {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 36px;
 }
 
-.frog-tug-faces.is-stack .frog-tug-face {
+.miogames-tug-faces.is-stack .miogames-tug-face {
   margin-left: -10px;
 }
 
-.frog-tug-faces.is-stack .frog-tug-face:first-child {
+.miogames-tug-faces.is-stack .miogames-tug-face:first-child {
   margin-left: 0;
 }
 
-.frog-tug-cluster {
+.miogames-tug-cluster {
   position: relative;
   /* Same 40px footprint as campaign logo — faces packed inside, no plate/ring. */
   width: 40px;
@@ -10660,7 +10660,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: none;
 }
 
-.frog-tug-cluster.is-n1 {
+.miogames-tug-cluster.is-n1 {
   width: 40px;
   height: 40px;
   background: transparent;
@@ -10668,7 +10668,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: none;
 }
 
-.frog-tug-cluster .frog-tug-face {
+.miogames-tug-cluster .miogames-tug-face {
   position: absolute;
   width: 20px;
   height: 20px;
@@ -10678,7 +10678,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   z-index: 1;
 }
 
-.frog-tug-cluster.is-n1 .frog-tug-face {
+.miogames-tug-cluster.is-n1 .miogames-tug-face {
   inset: 0;
   width: 40px;
   height: 40px;
@@ -10687,123 +10687,123 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.12);
 }
 
-.frog-tug-cluster .frog-tug-face.is-me {
+.miogames-tug-cluster .miogames-tug-face.is-me {
   z-index: 6;
   box-shadow: 0 0 0 1px #fff, 0 1px 3px rgba(0, 0, 0, 0.18);
 }
 
-.frog-tug-cluster.is-n1 .frog-tug-face.is-me {
+.miogames-tug-cluster.is-n1 .miogames-tug-face.is-me {
   box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.12);
 }
 
-.frog-tug-cluster.is-n2 .frog-tug-face {
+.miogames-tug-cluster.is-n2 .miogames-tug-face {
   width: 22px;
   height: 22px;
   font-size: 9px;
 }
-.frog-tug-cluster.is-n2 .frog-tug-face:nth-child(1) {
+.miogames-tug-cluster.is-n2 .miogames-tug-face:nth-child(1) {
   left: 1px;
   top: 9px;
 }
-.frog-tug-cluster.is-n2 .frog-tug-face:nth-child(2) {
+.miogames-tug-cluster.is-n2 .miogames-tug-face:nth-child(2) {
   right: 1px;
   top: 9px;
 }
 
-.frog-tug-cluster.is-n3 .frog-tug-face {
+.miogames-tug-cluster.is-n3 .miogames-tug-face {
   width: 20px;
   height: 20px;
   font-size: 8px;
 }
-.frog-tug-cluster.is-n3 .frog-tug-face:nth-child(1) {
+.miogames-tug-cluster.is-n3 .miogames-tug-face:nth-child(1) {
   left: 10px;
   top: 1px;
 }
-.frog-tug-cluster.is-n3 .frog-tug-face:nth-child(2) {
+.miogames-tug-cluster.is-n3 .miogames-tug-face:nth-child(2) {
   left: 1px;
   bottom: 2px;
 }
-.frog-tug-cluster.is-n3 .frog-tug-face:nth-child(3) {
+.miogames-tug-cluster.is-n3 .miogames-tug-face:nth-child(3) {
   right: 1px;
   bottom: 2px;
 }
 
-.frog-tug-cluster.is-n4 .frog-tug-face {
+.miogames-tug-cluster.is-n4 .miogames-tug-face {
   width: 18px;
   height: 18px;
   font-size: 7px;
 }
-.frog-tug-cluster.is-n4 .frog-tug-face:nth-child(1) {
+.miogames-tug-cluster.is-n4 .miogames-tug-face:nth-child(1) {
   left: 11px;
   top: 1px;
 }
-.frog-tug-cluster.is-n4 .frog-tug-face:nth-child(2) {
+.miogames-tug-cluster.is-n4 .miogames-tug-face:nth-child(2) {
   right: 1px;
   top: 11px;
 }
-.frog-tug-cluster.is-n4 .frog-tug-face:nth-child(3) {
+.miogames-tug-cluster.is-n4 .miogames-tug-face:nth-child(3) {
   left: 11px;
   bottom: 1px;
 }
-.frog-tug-cluster.is-n4 .frog-tug-face:nth-child(4) {
+.miogames-tug-cluster.is-n4 .miogames-tug-face:nth-child(4) {
   left: 1px;
   top: 11px;
 }
 
-.frog-tug-cluster.is-n5 .frog-tug-face,
-.frog-tug-cluster.is-n6 .frog-tug-face {
+.miogames-tug-cluster.is-n5 .miogames-tug-face,
+.miogames-tug-cluster.is-n6 .miogames-tug-face {
   width: 16px;
   height: 16px;
   font-size: 6px;
 }
 
-.frog-tug-cluster.is-n5 .frog-tug-face:nth-child(1) {
+.miogames-tug-cluster.is-n5 .miogames-tug-face:nth-child(1) {
   left: 12px;
   top: 1px;
 }
-.frog-tug-cluster.is-n5 .frog-tug-face:nth-child(2) {
+.miogames-tug-cluster.is-n5 .miogames-tug-face:nth-child(2) {
   right: 1px;
   top: 10px;
 }
-.frog-tug-cluster.is-n5 .frog-tug-face:nth-child(3) {
+.miogames-tug-cluster.is-n5 .miogames-tug-face:nth-child(3) {
   right: 5px;
   bottom: 1px;
 }
-.frog-tug-cluster.is-n5 .frog-tug-face:nth-child(4) {
+.miogames-tug-cluster.is-n5 .miogames-tug-face:nth-child(4) {
   left: 5px;
   bottom: 1px;
 }
-.frog-tug-cluster.is-n5 .frog-tug-face:nth-child(5) {
+.miogames-tug-cluster.is-n5 .miogames-tug-face:nth-child(5) {
   left: 1px;
   top: 10px;
 }
 
-.frog-tug-cluster.is-n6 .frog-tug-face:nth-child(1) {
+.miogames-tug-cluster.is-n6 .miogames-tug-face:nth-child(1) {
   left: 12px;
   top: 1px;
 }
-.frog-tug-cluster.is-n6 .frog-tug-face:nth-child(2) {
+.miogames-tug-cluster.is-n6 .miogames-tug-face:nth-child(2) {
   right: 1px;
   top: 8px;
 }
-.frog-tug-cluster.is-n6 .frog-tug-face:nth-child(3) {
+.miogames-tug-cluster.is-n6 .miogames-tug-face:nth-child(3) {
   right: 1px;
   bottom: 8px;
 }
-.frog-tug-cluster.is-n6 .frog-tug-face:nth-child(4) {
+.miogames-tug-cluster.is-n6 .miogames-tug-face:nth-child(4) {
   left: 12px;
   bottom: 1px;
 }
-.frog-tug-cluster.is-n6 .frog-tug-face:nth-child(5) {
+.miogames-tug-cluster.is-n6 .miogames-tug-face:nth-child(5) {
   left: 1px;
   bottom: 8px;
 }
-.frog-tug-cluster.is-n6 .frog-tug-face:nth-child(6) {
+.miogames-tug-cluster.is-n6 .miogames-tug-face:nth-child(6) {
   left: 1px;
   top: 8px;
 }
 
-.frog-tug-amount {
+.miogames-tug-amount {
   font-family: "Nunito", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", ui-rounded,
     system-ui, sans-serif;
   font-size: 24px;
@@ -10823,30 +10823,30 @@ a.product-hero-cta-primary.product-store-button:hover {
   white-space: nowrap;
 }
 
-.frog-tug-amount-shield {
+.miogames-tug-amount-shield {
   font-size: 14px;
   line-height: 1;
 }
 
-.frog-tug-amount.is-up {
+.miogames-tug-amount.is-up {
   color: #1aa34a;
 }
 
-.frog-tug-amount.is-down {
+.miogames-tug-amount.is-down {
   color: #e23b2f;
 }
 
-.frog-tug-amount.is-flat {
+.miogames-tug-amount.is-flat {
   color: #1a1a1a;
 }
 
-.frog-odometer {
+.miogames-odometer {
   gap: 1px;
   flex-shrink: 0;
   min-width: max-content;
 }
 
-.frog-odometer-track {
+.miogames-odometer-track {
   display: inline-flex;
   align-items: flex-end;
   height: 1em;
@@ -10857,32 +10857,32 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Header: compact digits, fixed slot so 9.9 → 10 doesn't shove the row. */
-.frog-odometer--header {
+.miogames-odometer--header {
   font-size: 20px;
   letter-spacing: -0.04em;
 }
 
-.frog-odometer--header .frog-odometer-track {
+.miogames-odometer--header .miogames-odometer-track {
   min-width: 3.6ch;
   font-variant-numeric: tabular-nums;
 }
 
-.frog-tug-col--partner .frog-odometer--header .frog-odometer-track {
+.miogames-tug-col--partner .miogames-odometer--header .miogames-odometer-track {
   text-align: left;
   justify-content: flex-start;
 }
 
-.frog-tug-col--players .frog-odometer--header .frog-odometer-track {
+.miogames-tug-col--players .miogames-odometer--header .miogames-odometer-track {
   text-align: right;
   justify-content: flex-end;
 }
 
-.frog-odometer--score .frog-odometer-sign {
+.miogames-odometer--score .miogames-odometer-sign {
   margin-right: 1px;
 }
 
 /* Mechanical reel — em-based, no JS height measure (Telegram-safe). */
-.frog-odometer-digit {
+.miogames-odometer-digit {
   position: relative;
   display: inline-block;
   width: 0.62em;
@@ -10892,18 +10892,18 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex-shrink: 0;
 }
 
-.frog-odometer-strip {
+.miogames-odometer-strip {
   display: block;
   transform: translate3d(0, 0, 0);
   will-change: transform;
   transition: none;
 }
 
-.frog-odometer-strip.is-spinning {
+.miogames-odometer-strip.is-spinning {
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.frog-odometer-cell {
+.miogames-odometer-cell {
   display: block;
   height: 1em;
   line-height: 1;
@@ -10911,27 +10911,27 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.frog-odometer-sep,
-.frog-odometer-sign,
-.frog-odometer-suffix {
+.miogames-odometer-sep,
+.miogames-odometer-sign,
+.miogames-odometer-suffix {
   display: inline-block;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
-.frog-odometer-sep {
+.miogames-odometer-sep {
   width: 0.28em;
   text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frog-odometer-strip.is-spinning {
+  .miogames-odometer-strip.is-spinning {
     transition: none;
   }
 }
 
-.frog-tug-bar {
+.miogames-tug-bar {
   position: relative;
   height: 34px;
   display: flex;
@@ -10941,7 +10941,7 @@ a.product-hero-cta-primary.product-store-button:hover {
 /* Rate lives inside the coin pill — do not grow bar height (that shifts the scene). */
 
 /* Glass tube — CodePen glass2 button look */
-.frog-tug-bar-track {
+.miogames-tug-bar-track {
   width: 100%;
   height: 18px;
   border-radius: 999px;
@@ -10967,11 +10967,11 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* No full-width glare on track — shine lives on the fill so it matches progress width. */
-.frog-tug-bar-track::after {
+.miogames-tug-bar-track::after {
   content: none;
 }
 
-.frog-tug-bar-track.is-flowing {
+.miogames-tug-bar-track.is-flowing {
   box-shadow:
     0 1px 0 0 rgba(255, 255, 255, 0.45) inset,
     0 2px 8px rgba(0, 0, 0, 0.12),
@@ -10980,7 +10980,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     0 0 14px rgba(34, 197, 94, 0.18);
 }
 
-.frog-tug-bar-track.has-floor::before {
+.miogames-tug-bar-track.has-floor::before {
   content: "";
   position: absolute;
   left: var(--floor-pct, 100%);
@@ -10998,7 +10998,7 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Soft shield aura under the floor mark when remaining hits G */
-.frog-tug-bar-track.has-floor.is-at-floor::after {
+.miogames-tug-bar-track.has-floor.is-at-floor::after {
   content: "";
   position: absolute;
   left: var(--floor-pct, 100%);
@@ -11018,12 +11018,12 @@ a.product-hero-cta-primary.product-store-button:hover {
     0 10px 24px rgba(37, 99, 235, 0.18);
   pointer-events: none;
   z-index: 0;
-  animation: frog-floor-aura 2.6s ease-in-out infinite;
+  animation: miogames-floor-aura 2.6s ease-in-out infinite;
 }
 
-.frog-tug.is-floor-hit .frog-tug-bar-track.has-floor::after,
-.frog-tug-bar-track.has-floor.is-floor-hit::after {
-  animation: frog-floor-aura-burst 1.35s ease-out 1;
+.miogames-tug.is-floor-hit .miogames-tug-bar-track.has-floor::after,
+.miogames-tug-bar-track.has-floor.is-floor-hit::after {
+  animation: miogames-floor-aura-burst 1.35s ease-out 1;
   background: radial-gradient(
     circle,
     rgba(147, 197, 253, 0.85) 0%,
@@ -11032,7 +11032,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   );
 }
 
-@keyframes frog-floor-aura {
+@keyframes miogames-floor-aura {
   0%,
   100% {
     opacity: 0.72;
@@ -11044,7 +11044,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-@keyframes frog-floor-aura-burst {
+@keyframes miogames-floor-aura-burst {
   0% {
     opacity: 0.2;
     transform: translate(-50%, -50%) scale(0.45);
@@ -11059,7 +11059,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-tug-mark.is-at-floor {
+.miogames-tug-mark.is-at-floor {
   box-shadow:
     0 0 0 2px rgba(59, 130, 246, 0.45),
     0 0 16px rgba(59, 130, 246, 0.4),
@@ -11067,11 +11067,11 @@ a.product-hero-cta-primary.product-store-button:hover {
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-.frog-tug-mark.is-floor-hit {
-  animation: frog-floor-mark-pop 0.9s cubic-bezier(0.22, 1.4, 0.36, 1) 1;
+.miogames-tug-mark.is-floor-hit {
+  animation: miogames-floor-mark-pop 0.9s cubic-bezier(0.22, 1.4, 0.36, 1) 1;
 }
 
-@keyframes frog-floor-mark-pop {
+@keyframes miogames-floor-mark-pop {
   0% {
     transform: translate(-50%, -50%) scale(0.7);
   }
@@ -11083,7 +11083,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-tug-bar-fill {
+.miogames-tug-bar-fill {
   height: 100%;
   border-radius: inherit;
   position: relative;
@@ -11101,7 +11101,7 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Glass glare clipped to fill width */
-.frog-tug-bar-fill::after {
+.miogames-tug-bar-fill::after {
   content: "";
   position: absolute;
   left: 6%;
@@ -11118,7 +11118,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-tug-bar-flow {
+.miogames-tug-bar-flow {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -11126,7 +11126,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-tug-bar-flow span {
+.miogames-tug-bar-flow span {
   position: absolute;
   top: 50%;
   width: 7px;
@@ -11136,22 +11136,22 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: radial-gradient(circle at 35% 30%, #fff 0%, #86efac 42%, #16a34a 100%);
   box-shadow: 0 0 6px rgba(34, 197, 94, 0.55);
   opacity: 0;
-  animation: frog-tug-flow-drip 1.35s ease-in-out infinite;
+  animation: miogames-tug-flow-drip 1.35s ease-in-out infinite;
 }
 
-.frog-tug-bar-flow span:nth-child(1) {
+.miogames-tug-bar-flow span:nth-child(1) {
   animation-delay: 0s;
 }
 
-.frog-tug-bar-flow span:nth-child(2) {
+.miogames-tug-bar-flow span:nth-child(2) {
   animation-delay: 0.45s;
 }
 
-.frog-tug-bar-flow span:nth-child(3) {
+.miogames-tug-bar-flow span:nth-child(3) {
   animation-delay: 0.9s;
 }
 
-@keyframes frog-tug-flow-drip {
+@keyframes miogames-tug-flow-drip {
   0% {
     left: 2%;
     opacity: 0;
@@ -11171,7 +11171,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-tug-flow-rate {
+.miogames-tug-flow-rate {
   position: static;
   transform: none;
   flex-shrink: 0;
@@ -11186,15 +11186,15 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1;
 }
 
-.frog-tug-coin.is-at-floor .frog-tug-flow-rate {
+.miogames-tug-coin.is-at-floor .miogames-tug-flow-rate {
   color: #1d4ed8;
 }
 
-.frog-tug-coin.is-flowing {
-  animation: frog-tug-coin-bob 0.9s ease-in-out infinite;
+.miogames-tug-coin.is-flowing {
+  animation: miogames-tug-coin-bob 0.9s ease-in-out infinite;
 }
 
-@keyframes frog-tug-coin-bob {
+@keyframes miogames-tug-coin-bob {
   0%,
   100% {
     transform: translate(-50%, -50%) scale(1);
@@ -11205,39 +11205,39 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frog-tug-bar-flow span,
-  .frog-tug-coin.is-flowing {
+  .miogames-tug-bar-flow span,
+  .miogames-tug-coin.is-flowing {
     animation: none;
   }
 
-  .frog-tug-bar-flow span {
+  .miogames-tug-bar-flow span {
     display: none;
   }
 }
 
-.frog-tug.is-bar-down .frog-tug-bar-fill {
+.miogames-tug.is-bar-down .miogames-tug-bar-fill {
   background: linear-gradient(180deg, #fda4af 0%, #ef4444 48%, #dc2626 100%);
   box-shadow:
     inset 0 -1px 0 rgba(0, 0, 0, 0.14),
     0 0 12px rgba(239, 68, 68, 0.25);
 }
 
-.frog-tug.is-bar-up .frog-tug-bar-fill {
+.miogames-tug.is-bar-up .miogames-tug-bar-fill {
   background: linear-gradient(180deg, #6ee7a8 0%, #22c55e 48%, #15803d 100%);
 }
 
-.frog-tug.is-bar-flat .frog-tug-bar-fill {
+.miogames-tug.is-bar-flat .miogames-tug-bar-fill {
   background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 48%, #64748b 100%);
   box-shadow:
     inset 0 -1px 0 rgba(0, 0, 0, 0.1);
 }
 
-.frog-tug.is-pulling .frog-tug-bar-fill,
-.frog-tug.is-pulling .frog-tug-coin {
+.miogames-tug.is-pulling .miogames-tug-bar-fill,
+.miogames-tug.is-pulling .miogames-tug-coin {
   transition-duration: 0.28s;
 }
 
-.frog-tug-mark {
+.miogames-tug-mark {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
@@ -11262,7 +11262,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-backdrop-filter: blur(6px);
 }
 
-.frog-tug-coin {
+.miogames-tug-coin {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
@@ -11293,7 +11293,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-backdrop-filter: blur(8px);
 }
 
-.frog-tug-coin.has-rate {
+.miogames-tug-coin.has-rate {
   width: auto;
   min-width: 30px;
   padding: 0 7px 0 4px;
@@ -11301,7 +11301,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   justify-content: flex-start;
 }
 
-.frog-tug-coin-emoji {
+.miogames-tug-coin-emoji {
   font-size: 16px;
   line-height: 1;
   display: block;
@@ -11309,7 +11309,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex-shrink: 0;
 }
 
-.frog-actions-bar {
+.miogames-actions-bar {
   order: 4;
   flex: 0 0 auto;
   display: flex;
@@ -11324,15 +11324,15 @@ a.product-hero-cta-primary.product-store-button:hover {
   z-index: 2;
 }
 
-.frog-page--entry-gate .frog-actions-bar,
-.frog-page--entry-gate .frog-bottom-chrome,
-.frog-page--entry-gate .frog-menu-bar {
+.miogames-page--entry-gate .miogames-actions-bar,
+.miogames-page--entry-gate .miogames-bottom-chrome,
+.miogames-page--entry-gate .miogames-menu-bar {
   /* Keep in DOM for coin-burst source rects, but don't cover the entry sheet. */
   visibility: hidden;
   pointer-events: none;
 }
 
-.frog-actions-slot {
+.miogames-actions-slot {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -11341,7 +11341,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   min-width: 72px;
 }
 
-.frog-actions-toast {
+.miogames-actions-toast {
   position: absolute;
   bottom: calc(100% + 8px);
   left: 50%;
@@ -11360,10 +11360,10 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
-  animation: frog-actions-toast-in 2.2s ease forwards;
+  animation: miogames-actions-toast-in 2.2s ease forwards;
 }
 
-@keyframes frog-actions-toast-in {
+@keyframes miogames-actions-toast-in {
   0% {
     opacity: 0;
     transform: translateX(-50%) translateY(6px) scale(0.96);
@@ -11382,7 +11382,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-actions-btn {
+.miogames-actions-btn {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -11402,12 +11402,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-.frog-actions-btn.is-open {
-  color: var(--frog-campaign-accent, #ff4b2b);
+.miogames-actions-btn.is-open {
+  color: var(--miogames-campaign-accent, #ff4b2b);
   box-shadow: none;
 }
 
-.frog-actions-icon {
+.miogames-actions-icon {
   display: grid;
   place-items: center;
   width: 28px;
@@ -11418,23 +11418,23 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1;
 }
 
-.frog-actions-btn.is-open .frog-actions-icon {
-  color: var(--frog-campaign-accent, #ff4b2b);
+.miogames-actions-btn.is-open .miogames-actions-icon {
+  color: var(--miogames-campaign-accent, #ff4b2b);
 }
 
-.frog-actions-icon .credit-coin-icon {
+.miogames-actions-icon .credit-coin-icon {
   width: 28px;
   height: 28px;
 }
 
-.frog-actions-label {
+.miogames-actions-label {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   line-height: 1;
 }
 
 /* Status bubble — above the overlaid chat/SOS/notify row */
-.frog-status-dock {
+.miogames-status-dock {
   position: absolute;
   left: 0;
   right: 0;
@@ -11446,12 +11446,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   padding: 0 12px;
   pointer-events: none;
   overflow: visible;
-  transform: translate3d(var(--frog-magnet-x, 0px), var(--frog-magnet-y, 0px), 0);
+  transform: translate3d(var(--miogames-magnet-x, 0px), var(--miogames-magnet-y, 0px), 0);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
-.frog-status-dock .frog-status-sticker {
+.miogames-status-dock .miogames-status-sticker {
   pointer-events: auto;
   cursor: pointer;
   appearance: none;
@@ -11465,7 +11465,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   touch-action: manipulation;
 }
 
-.frog-cursor-stack.is-dock {
+.miogames-cursor-stack.is-dock {
   position: relative;
   left: auto;
   top: auto;
@@ -11474,7 +11474,7 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Buttons — over the bottom of the video (z-index), no chrome plate */
-.frog-bottom-chrome {
+.miogames-bottom-chrome {
   order: 4;
   position: relative;
   z-index: 12;
@@ -11496,12 +11496,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   touch-action: manipulation;
 }
 
-.frog-bottom-chrome .frog-menu-bar,
-.frog-bottom-chrome .frog-menu-btn {
+.miogames-bottom-chrome .miogames-menu-bar,
+.miogames-bottom-chrome .miogames-menu-btn {
   pointer-events: auto;
 }
 
-.frog-menu-bar {
+.miogames-menu-bar {
   position: relative;
   z-index: 1;
   display: flex;
@@ -11517,7 +11517,7 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Neighbor campaigns — mid interactive scene, left / right of the character. */
-.frog-menu-campaign {
+.miogames-menu-campaign {
   position: absolute;
   top: 50%;
   z-index: 14;
@@ -11541,7 +11541,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-touch-callout: none;
 }
 
-.frog-menu-campaign img {
+.miogames-menu-campaign img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -11549,63 +11549,63 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-menu-campaign span {
+.miogames-menu-campaign span {
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
 }
 
-.frog-menu-campaign--prev {
+.miogames-menu-campaign--prev {
   left: 0;
   transform: translate3d(
-    calc(-50% + var(--frog-edge-pull, 0px) + var(--frog-magnet-x, 0px)),
-    calc(-50% + var(--frog-magnet-y, 0px)),
+    calc(-50% + var(--miogames-edge-pull, 0px) + var(--miogames-magnet-x, 0px)),
+    calc(-50% + var(--miogames-magnet-y, 0px)),
     0
   );
 }
 
-.frog-menu-campaign--next {
+.miogames-menu-campaign--next {
   right: 0;
   transform: translate3d(
-    calc(50% - var(--frog-edge-pull, 0px) + var(--frog-magnet-x, 0px)),
-    calc(-50% + var(--frog-magnet-y, 0px)),
+    calc(50% - var(--miogames-edge-pull, 0px) + var(--miogames-magnet-x, 0px)),
+    calc(-50% + var(--miogames-magnet-y, 0px)),
     0
   );
 }
 
-.frog-menu-campaign--create {
+.miogames-menu-campaign--create {
   background: #1a1a1a;
   color: #fff;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
 }
 
-.frog-menu-campaign--create span {
+.miogames-menu-campaign--create span {
   font-size: 28px;
   font-weight: 700;
   line-height: 1;
   margin-top: -2px;
 }
 
-.frog-menu-campaign:disabled {
+.miogames-menu-campaign:disabled {
   opacity: 0.55;
   cursor: default;
 }
 
-.frog-menu-campaign.is-pulling {
+.miogames-menu-campaign.is-pulling {
   transition: none;
   cursor: grabbing;
 }
 
-.frog-page .frog-menu-campaign--prev,
-.frog-page .frog-menu-campaign--next {
+.miogames-page .miogames-menu-campaign--prev,
+.miogames-page .miogames-menu-campaign--next {
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.frog-page .frog-menu-campaign--prev:active:not(:disabled):not(.is-pulling) {
+.miogames-page .miogames-menu-campaign--prev:active:not(:disabled):not(.is-pulling) {
   transform: translate3d(
-    calc(-50% + var(--frog-magnet-x, 0px)),
-    calc(-50% + var(--frog-magnet-y, 0px)),
+    calc(-50% + var(--miogames-magnet-x, 0px)),
+    calc(-50% + var(--miogames-magnet-y, 0px)),
     0
   )
     scale(0.88);
@@ -11613,10 +11613,10 @@ a.product-hero-cta-primary.product-store-button:hover {
   transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1);
 }
 
-.frog-page .frog-menu-campaign--next:active:not(:disabled):not(.is-pulling) {
+.miogames-page .miogames-menu-campaign--next:active:not(:disabled):not(.is-pulling) {
   transform: translate3d(
-    calc(50% + var(--frog-magnet-x, 0px)),
-    calc(-50% + var(--frog-magnet-y, 0px)),
+    calc(50% + var(--miogames-magnet-x, 0px)),
+    calc(-50% + var(--miogames-magnet-y, 0px)),
     0
   )
     scale(0.88);
@@ -11625,36 +11625,36 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frog-status-dock,
-  .frog-me-center {
+  .miogames-status-dock,
+  .miogames-me-center {
     transition: none;
   }
 
-  .frog-page .frog-menu-campaign--prev,
-  .frog-page .frog-menu-campaign--next,
-  .frog-page .frog-menu-campaign--prev:active:not(:disabled),
-  .frog-page .frog-menu-campaign--next:active:not(:disabled) {
+  .miogames-page .miogames-menu-campaign--prev,
+  .miogames-page .miogames-menu-campaign--next,
+  .miogames-page .miogames-menu-campaign--prev:active:not(:disabled),
+  .miogames-page .miogames-menu-campaign--next:active:not(:disabled) {
     transition: none;
   }
 
-  .frog-page .frog-menu-campaign--prev:active:not(:disabled) {
+  .miogames-page .miogames-menu-campaign--prev:active:not(:disabled) {
     transform: translate3d(
-      calc(-50% + var(--frog-edge-pull, 0px) + var(--frog-magnet-x, 0px)),
-      calc(-50% + var(--frog-magnet-y, 0px)),
+      calc(-50% + var(--miogames-edge-pull, 0px) + var(--miogames-magnet-x, 0px)),
+      calc(-50% + var(--miogames-magnet-y, 0px)),
       0
     );
   }
 
-  .frog-page .frog-menu-campaign--next:active:not(:disabled) {
+  .miogames-page .miogames-menu-campaign--next:active:not(:disabled) {
     transform: translate3d(
-      calc(50% - var(--frog-edge-pull, 0px) + var(--frog-magnet-x, 0px)),
-      calc(-50% + var(--frog-magnet-y, 0px)),
+      calc(50% - var(--miogames-edge-pull, 0px) + var(--miogames-magnet-x, 0px)),
+      calc(-50% + var(--miogames-magnet-y, 0px)),
       0
     );
   }
 }
 
-.frog-menu-btn {
+.miogames-menu-btn {
   display: grid;
   place-items: center;
   width: 56px;
@@ -11676,146 +11676,146 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Press: shrink on touch, soft bounce back on release */
-.frog-page :is(
-  .frog-menu-btn,
-  .frog-top-chip,
-  .frog-tug-profile,
-  .frog-tug-col--players,
-  .frog-tug-col--partner,
-  .frog-tug-col--me,
-  .frog-actions-btn,
-  .frog-dock-btn,
-  .frog-sheet-primary,
-  .frog-sheet-secondary,
-  .frog-sheet-ghost,
-  .frog-sheet-close,
-  .frog-sheet-edit,
-  .frog-entry-play,
-  .frog-auth-cta-btn,
-  .frog-invite-btn,
-  .frog-campaign-card
+.miogames-page :is(
+  .miogames-menu-btn,
+  .miogames-top-chip,
+  .miogames-tug-profile,
+  .miogames-tug-col--players,
+  .miogames-tug-col--partner,
+  .miogames-tug-col--me,
+  .miogames-actions-btn,
+  .miogames-dock-btn,
+  .miogames-sheet-primary,
+  .miogames-sheet-secondary,
+  .miogames-sheet-ghost,
+  .miogames-sheet-close,
+  .miogames-sheet-edit,
+  .miogames-entry-play,
+  .miogames-auth-cta-btn,
+  .miogames-invite-btn,
+  .miogames-campaign-card
 ) {
   transform: translateZ(0);
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.frog-page :is(
-  .frog-menu-btn,
-  .frog-top-chip,
-  .frog-tug-profile,
-  .frog-tug-col--players,
-  .frog-tug-col--partner,
-  .frog-tug-col--me,
-  .frog-actions-btn,
-  .frog-dock-btn,
-  .frog-sheet-primary,
-  .frog-sheet-secondary,
-  .frog-sheet-ghost,
-  .frog-sheet-close,
-  .frog-sheet-edit,
-  .frog-entry-play,
-  .frog-auth-cta-btn,
-  .frog-invite-btn
+.miogames-page :is(
+  .miogames-menu-btn,
+  .miogames-top-chip,
+  .miogames-tug-profile,
+  .miogames-tug-col--players,
+  .miogames-tug-col--partner,
+  .miogames-tug-col--me,
+  .miogames-actions-btn,
+  .miogames-dock-btn,
+  .miogames-sheet-primary,
+  .miogames-sheet-secondary,
+  .miogames-sheet-ghost,
+  .miogames-sheet-close,
+  .miogames-sheet-edit,
+  .miogames-entry-play,
+  .miogames-auth-cta-btn,
+  .miogames-invite-btn
 ):active:not(:disabled) {
   transform: scale(0.88);
   transition-duration: 0.09s;
   transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1);
 }
 
-.frog-page .frog-campaign-card:active {
+.miogames-page .miogames-campaign-card:active {
   transform: scale(0.985);
   transition-duration: 0.09s;
   transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frog-page :is(
-    .frog-menu-btn,
-    .frog-top-chip,
-    .frog-tug-profile,
-    .frog-tug-col--players,
-    .frog-tug-col--partner,
-    .frog-tug-col--me,
-    .frog-actions-btn,
-    .frog-dock-btn,
-    .frog-sheet-primary,
-    .frog-sheet-secondary,
-    .frog-sheet-ghost,
-    .frog-sheet-close,
-    .frog-sheet-edit,
-    .frog-entry-play,
-    .frog-auth-cta-btn,
-    .frog-invite-btn,
-    .frog-campaign-card
+  .miogames-page :is(
+    .miogames-menu-btn,
+    .miogames-top-chip,
+    .miogames-tug-profile,
+    .miogames-tug-col--players,
+    .miogames-tug-col--partner,
+    .miogames-tug-col--me,
+    .miogames-actions-btn,
+    .miogames-dock-btn,
+    .miogames-sheet-primary,
+    .miogames-sheet-secondary,
+    .miogames-sheet-ghost,
+    .miogames-sheet-close,
+    .miogames-sheet-edit,
+    .miogames-entry-play,
+    .miogames-auth-cta-btn,
+    .miogames-invite-btn,
+    .miogames-campaign-card
   ),
-  .frog-page :is(
-    .frog-menu-btn,
-    .frog-top-chip,
-    .frog-tug-profile,
-    .frog-tug-col--players,
-    .frog-tug-col--partner,
-    .frog-tug-col--me,
-    .frog-actions-btn,
-    .frog-dock-btn,
-    .frog-sheet-primary,
-    .frog-sheet-secondary,
-    .frog-sheet-ghost,
-    .frog-sheet-close,
-    .frog-sheet-edit,
-    .frog-entry-play,
-    .frog-auth-cta-btn,
-    .frog-invite-btn
+  .miogames-page :is(
+    .miogames-menu-btn,
+    .miogames-top-chip,
+    .miogames-tug-profile,
+    .miogames-tug-col--players,
+    .miogames-tug-col--partner,
+    .miogames-tug-col--me,
+    .miogames-actions-btn,
+    .miogames-dock-btn,
+    .miogames-sheet-primary,
+    .miogames-sheet-secondary,
+    .miogames-sheet-ghost,
+    .miogames-sheet-close,
+    .miogames-sheet-edit,
+    .miogames-entry-play,
+    .miogames-auth-cta-btn,
+    .miogames-invite-btn
   ):active:not(:disabled),
-  .frog-page .frog-campaign-card:active {
+  .miogames-page .miogames-campaign-card:active {
     transition: none;
     transform: none;
   }
 }
 
-.frog-menu-btn--board {
+.miogames-menu-btn--board {
   color: #e8a100;
 }
 
-.frog-menu-btn--friends {
+.miogames-menu-btn--friends {
   color: #3b82f6;
 }
 
-.frog-menu-btn--partners {
+.miogames-menu-btn--partners {
   color: #ff4b2b;
 }
 
-.frog-menu-btn--invite {
+.miogames-menu-btn--invite {
   color: #ff7a18;
 }
 
-.frog-menu-btn--chat {
+.miogames-menu-btn--chat {
   color: #16a34a;
 }
 
-.frog-menu-btn--notify {
+.miogames-menu-btn--notify {
   color: #94a3b8;
 }
 
-.frog-menu-btn--notify.is-on {
+.miogames-menu-btn--notify.is-on {
   color: #2b5ce7;
 }
 
-.frog-menu-btn--notify.is-off {
+.miogames-menu-btn--notify.is-off {
   color: #94a3b8;
 }
 
-.frog-menu-btn--notify:disabled {
+.miogames-menu-btn--notify:disabled {
   opacity: 0.55;
 }
 
-.frog-menu-btn--sos {
+.miogames-menu-btn--sos {
   position: relative;
   color: #fff;
   width: 72px;
   height: 72px;
 }
 
-.frog-menu-btn--sos .frog-menu-icon {
+.miogames-menu-btn--sos .miogames-menu-icon {
   position: relative;
   width: 72px;
   height: 72px;
@@ -11839,7 +11839,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-backdrop-filter: blur(10px);
 }
 
-.frog-menu-btn--sos .frog-menu-icon::after {
+.miogames-menu-btn--sos .miogames-menu-icon::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -11857,16 +11857,16 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-menu-btn--sos:disabled {
+.miogames-menu-btn--sos:disabled {
   opacity: 0.45;
 }
 
-.frog-menu-btn--sos.is-cooling .frog-menu-icon {
+.miogames-menu-btn--sos.is-cooling .miogames-menu-icon {
   opacity: 0.88;
   filter: saturate(0.85);
 }
 
-.frog-menu-icon--sos-label {
+.miogames-menu-icon--sos-label {
   position: relative;
   z-index: 1;
   font-size: 18px;
@@ -11878,7 +11878,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-shadow: 0 1px 2px rgba(127, 29, 29, 0.45);
 }
 
-.frog-sos-ring {
+.miogames-sos-ring {
   position: absolute;
   inset: -4px;
   width: calc(100% + 8px);
@@ -11888,25 +11888,25 @@ a.product-hero-cta-primary.product-store-button:hover {
   z-index: 2;
 }
 
-.frog-sos-ring-track {
+.miogames-sos-ring-track {
   fill: none;
   stroke: rgba(255, 255, 255, 0.28);
   stroke-width: 2.75;
 }
 
-.frog-sos-ring-progress {
+.miogames-sos-ring-progress {
   fill: none;
   stroke: #fecaca;
   stroke-width: 2.75;
   stroke-linecap: round;
 }
 
-.frog-menu-btn.is-open .frog-menu-icon {
+.miogames-menu-btn.is-open .miogames-menu-icon {
   box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 40%, transparent),
     0 2px 10px rgba(0, 0, 0, 0.12);
 }
 
-.frog-menu-icon {
+.miogames-menu-icon {
   display: grid;
   place-items: center;
   width: 56px;
@@ -11918,28 +11918,28 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-menu-icon svg {
+.miogames-menu-icon svg {
   display: block;
 }
 
-.frog-sheet--tall {
+.miogames-sheet--tall {
   max-height: min(85vh, 640px);
 }
 
-.frog-sheet-chat {
+.miogames-sheet-chat {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-height: 280px;
 }
 
-.frog-sheet-chat .frog-chat-log {
+.miogames-sheet-chat .miogames-chat-log {
   flex: 1 1 auto;
   min-height: 200px;
   max-height: 45vh;
 }
 
-.frog-chat-quick {
+.miogames-chat-quick {
   display: flex;
   flex-wrap: nowrap;
   gap: 8px;
@@ -11949,11 +11949,11 @@ a.product-hero-cta-primary.product-store-button:hover {
   scrollbar-width: none;
 }
 
-.frog-chat-quick::-webkit-scrollbar {
+.miogames-chat-quick::-webkit-scrollbar {
   display: none;
 }
 
-.frog-chat-quick-chip {
+.miogames-chat-quick-chip {
   flex: 0 0 auto;
   border: 0;
   border-radius: 999px;
@@ -11969,27 +11969,27 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-.frog-chat-quick-chip:hover {
+.miogames-chat-quick-chip:hover {
   background: rgba(255, 122, 24, 0.18);
 }
 
-.frog-chat-quick-chip:disabled {
+.miogames-chat-quick-chip:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-.frog-profile-sheet-row {
+.miogames-profile-sheet-row {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.frog-profile-sheet-row strong {
+.miogames-profile-sheet-row strong {
   display: block;
   font-size: 16px;
 }
 
-.frog-sheet-root {
+.miogames-sheet-root {
   position: absolute;
   inset: 0;
   z-index: 60;
@@ -11999,7 +11999,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: auto;
 }
 
-.frog-sheet-backdrop {
+.miogames-sheet-backdrop {
   position: absolute;
   inset: 0;
   border: 0;
@@ -12007,19 +12007,19 @@ a.product-hero-cta-primary.product-store-button:hover {
   margin: 0;
   background: rgba(15, 23, 42, 0.42);
   cursor: pointer;
-  animation: frog-sheet-fade-in 0.22s ease-out;
+  animation: miogames-sheet-fade-in 0.22s ease-out;
 }
 
-.frog-sheet-root--entry {
+.miogames-sheet-root--entry {
   z-index: 45;
 }
 
-.frog-sheet-backdrop--entry {
+.miogames-sheet-backdrop--entry {
   background: rgba(15, 23, 42, 0.26);
   cursor: default;
 }
 
-.frog-sheet--entry {
+.miogames-sheet--entry {
   max-height: min(72vh, 560px);
   display: flex;
   flex-direction: column;
@@ -12029,11 +12029,11 @@ a.product-hero-cta-primary.product-store-button:hover {
   touch-action: pan-y;
 }
 
-.frog-sheet--entry .frog-sheet-body {
+.miogames-sheet--entry .miogames-sheet-body {
   display: contents;
 }
 
-.frog-entry-scroll {
+.miogames-entry-scroll {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
@@ -12044,27 +12044,27 @@ a.product-hero-cta-primary.product-store-button:hover {
   padding-right: 2px;
 }
 
-.frog-entry-messages {
+.miogames-entry-messages {
   font-size: 14px;
   line-height: 1.45;
   color: #334155;
 }
 
-.frog-entry-messages--empty {
+.miogames-entry-messages--empty {
   margin: 0;
   color: #94a3b8;
 }
 
-.frog-entry-rules,
-.frog-contest-terms {
+.miogames-entry-rules,
+.miogames-contest-terms {
   padding: 12px 14px;
   border-radius: 14px;
   background: #f8fafc;
   border: 1px solid rgba(15, 23, 42, 0.06);
 }
 
-.frog-entry-rules h3,
-.frog-contest-terms h3 {
+.miogames-entry-rules h3,
+.miogames-contest-terms h3 {
   margin: 0 0 8px;
   font-size: 13px;
   font-weight: 800;
@@ -12073,8 +12073,8 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: #64748b;
 }
 
-.frog-entry-rules ul,
-.frog-contest-terms ul {
+.miogames-entry-rules ul,
+.miogames-contest-terms ul {
   margin: 0;
   padding-left: 1.1em;
   display: flex;
@@ -12085,32 +12085,32 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: #334155;
 }
 
-.frog-info-sheet .frog-contest-terms,
-.frog-sheet-body .frog-contest-terms {
+.miogames-info-sheet .miogames-contest-terms,
+.miogames-sheet-body .miogames-contest-terms {
   margin-top: 12px;
 }
 
-.frog-entry-footer {
+.miogames-entry-footer {
   flex: 0 0 auto;
   padding-top: 10px;
   border-top: 1px solid rgba(15, 23, 42, 0.06);
   background: #fff;
 }
 
-.frog-entry-play {
+.miogames-entry-play {
   width: 100%;
   min-height: 48px;
   font-size: 16px;
   font-weight: 800;
 }
 
-.frog-info-entry-fee {
+.miogames-info-entry-fee {
   margin: 12px 0 0;
   font-size: 14px;
   color: #64748b;
 }
 
-.frog-wallet-coin-burst {
+.miogames-wallet-coin-burst {
   position: absolute;
   inset: 0;
   z-index: 70;
@@ -12118,7 +12118,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-wallet-coin-burst-coin {
+.miogames-wallet-coin-burst-coin {
   position: absolute;
   display: block;
   object-fit: contain;
@@ -12128,7 +12128,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-user-drag: none;
 }
 
-.frog-wallet-coin-burst-coin.is-emoji {
+.miogames-wallet-coin-burst-coin.is-emoji {
   display: grid;
   place-items: center;
   object-fit: unset;
@@ -12136,7 +12136,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.2));
 }
 
-.frog-reward-fly {
+.miogames-reward-fly {
   position: absolute;
   inset: 0;
   z-index: 72;
@@ -12144,7 +12144,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-reward-fly-particle {
+.miogames-reward-fly-particle {
   position: absolute;
   display: block;
   object-fit: contain;
@@ -12154,7 +12154,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-user-drag: none;
 }
 
-.frog-reward-fly-particle.is-emoji {
+.miogames-reward-fly-particle.is-emoji {
   display: grid;
   place-items: center;
   object-fit: unset;
@@ -12162,12 +12162,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.22));
 }
 
-.frog-top-chip.is-reward-pop,
-.frog-actions-btn.is-reward-pop {
+.miogames-top-chip.is-reward-pop,
+.miogames-actions-btn.is-reward-pop {
   box-shadow: 0 0 0 3px rgba(255, 122, 24, 0.35), 0 4px 14px rgba(0, 0, 0, 0.12);
 }
 
-.frog-sheet {
+.miogames-sheet {
   position: relative;
   z-index: 1;
   width: calc(100% - 24px);
@@ -12182,18 +12182,18 @@ a.product-hero-cta-primary.product-store-button:hover {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  animation: frog-sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: miogames-sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.frog-sheet-root.is-closing .frog-sheet-backdrop {
-  animation: frog-sheet-fade-out 0.22s ease-in forwards;
+.miogames-sheet-root.is-closing .miogames-sheet-backdrop {
+  animation: miogames-sheet-fade-out 0.22s ease-in forwards;
 }
 
-.frog-sheet-root.is-closing .frog-sheet {
-  animation: frog-sheet-down 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+.miogames-sheet-root.is-closing .miogames-sheet {
+  animation: miogames-sheet-down 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-.frog-sheet-handle {
+.miogames-sheet-handle {
   width: 36px;
   height: 4px;
   margin: 2px auto 4px;
@@ -12202,14 +12202,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex-shrink: 0;
 }
 
-.frog-sheet-head {
+.miogames-sheet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.frog-sheet-head h2 {
+.miogames-sheet-head h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 800;
@@ -12217,15 +12217,15 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: #1a1a1a;
 }
 
-.frog-sheet-head-actions {
+.miogames-sheet-head-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
 }
 
-.frog-sheet-edit,
-.frog-sheet-close {
+.miogames-sheet-edit,
+.miogames-sheet-close {
   border: 0;
   width: 32px;
   height: 32px;
@@ -12240,18 +12240,18 @@ a.product-hero-cta-primary.product-store-button:hover {
   padding: 0;
 }
 
-.frog-sheet-edit:hover,
-.frog-sheet-close:hover {
+.miogames-sheet-edit:hover,
+.miogames-sheet-close:hover {
   background: rgba(0, 0, 0, 0.1);
   color: rgba(28, 28, 28, 0.9);
 }
 
-.frog-info-edit {
+.miogames-info-edit {
   display: grid;
   gap: 12px;
 }
 
-.frog-info-edit label {
+.miogames-info-edit label {
   display: grid;
   gap: 6px;
   font-size: 13px;
@@ -12259,8 +12259,8 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(28, 28, 28, 0.72);
 }
 
-.frog-info-edit input,
-.frog-info-edit textarea {
+.miogames-info-edit input,
+.miogames-info-edit textarea {
   width: 100%;
   box-sizing: border-box;
   border: 1px solid rgba(28, 28, 28, 0.14);
@@ -12271,18 +12271,18 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-weight: 500;
 }
 
-.frog-info-edit textarea {
+.miogames-info-edit textarea {
   resize: vertical;
   min-height: 140px;
 }
 
-.frog-info-edit-actions {
+.miogames-info-edit-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
 }
 
-.frog-sheet-body {
+.miogames-sheet-body {
   color: rgba(28, 28, 28, 0.78);
   font-size: 14px;
   line-height: 1.5;
@@ -12292,21 +12292,21 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 12px;
 }
 
-.frog-sheet-body p {
+.miogames-sheet-body p {
   margin: 0;
 }
 
-.frog-wallet-sheet {
+.miogames-wallet-sheet {
   display: grid;
   gap: 14px;
 }
 
-.frog-wallet-summary {
+.miogames-wallet-summary {
   display: grid;
   gap: 6px;
 }
 
-.frog-wallet-summary-label {
+.miogames-wallet-summary-label {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -12314,7 +12314,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(28, 28, 28, 0.45);
 }
 
-.frog-wallet-balance {
+.miogames-wallet-balance {
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
@@ -12322,41 +12322,41 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.frog-wallet-balance .credit-coin-icon {
+.miogames-wallet-balance .credit-coin-icon {
   align-self: center;
 }
 
-.frog-wallet-balance .credit-coin-icon.is-emoji {
+.miogames-wallet-balance .credit-coin-icon.is-emoji {
   font-size: 28px;
 }
 
-.frog-wallet-balance strong {
+.miogames-wallet-balance strong {
   font-size: 36px;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
 }
 
-.frog-wallet-balance span {
+.miogames-wallet-balance span {
   font-size: 16px;
   font-weight: 600;
   color: rgba(28, 28, 28, 0.45);
 }
 
-.frog-wallet-meta {
+.miogames-wallet-meta {
   margin: 0;
   font-size: 12px;
   color: rgba(28, 28, 28, 0.5);
 }
 
-.frog-wallet-note {
+.miogames-wallet-note {
   margin: 0;
   color: rgba(28, 28, 28, 0.65);
   font-size: 13px;
   line-height: 1.45;
 }
 
-.frog-wallet-msg {
+.miogames-wallet-msg {
   margin: 0;
   padding: 10px 12px;
   border-radius: 12px;
@@ -12366,18 +12366,18 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1.4;
 }
 
-.frog-wallet-actions {
+.miogames-wallet-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
-.frog-wallet-panel {
+.miogames-wallet-panel {
   display: grid;
   gap: 12px;
 }
 
-.frog-wallet-back {
+.miogames-wallet-back {
   justify-self: start;
   border: 0;
   background: transparent;
@@ -12388,12 +12388,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-wallet-packs {
+.miogames-wallet-packs {
   display: grid;
   gap: 8px;
 }
 
-.frog-wallet-pack {
+.miogames-wallet-pack {
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: 10px;
@@ -12407,11 +12407,11 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-size: 14px;
 }
 
-.frog-wallet-pack strong {
+.miogames-wallet-pack strong {
   font-size: 14px;
 }
 
-.frog-wallet-field {
+.miogames-wallet-field {
   display: grid;
   gap: 6px;
   font-size: 13px;
@@ -12419,7 +12419,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(28, 28, 28, 0.7);
 }
 
-.frog-wallet-field input {
+.miogames-wallet-field input {
   border: 1px solid rgba(15, 23, 42, 0.12);
   border-radius: 12px;
   padding: 12px 14px;
@@ -12427,13 +12427,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.frog-wallet-quick-amounts {
+.miogames-wallet-quick-amounts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.frog-wallet-chip {
+.miogames-wallet-chip {
   border: 0;
   border-radius: 999px;
   padding: 8px 12px;
@@ -12442,19 +12442,19 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-wallet-history {
+.miogames-wallet-history {
   display: grid;
   gap: 8px;
   padding-top: 4px;
 }
 
-.frog-wallet-history h3 {
+.miogames-wallet-history h3 {
   margin: 0;
   font-size: 15px;
   font-weight: 800;
 }
 
-.frog-wallet-tx-list {
+.miogames-wallet-tx-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -12464,7 +12464,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: auto;
 }
 
-.frog-wallet-tx-list li {
+.miogames-wallet-tx-list li {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -12473,23 +12473,23 @@ a.product-hero-cta-primary.product-store-button:hover {
   border-bottom: 1px solid rgba(15, 23, 42, 0.06);
 }
 
-.frog-wallet-tx-list li > div {
+.miogames-wallet-tx-list li > div {
   display: grid;
   gap: 2px;
   min-width: 0;
 }
 
-.frog-wallet-tx-list strong {
+.miogames-wallet-tx-list strong {
   font-size: 13px;
   font-weight: 700;
 }
 
-.frog-wallet-tx-list span {
+.miogames-wallet-tx-list span {
   font-size: 11px;
   color: rgba(28, 28, 28, 0.45);
 }
 
-.frog-wallet-tx-list em {
+.miogames-wallet-tx-list em {
   font-style: normal;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -12497,15 +12497,15 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex-shrink: 0;
 }
 
-.frog-wallet-tx-list em.is-in {
+.miogames-wallet-tx-list em.is-in {
   color: #15803d;
 }
 
-.frog-wallet-tx-list em.is-out {
+.miogames-wallet-tx-list em.is-out {
   color: #b91c1c;
 }
 
-.frog-sheet-primary {
+.miogames-sheet-primary {
   border: 0;
   border-radius: 12px;
   padding: 12px 16px;
@@ -12515,7 +12515,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-sheet-secondary {
+.miogames-sheet-secondary {
   border: 1px solid rgba(15, 23, 42, 0.12);
   border-radius: 12px;
   padding: 12px 16px;
@@ -12525,7 +12525,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-sheet-ghost {
+.miogames-sheet-ghost {
   border: 0;
   border-radius: 12px;
   padding: 12px 16px;
@@ -12535,14 +12535,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-partners-sheet {
+.miogames-partners-sheet {
   display: flex;
   flex-direction: column;
   gap: 14px;
   text-align: left;
 }
 
-.frog-partners-tabs {
+.miogames-partners-tabs {
   display: flex;
   gap: 4px;
   padding: 4px;
@@ -12550,7 +12550,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: rgba(0, 0, 0, 0.05);
 }
 
-.frog-partners-tab {
+.miogames-partners-tab {
   flex: 1 1 0;
   display: inline-flex;
   align-items: center;
@@ -12569,13 +12569,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-.frog-partners-tab.is-active {
+.miogames-partners-tab.is-active {
   background: #fff;
   color: #1a1a1a;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
-.frog-partners-tab-count {
+.miogames-partners-tab-count {
   min-width: 18px;
   padding: 1px 6px;
   border-radius: 999px;
@@ -12586,12 +12586,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1.3;
 }
 
-.frog-partners-tab.is-active .frog-partners-tab-count {
+.miogames-partners-tab.is-active .miogames-partners-tab-count {
   background: rgba(255, 75, 43, 0.12);
   color: #ff4b2b;
 }
 
-.frog-partners-sheet-list {
+.miogames-partners-sheet-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -12600,7 +12600,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 8px;
 }
 
-.frog-partners-sheet-item {
+.miogames-partners-sheet-item {
   width: 100%;
   display: flex;
   align-items: center;
@@ -12614,15 +12614,15 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-.frog-partners-sheet-item:hover {
+.miogames-partners-sheet-item:hover {
   background: rgba(0, 0, 0, 0.07);
 }
 
-.frog-partners-sheet-item.is-past {
+.miogames-partners-sheet-item.is-past {
   opacity: 0.72;
 }
 
-.frog-partners-sheet-logo {
+.miogames-partners-sheet-logo {
   width: 44px;
   height: 44px;
   border-radius: 12px;
@@ -12636,21 +12636,21 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex-shrink: 0;
 }
 
-.frog-partners-sheet-logo img {
+.miogames-partners-sheet-logo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.frog-partners-sheet-meta {
+.miogames-partners-sheet-meta {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.frog-partners-sheet-meta strong {
+.miogames-partners-sheet-meta strong {
   font-family: "Nunito", ui-rounded, system-ui, sans-serif;
   font-size: 15px;
   font-weight: 800;
@@ -12661,14 +12661,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   white-space: nowrap;
 }
 
-.frog-partners-sheet-meta span {
+.miogames-partners-sheet-meta span {
   font-size: 12px;
   font-weight: 600;
   color: rgba(28, 28, 28, 0.5);
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes frog-sheet-fade-in {
+@keyframes miogames-sheet-fade-in {
   from {
     opacity: 0;
   }
@@ -12677,7 +12677,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-@keyframes frog-sheet-fade-out {
+@keyframes miogames-sheet-fade-out {
   from {
     opacity: 1;
   }
@@ -12686,7 +12686,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-@keyframes frog-sheet-up {
+@keyframes miogames-sheet-up {
   from {
     transform: translateY(100%);
   }
@@ -12695,7 +12695,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-@keyframes frog-sheet-down {
+@keyframes miogames-sheet-down {
   from {
     transform: translateY(0);
   }
@@ -12704,7 +12704,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-partner-logo-corner {
+.miogames-partner-logo-corner {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
@@ -12718,7 +12718,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-topbar {
+.miogames-topbar {
   position: absolute;
   top: max(14px, env(safe-area-inset-top));
   right: max(14px, env(safe-area-inset-right));
@@ -12729,34 +12729,34 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-credits-chip {
+.miogames-credits-chip {
   position: static;
   pointer-events: auto;
   touch-action: manipulation;
 }
 
-.frog-topbar-profile {
+.miogames-topbar-profile {
   position: static;
   pointer-events: auto;
   touch-action: manipulation;
   flex-shrink: 0;
 }
 
-.frog-zone-header,
-.frog-zone-panels {
+.miogames-zone-header,
+.miogames-zone-panels {
   display: contents;
 }
 
-.frog-zone-header-row,
-.frog-zone-header-brand {
+.miogames-zone-header-row,
+.miogames-zone-header-brand {
   display: contents;
 }
 
-.frog-partner-brand-name--compact {
+.miogames-partner-brand-name--compact {
   display: none;
 }
 
-.frog-credit-hint {
+.miogames-credit-hint {
   position: absolute;
   top: calc(max(14px, env(safe-area-inset-top)) + 40px);
   right: max(14px, env(safe-area-inset-right));
@@ -12767,7 +12767,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.frog-stats {
+.miogames-stats {
   position: absolute;
   top: calc(max(14px, env(safe-area-inset-top)) + 54px);
   right: max(14px, env(safe-area-inset-right));
@@ -12778,13 +12778,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-align: right;
 }
 
-.frog-stat {
+.miogames-stat {
   display: grid;
   gap: 2px;
   min-width: 4.5ch;
 }
 
-.frog-stat-value {
+.miogames-stat-value {
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -12793,14 +12793,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1.1;
 }
 
-.frog-stat-label {
+.miogames-stat-label {
   font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: lowercase;
   color: rgba(40, 40, 40, 0.42);
 }
 
-.frog-support {
+.miogames-support {
   position: absolute;
   z-index: 8;
   display: flex;
@@ -12810,10 +12810,10 @@ a.product-hero-cta-primary.product-store-button:hover {
   transform: translate(-50%, calc(-100% - 72px));
   pointer-events: none;
   max-width: min(78%, 280px);
-  animation: frog-support-fly 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: miogames-support-fly 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.frog-support-avatar {
+.miogames-support-avatar {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -12828,27 +12828,27 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: #ff7a18;
 }
 
-.frog-support-avatar img {
+.miogames-support-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   background: #f0f0f0;
 }
 
-.frog-support-body {
+.miogames-support-body {
   min-width: 0;
   display: grid;
   gap: 3px;
 }
 
-.frog-support-name {
+.miogames-support-name {
   font-size: 11px;
   font-weight: 650;
   color: rgba(28, 28, 28, 0.55);
   padding-left: 4px;
 }
 
-.frog-support-bubble {
+.miogames-support-bubble {
   padding: 8px 12px;
   border-radius: 16px 16px 16px 4px;
   background: rgba(255, 255, 255, 0.92);
@@ -12859,7 +12859,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   backdrop-filter: blur(8px);
 }
 
-@keyframes frog-support-fly {
+@keyframes miogames-support-fly {
   0% {
     opacity: 0;
     transform: translate(-50%, calc(-100% - 56px)) scale(0.92);
@@ -12878,7 +12878,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-toast {
+.miogames-toast {
   position: absolute;
   left: 50%;
   top: 22%;
@@ -12891,10 +12891,10 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-size: 13px;
   font-weight: 600;
   pointer-events: none;
-  animation: frog-flash-in 2.1s ease forwards;
+  animation: miogames-flash-in 2.1s ease forwards;
 }
 
-.frog-auth-cta {
+.miogames-auth-cta {
   position: absolute;
   left: 50%;
   bottom: max(88px, calc(env(safe-area-inset-bottom) + 78px));
@@ -12910,13 +12910,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 10px;
 }
 
-.frog-auth-cta p {
+.miogames-auth-cta p {
   margin: 0;
   font-size: 13px;
   color: rgba(28, 28, 28, 0.72);
 }
 
-.frog-auth-cta-btn {
+.miogames-auth-cta-btn {
   border: 0;
   border-radius: 999px;
   padding: 10px 14px;
@@ -12926,7 +12926,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-dock {
+.miogames-dock {
   position: absolute;
   left: 50%;
   top: max(56px, calc(env(safe-area-inset-top) + 48px));
@@ -12941,15 +12941,15 @@ a.product-hero-cta-primary.product-store-button:hover {
   touch-action: manipulation;
 }
 
-.frog-share-nudge {
+.miogames-share-nudge {
   margin: 0;
   font-size: 12px;
   font-weight: 600;
   color: rgba(28, 28, 28, 0.55);
-  animation: frog-flash-in 2.8s ease forwards;
+  animation: miogames-flash-in 2.8s ease forwards;
 }
 
-.frog-dock-row {
+.miogames-dock-row {
   display: flex;
   flex-wrap: nowrap;
   gap: 6px;
@@ -12958,7 +12958,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   width: 100%;
 }
 
-.frog-dock-btn {
+.miogames-dock-btn {
   border: 0;
   border-radius: 999px;
   padding: 9px 11px;
@@ -12973,17 +12973,17 @@ a.product-hero-cta-primary.product-store-button:hover {
   min-width: 0;
 }
 
-.frog-dock-btn:hover {
+.miogames-dock-btn:hover {
   background: rgba(255, 255, 255, 0.92);
 }
 
-.frog-dock-btn--share {
+.miogames-dock-btn--share {
   background: rgba(255, 122, 24, 0.9);
   color: #fff;
   flex: 0 0 auto;
 }
 
-.frog-gift-list {
+.miogames-gift-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -12992,7 +12992,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 8px;
 }
 
-.frog-gift-list li {
+.miogames-gift-list li {
   display: grid;
   gap: 4px;
   padding: 10px 12px;
@@ -13000,12 +13000,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: rgba(0, 0, 0, 0.03);
 }
 
-.frog-gift-list strong {
+.miogames-gift-list strong {
   font-size: 13px;
   color: rgba(28, 28, 28, 0.86);
 }
 
-.frog-gift-list code {
+.miogames-gift-list code {
   font-size: 12px;
   color: #d45500;
   background: rgba(255, 122, 24, 0.1);
@@ -13014,13 +13014,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   width: fit-content;
 }
 
-.frog-ref-line {
+.miogames-ref-line {
   word-break: break-all;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px !important;
 }
 
-.frog-invite-btn {
+.miogames-invite-btn {
   border: 0;
   border-radius: 999px;
   padding: 10px 16px;
@@ -13032,11 +13032,11 @@ a.product-hero-cta-primary.product-store-button:hover {
   width: fit-content;
 }
 
-.frog-invite-btn:hover {
+.miogames-invite-btn:hover {
   filter: brightness(1.05);
 }
 
-.frog-share-modal-root {
+.miogames-share-modal-root {
   position: fixed;
   inset: 0;
   z-index: 120;
@@ -13047,7 +13047,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   touch-action: manipulation;
 }
 
-.frog-share-modal-backdrop {
+.miogames-share-modal-backdrop {
   position: absolute;
   inset: 0;
   border: 0;
@@ -13057,7 +13057,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-share-modal {
+.miogames-share-modal {
   position: relative;
   z-index: 1;
   width: min(420px, 100%);
@@ -13069,21 +13069,21 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
 }
 
-.frog-share-modal-head {
+.miogames-share-modal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.frog-share-modal-head h2 {
+.miogames-share-modal-head h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
   color: rgba(28, 28, 28, 0.92);
 }
 
-.frog-share-modal-close {
+.miogames-share-modal-close {
   border: 0;
   width: 32px;
   height: 32px;
@@ -13094,14 +13094,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-size: 14px;
 }
 
-.frog-share-modal-lead {
+.miogames-share-modal-lead {
   margin: 10px 0 0;
   font-size: 13px;
   line-height: 1.4;
   color: rgba(40, 40, 40, 0.62);
 }
 
-.frog-share-link-box {
+.miogames-share-link-box {
   margin-top: 14px;
   display: grid;
   gap: 8px;
@@ -13110,7 +13110,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: rgba(0, 0, 0, 0.04);
 }
 
-.frog-share-link {
+.miogames-share-link {
   display: block;
   font-size: 12px;
   line-height: 1.4;
@@ -13119,7 +13119,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.frog-share-copy {
+.miogames-share-copy {
   border: 0;
   border-radius: 999px;
   padding: 9px 14px;
@@ -13131,57 +13131,57 @@ a.product-hero-cta-primary.product-store-button:hover {
   justify-self: start;
 }
 
-.frog-share-note {
+.miogames-share-note {
   margin: 10px 0 0;
   font-size: 12px;
   line-height: 1.4;
   color: rgba(40, 40, 40, 0.55);
 }
 
-.frog-share-rules {
+.miogames-share-rules {
   margin-top: 16px;
 }
 
-.frog-share-rules h3 {
+.miogames-share-rules h3 {
   margin: 12px 0 6px;
   font-size: 13px;
   font-weight: 700;
   color: rgba(28, 28, 28, 0.88);
 }
 
-.frog-share-rules h3:first-child {
+.miogames-share-rules h3:first-child {
   margin-top: 0;
 }
 
-.frog-share-rules ul {
+.miogames-share-rules ul {
   margin: 0;
   padding-left: 18px;
   display: grid;
   gap: 6px;
 }
 
-.frog-share-rules li {
+.miogames-share-rules li {
   font-size: 13px;
   line-height: 1.4;
   color: rgba(40, 40, 40, 0.72);
 }
 
-.frog-share-rules code {
+.miogames-share-rules code {
   font-size: 12px;
   padding: 0 4px;
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.05);
 }
 
-.frog-share-modal-actions {
+.miogames-share-modal-actions {
   margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.frog-share-primary,
-.frog-share-secondary {
+.miogames-share-primary,
+.miogames-share-secondary {
   border: 0;
   border-radius: 999px;
   padding: 10px 16px;
@@ -13190,35 +13190,35 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-share-primary {
+.miogames-share-primary {
   background: #ff7a18;
   color: #fff;
 }
 
-.frog-share-secondary {
+.miogames-share-secondary {
   background: rgba(0, 0, 0, 0.06);
   color: rgba(28, 28, 28, 0.78);
 }
 
-.frog-result-sheet-root {
+.miogames-result-sheet-root {
   z-index: 130;
 }
 
-.frog-result-sheet-root > .frog-sheet-backdrop {
+.miogames-result-sheet-root > .miogames-sheet-backdrop {
   background: rgba(15, 23, 42, 0.28);
 }
 
-.frog-result-sheet {
+.miogames-result-sheet {
   max-height: min(78vh, 560px);
 }
 
-.frog-result-sheet-body {
+.miogames-result-sheet-body {
   display: grid;
   gap: 14px;
   padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 
-.frog-result-card {
+.miogames-result-card {
   margin: 0;
   padding: 8px 4px 4px;
   border-radius: 0;
@@ -13227,7 +13227,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-align: center;
 }
 
-.frog-result-card-brand {
+.miogames-result-card-brand {
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -13236,7 +13236,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1.2;
 }
 
-.frog-result-card-avatar {
+.miogames-result-card-avatar {
   position: relative;
   width: 72px;
   height: 72px;
@@ -13248,7 +13248,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   place-items: center;
 }
 
-.frog-result-card-avatar img {
+.miogames-result-card-avatar img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -13257,7 +13257,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   z-index: 1;
 }
 
-.frog-result-card-avatar-fallback {
+.miogames-result-card-avatar-fallback {
   position: relative;
   z-index: 0;
   font-size: 24px;
@@ -13266,7 +13266,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1;
 }
 
-.frog-result-card-name {
+.miogames-result-card-name {
   margin-top: 10px;
   font-size: 16px;
   font-weight: 700;
@@ -13274,18 +13274,18 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1.2;
 }
 
-.frog-result-card-game {
+.miogames-result-card-game {
   display: none;
 }
 
-.frog-result-card-stats {
+.miogames-result-card-stats {
   margin-top: 16px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 
-.frog-result-card-stat {
+.miogames-result-card-stat {
   padding: 12px 10px;
   border-radius: 14px;
   background: rgba(0, 0, 0, 0.04);
@@ -13293,7 +13293,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 4px;
 }
 
-.frog-result-card-stat-label {
+.miogames-result-card-stat-label {
   font-size: 11px;
   font-weight: 650;
   color: rgba(40, 40, 40, 0.5);
@@ -13301,21 +13301,21 @@ a.product-hero-cta-primary.product-store-button:hover {
   letter-spacing: 0.03em;
 }
 
-.frog-result-card-stat-value {
+.miogames-result-card-stat-value {
   font-size: 20px;
   font-weight: 750;
   color: rgba(28, 28, 28, 0.92);
   line-height: 1.15;
 }
 
-.frog-result-card-hold {
+.miogames-result-card-hold {
   margin-top: 12px;
   font-size: 12px;
   font-weight: 550;
   color: rgba(40, 40, 40, 0.48);
 }
 
-.frog-result-share-btn {
+.miogames-result-share-btn {
   border: 0;
   width: 100%;
   border-radius: 14px;
@@ -13327,22 +13327,22 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-result-share-btn:disabled {
+.miogames-result-share-btn:disabled {
   opacity: 0.65;
   cursor: default;
 }
 
-.frog-invite-sheet {
+.miogames-invite-sheet {
   max-height: min(82vh, 620px);
 }
 
-.frog-invite-sheet-body {
+.miogames-invite-sheet-body {
   display: grid;
   gap: 14px;
   padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 
-.frog-invite-card {
+.miogames-invite-card {
   display: grid;
   justify-items: center;
   gap: 12px;
@@ -13353,7 +13353,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-align: center;
 }
 
-.frog-invite-card-logo {
+.miogames-invite-card-logo {
   position: relative;
   width: 72px;
   height: 72px;
@@ -13367,11 +13367,11 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-weight: 800;
 }
 
-.frog-invite-card-logo.has-image {
+.miogames-invite-card-logo.has-image {
   background: #f3f4f6;
 }
 
-.frog-invite-card-logo img {
+.miogames-invite-card-logo img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -13380,31 +13380,31 @@ a.product-hero-cta-primary.product-store-button:hover {
   z-index: 1;
 }
 
-.frog-invite-card-logo-fallback {
+.miogames-invite-card-logo-fallback {
   position: relative;
   z-index: 0;
   line-height: 1;
 }
 
-.frog-invite-card-name {
+.miogames-invite-card-name {
   font-size: 20px;
   font-weight: 800;
   color: rgba(28, 28, 28, 0.94);
   line-height: 1.2;
 }
 
-.frog-invite-field {
+.miogames-invite-field {
   display: grid;
   gap: 6px;
 }
 
-.frog-invite-field > span {
+.miogames-invite-field > span {
   font-size: 12px;
   font-weight: 650;
   color: rgba(40, 40, 40, 0.55);
 }
 
-.frog-invite-field textarea {
+.miogames-invite-field textarea {
   width: 100%;
   box-sizing: border-box;
   border: 1px solid rgba(0, 0, 0, 0.1);
@@ -13419,7 +13419,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(28, 28, 28, 0.92);
 }
 
-.frog-invite-link-box {
+.miogames-invite-link-box {
   display: grid;
   gap: 8px;
   padding: 10px 12px;
@@ -13427,7 +13427,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: rgba(0, 0, 0, 0.04);
 }
 
-.frog-invite-link {
+.miogames-invite-link {
   display: block;
   font-size: 12px;
   line-height: 1.4;
@@ -13436,7 +13436,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.frog-invite-copy {
+.miogames-invite-copy {
   border: 0;
   justify-self: start;
   border-radius: 999px;
@@ -13448,17 +13448,17 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-result-modal {
+.miogames-result-modal {
   display: none;
 }
 
-.frog-result-share-preview,
-.frog-result-share-text,
-.frog-result-share-download {
+.miogames-result-share-preview,
+.miogames-result-share-text,
+.miogames-result-share-download {
   display: none;
 }
 
-.frog-pool {
+.miogames-pool {
   position: absolute;
   left: max(12px, env(safe-area-inset-left));
   bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px));
@@ -13467,7 +13467,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-pool--partner {
+.miogames-pool--partner {
   z-index: 3;
   left: max(12px, env(safe-area-inset-left));
   right: auto;
@@ -13481,7 +13481,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
 }
 
-.frog-pool--partner .frog-pool-label {
+.miogames-pool--partner .miogames-pool-label {
   margin-top: 0;
   font-size: 12px;
   font-weight: 650;
@@ -13493,13 +13493,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   white-space: nowrap;
 }
 
-.frog-pool-meter {
+.miogames-pool-meter {
   margin-top: 8px;
   display: grid;
   gap: 8px;
 }
 
-.frog-pool-meter-track {
+.miogames-pool-meter-track {
   position: relative;
   height: 12px;
   border-radius: 999px;
@@ -13507,7 +13507,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-pool-meter-fill {
+.miogames-pool-meter-fill {
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #ffb347 0%, #ff7a18 55%, #f05900 100%);
@@ -13515,7 +13515,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   min-width: 0;
 }
 
-.frog-pool-meter-floor {
+.miogames-pool-meter-floor {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -13526,7 +13526,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-pool-meter-readout {
+.miogames-pool-meter-readout {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -13534,33 +13534,33 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(20, 20, 20, 0.92);
 }
 
-.frog-pool-meter-readout .credit-coin-icon {
+.miogames-pool-meter-readout .credit-coin-icon {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
 }
 
-.frog-pool-meter-readout .credit-coin-icon.is-emoji {
+.miogames-pool-meter-readout .credit-coin-icon.is-emoji {
   width: auto;
   height: auto;
   font-size: 20px;
   line-height: 1;
 }
 
-.frog-pool-meter-readout strong {
+.miogames-pool-meter-readout strong {
   font-size: 22px;
   font-weight: 750;
   letter-spacing: -0.03em;
   line-height: 1;
 }
 
-.frog-pool-meter-cap {
+.miogames-pool-meter-cap {
   font-size: 14px;
   font-weight: 600;
   color: rgba(40, 40, 40, 0.42);
 }
 
-.frog-pool--partner .frog-pool-campaign-line {
+.miogames-pool--partner .miogames-pool-campaign-line {
   max-width: none;
   margin-top: 4px;
   font-size: 12px;
@@ -13568,16 +13568,16 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(28, 28, 28, 0.78);
 }
 
-.frog-pool--partner .frog-pool-campaign-line:last-child {
+.miogames-pool--partner .miogames-pool-campaign-line:last-child {
   margin-top: 6px;
   color: rgba(28, 28, 28, 0.62);
 }
 
-.frog-pool--partner .frog-pool-payouts {
+.miogames-pool--partner .miogames-pool-payouts {
   max-width: none;
 }
 
-.frog-pool-value {
+.miogames-pool-value {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -13586,36 +13586,36 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1;
 }
 
-.frog-pool-cap {
+.miogames-pool-cap {
   margin-left: 4px;
   font-size: 16px;
   font-weight: 600;
   color: rgba(40, 40, 40, 0.4);
 }
 
-.frog-pool-label,
-.frog-pool-meta,
-.frog-pool-week {
+.miogames-pool-label,
+.miogames-pool-meta,
+.miogames-pool-week {
   margin-top: 3px;
   font-size: 11px;
   color: rgba(40, 40, 40, 0.48);
 }
 
-.frog-pool-campaign-line {
+.miogames-pool-campaign-line {
   font-size: 12px;
   line-height: 1.35;
   color: rgba(28, 28, 28, 0.72);
   max-width: min(260px, 52vw);
 }
 
-.frog-pool-label + .frog-pool-campaign-line {
+.miogames-pool-label + .miogames-pool-campaign-line {
   margin-top: 4px;
   font-size: 13px;
   font-weight: 650;
   color: rgba(28, 28, 28, 0.88);
 }
 
-.frog-pool-payouts {
+.miogames-pool-payouts {
   margin-top: 8px;
   display: flex;
   flex-direction: column;
@@ -13626,7 +13626,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: auto;
 }
 
-.frog-pool-payout {
+.miogames-pool-payout {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -13636,37 +13636,37 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(28, 28, 28, 0.72);
 }
 
-.frog-pool-payout.is-me {
+.miogames-pool-payout.is-me {
   color: #d45500;
   font-weight: 650;
 }
 
-.frog-pool-payout-name {
+.miogames-pool-payout-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.frog-pool-payout-amount {
+.miogames-pool-payout-amount {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
   font-weight: 650;
   color: rgba(28, 28, 28, 0.88);
 }
 
-.frog-pool-payout.is-me .frog-pool-payout-amount {
+.miogames-pool-payout.is-me .miogames-pool-payout-amount {
   color: #d45500;
 }
 
-.frog-pressers {
+.miogames-pressers {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin-top: 6px;
 }
 
-.frog-pressers span {
+.miogames-pressers span {
   font-size: 11px;
   padding: 2px 7px;
   border-radius: 999px;
@@ -13674,13 +13674,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(28, 28, 28, 0.72);
 }
 
-.frog-pressers span.is-me {
+.miogames-pressers span.is-me {
   background: rgba(255, 122, 24, 0.2);
   color: #d45500;
   font-weight: 650;
 }
 
-.frog-side-stack {
+.miogames-side-stack {
   position: absolute;
   top: max(108px, calc(env(safe-area-inset-top) + 96px));
   right: max(14px, env(safe-area-inset-right));
@@ -13694,7 +13694,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-live-rank {
+.miogames-live-rank {
   position: relative;
   top: auto;
   right: auto;
@@ -13714,25 +13714,25 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-live-rank-head {
+.miogames-live-rank-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
 }
 
-.frog-live-rank-head strong {
+.miogames-live-rank-head strong {
   font-size: 13px;
   color: rgba(28, 28, 28, 0.88);
 }
 
-.frog-live-rank-head span {
+.miogames-live-rank-head span {
   font-size: 11px;
   color: rgba(40, 40, 40, 0.48);
   white-space: nowrap;
 }
 
-.frog-live-rank-list {
+.miogames-live-rank-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -13742,7 +13742,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   min-height: 0;
 }
 
-.frog-live-rank-list li {
+.miogames-live-rank-list li {
   display: grid;
   grid-template-columns: 22px 1fr auto;
   gap: 8px;
@@ -13752,17 +13752,17 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-size: 12px;
 }
 
-.frog-live-rank-list li.is-me {
+.miogames-live-rank-list li.is-me {
   background: rgba(255, 122, 24, 0.14);
 }
 
-.frog-live-rank-pos {
+.miogames-live-rank-pos {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: rgba(40, 40, 40, 0.4);
 }
 
-.frog-live-rank-name {
+.miogames-live-rank-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -13770,20 +13770,20 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(28, 28, 28, 0.86);
 }
 
-.frog-live-rank-hold {
+.miogames-live-rank-hold {
   font-variant-numeric: tabular-nums;
   color: rgba(40, 40, 40, 0.48);
   font-size: 11px;
 }
 
-.frog-live-rank-empty {
+.miogames-live-rank-empty {
   margin: 0;
   font-size: 12px;
   color: rgba(40, 40, 40, 0.48);
   line-height: 1.35;
 }
 
-.frog-chat-block {
+.miogames-chat-block {
   position: relative;
   left: auto;
   bottom: auto;
@@ -13806,23 +13806,23 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-chat-block-head {
+.miogames-chat-block-head {
   font-size: 13px;
   font-weight: 650;
   color: rgba(28, 28, 28, 0.88);
 }
 
-.frog-chat-block .frog-chat-log {
+.miogames-chat-block .miogames-chat-log {
   max-height: none;
 }
 
-.frog-partners-page {
+.miogames-partners-page {
   max-width: 720px;
   margin: 0 auto;
   padding: 24px 16px 48px;
 }
 
-.frog-contest-modal-root {
+.miogames-contest-modal-root {
   position: fixed;
   inset: 0;
   z-index: 120;
@@ -13834,7 +13834,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-contest-modal-backdrop {
+.miogames-contest-modal-backdrop {
   position: absolute;
   inset: 0;
   border: 0;
@@ -13847,7 +13847,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: auto;
 }
 
-.frog-contest-modal {
+.miogames-contest-modal {
   position: relative;
   z-index: 1;
   width: min(100%, 440px);
@@ -13863,7 +13863,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: auto;
 }
 
-.frog-contest-modal-handle {
+.miogames-contest-modal-handle {
   width: 36px;
   height: 4px;
   border-radius: 999px;
@@ -13872,21 +13872,21 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex-shrink: 0;
 }
 
-.frog-contest-modal-head {
+.miogames-contest-modal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.frog-contest-modal-head-text {
+.miogames-contest-modal-head-text {
   display: flex;
   align-items: baseline;
   gap: 10px;
   min-width: 0;
 }
 
-.frog-contest-modal-head h1 {
+.miogames-contest-modal-head h1 {
   margin: 0;
   font-size: 18px;
   font-weight: 800;
@@ -13894,7 +13894,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: #1a1a1a;
 }
 
-.frog-contest-modal-step {
+.miogames-contest-modal-step {
   font-size: 13px;
   font-weight: 700;
   color: rgba(28, 28, 28, 0.45);
@@ -13902,26 +13902,26 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex-shrink: 0;
 }
 
-.frog-contest-progress {
+.miogames-contest-progress {
   display: grid;
   gap: 10px;
 }
 
-.frog-contest-progress-track {
+.miogames-contest-progress-track {
   height: 6px;
   border-radius: 999px;
   background: rgba(28, 28, 28, 0.08);
   overflow: hidden;
 }
 
-.frog-contest-progress-fill {
+.miogames-contest-progress-fill {
   height: 100%;
   border-radius: inherit;
   background: #ff5a3a;
   transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.frog-contest-progress-steps {
+.miogames-contest-progress-steps {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -13934,11 +13934,11 @@ a.product-hero-cta-primary.product-store-button:hover {
   scrollbar-width: none;
 }
 
-.frog-contest-progress-steps::-webkit-scrollbar {
+.miogames-contest-progress-steps::-webkit-scrollbar {
   display: none;
 }
 
-.frog-contest-progress-steps li {
+.miogames-contest-progress-steps li {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
@@ -13947,19 +13947,19 @@ a.product-hero-cta-primary.product-store-button:hover {
   min-width: 0;
 }
 
-.frog-contest-progress-dot {
+.miogames-contest-progress-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: rgba(28, 28, 28, 0.18);
 }
 
-.frog-contest-progress-steps li.is-done .frog-contest-progress-dot,
-.frog-contest-progress-steps li.is-current .frog-contest-progress-dot {
+.miogames-contest-progress-steps li.is-done .miogames-contest-progress-dot,
+.miogames-contest-progress-steps li.is-current .miogames-contest-progress-dot {
   background: #ff5a3a;
 }
 
-.frog-contest-progress-label {
+.miogames-contest-progress-label {
   font-size: 10px;
   font-weight: 600;
   color: rgba(28, 28, 28, 0.38);
@@ -13967,16 +13967,16 @@ a.product-hero-cta-primary.product-store-button:hover {
   white-space: nowrap;
 }
 
-.frog-contest-progress-steps li.is-current .frog-contest-progress-label {
+.miogames-contest-progress-steps li.is-current .miogames-contest-progress-label {
   color: rgba(28, 28, 28, 0.85);
 }
 
-.frog-contest-step {
+.miogames-contest-step {
   display: grid;
   gap: 14px;
 }
 
-.frog-contest-lead {
+.miogames-contest-lead {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
@@ -13984,20 +13984,20 @@ a.product-hero-cta-primary.product-store-button:hover {
   letter-spacing: -0.02em;
 }
 
-.frog-contest-lead--sub {
+.miogames-contest-lead--sub {
   margin-top: 4px;
   font-size: 14px;
   font-weight: 700;
   opacity: 0.85;
 }
 
-.frog-contest-sim-chips {
+.miogames-contest-sim-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.frog-contest-sim-chips button {
+.miogames-contest-sim-chips button {
   appearance: none;
   border: 1px solid rgba(28, 28, 28, 0.14);
   background: #f6f4f1;
@@ -14010,31 +14010,31 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: inherit;
 }
 
-.frog-contest-sim-chips button.is-active {
+.miogames-contest-sim-chips button.is-active {
   border-color: #ff5a3a;
   background: #fff4f1;
   color: #c2410c;
 }
 
-.frog-contest-summary--compact {
+.miogames-contest-summary--compact {
   gap: 6px;
 }
 
-.frog-contest-summary--compact li {
+.miogames-contest-summary--compact li {
   font-size: 13px;
 }
 
-.frog-contest-summary--compact li.is-active strong {
+.miogames-contest-summary--compact li.is-active strong {
   color: #c2410c;
 }
 
-.frog-contest-theme-grid {
+.miogames-contest-theme-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
 
-.frog-contest-theme-card {
+.miogames-contest-theme-card {
   appearance: none;
   border: 2px solid rgba(28, 28, 28, 0.12);
   background: #f6f4f1;
@@ -14050,7 +14050,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 
-.frog-contest-theme-card img {
+.miogames-contest-theme-card img {
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: contain;
@@ -14060,51 +14060,51 @@ a.product-hero-cta-primary.product-store-button:hover {
   user-select: none;
 }
 
-.frog-contest-theme-card.is-active {
+.miogames-contest-theme-card.is-active {
   border-color: #ff5a3a;
   background: #fff4f1;
 }
 
-.frog-contest-theme-card:active {
+.miogames-contest-theme-card:active {
   transform: scale(0.98);
 }
 
-.frog-contest-hint {
+.miogames-contest-hint {
   margin: 0;
   font-size: 13px;
   color: rgba(28, 28, 28, 0.55);
   line-height: 1.4;
 }
 
-.frog-contest-hint code {
+.miogames-contest-hint code {
   font-size: 12px;
 }
 
-.frog-contest-slug {
+.miogames-contest-slug {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
 }
 
-.frog-contest-slug.is-taken {
+.miogames-contest-slug.is-taken {
   color: #b42318;
 }
 
-.frog-contest-slug.is-taken code {
+.miogames-contest-slug.is-taken code {
   color: #b42318;
 }
 
-.frog-contest-slug.is-free .frog-contest-slug-status {
+.miogames-contest-slug.is-free .miogames-contest-slug-status {
   color: #027a48;
 }
 
-.frog-contest-slug-status {
+.miogames-contest-slug-status {
   font-size: 12px;
   font-weight: 700;
 }
 
-.frog-contest-step label {
+.miogames-contest-step label {
   display: grid;
   gap: 6px;
   font-size: 13px;
@@ -14112,9 +14112,9 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(28, 28, 28, 0.72);
 }
 
-.frog-contest-step input,
-.frog-contest-step textarea,
-.frog-contest-step select {
+.miogames-contest-step input,
+.miogames-contest-step textarea,
+.miogames-contest-step select {
   width: 100%;
   box-sizing: border-box;
   border: 1px solid rgba(28, 28, 28, 0.14);
@@ -14128,14 +14128,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-text-size-adjust: 100%;
 }
 
-.frog-contest-stepper {
+.miogames-contest-stepper {
   display: grid;
   grid-template-columns: 48px 1fr 48px;
   align-items: stretch;
   gap: 8px;
 }
 
-.frog-contest-stepper-btn {
+.miogames-contest-stepper-btn {
   display: grid;
   place-items: center;
   margin: 0;
@@ -14152,38 +14152,38 @@ a.product-hero-cta-primary.product-store-button:hover {
   user-select: none;
 }
 
-.frog-contest-stepper-btn:hover:not(:disabled) {
+.miogames-contest-stepper-btn:hover:not(:disabled) {
   background: rgba(28, 28, 28, 0.04);
 }
 
-.frog-contest-stepper-btn:active:not(:disabled) {
+.miogames-contest-stepper-btn:active:not(:disabled) {
   background: rgba(28, 28, 28, 0.08);
 }
 
-.frog-contest-stepper-btn:disabled {
+.miogames-contest-stepper-btn:disabled {
   opacity: 0.35;
   cursor: default;
 }
 
-.frog-contest-stepper input[type="number"] {
+.miogames-contest-stepper input[type="number"] {
   text-align: center;
   /* hide native spinners — ± buttons replace them */
   -moz-appearance: textfield;
   appearance: textfield;
 }
 
-.frog-contest-stepper input[type="number"]::-webkit-outer-spin-button,
-.frog-contest-stepper input[type="number"]::-webkit-inner-spin-button {
+.miogames-contest-stepper input[type="number"]::-webkit-outer-spin-button,
+.miogames-contest-stepper input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-.frog-contest-step textarea {
+.miogames-contest-step textarea {
   resize: vertical;
   min-height: 120px;
 }
 
-.frog-contest-step fieldset {
+.miogames-contest-step fieldset {
   border: 0;
   margin: 0;
   padding: 0;
@@ -14191,14 +14191,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 8px;
 }
 
-.frog-contest-step legend {
+.miogames-contest-step legend {
   font-size: 13px;
   font-weight: 600;
   color: rgba(28, 28, 28, 0.72);
   margin-bottom: 4px;
 }
 
-.frog-contest-summary {
+.miogames-contest-summary {
   list-style: none;
   margin: 0;
   padding: 12px;
@@ -14208,7 +14208,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 8px;
 }
 
-.frog-contest-summary li {
+.miogames-contest-summary li {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -14216,17 +14216,17 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-size: 13px;
 }
 
-.frog-contest-summary span {
+.miogames-contest-summary span {
   color: rgba(28, 28, 28, 0.5);
 }
 
-.frog-contest-summary strong {
+.miogames-contest-summary strong {
   font-weight: 700;
   text-align: right;
   word-break: break-word;
 }
 
-.frog-contest-actions {
+.miogames-contest-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -14234,48 +14234,48 @@ a.product-hero-cta-primary.product-store-button:hover {
   margin-top: 4px;
 }
 
-.frog-contest-actions .primary-button,
-.frog-contest-actions .secondary-button {
+.miogames-contest-actions .primary-button,
+.miogames-contest-actions .secondary-button {
   min-width: 110px;
 }
 
 @media (max-width: 720px) {
-  .frog-partners-page {
+  .miogames-partners-page {
     padding: 16px 12px 40px;
   }
 
-  .frog-contest-modal-root {
+  .miogames-contest-modal-root {
     padding: 10px;
     align-items: flex-end;
   }
 
-  .frog-contest-modal {
+  .miogames-contest-modal {
     width: 100%;
     max-height: min(94vh, 760px);
     border-radius: 20px 20px 16px 16px;
   }
 
-  .frog-partner-form,
-  .frog-partner-edit-form {
+  .miogames-partner-form,
+  .miogames-partner-edit-form {
     padding: 12px;
   }
 
-  .frog-partner-pools label {
+  .miogames-partner-pools label {
     padding: 7px 10px;
     font-size: 13px;
   }
 
-  .frog-partner-mine-actions {
+  .miogames-partner-mine-actions {
     width: 100%;
   }
 
-  .frog-partner-mine-actions .secondary-button,
-  .frog-partner-mine-actions .primary-button {
+  .miogames-partner-mine-actions .secondary-button,
+  .miogames-partner-mine-actions .primary-button {
     flex: 1 1 auto;
   }
 }
 
-.frog-partner-form {
+.miogames-partner-form {
   display: grid;
   gap: 14px;
   margin: 20px 0 28px;
@@ -14285,58 +14285,58 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: var(--surface, #fff);
 }
 
-.frog-partner-form label {
+.miogames-partner-form label {
   display: grid;
   gap: 6px;
   font-size: 13px;
   color: rgba(28, 28, 28, 0.72);
 }
 
-.frog-partner-form input,
-.frog-partner-form textarea {
+.miogames-partner-form input,
+.miogames-partner-form textarea {
   border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 10px;
   padding: 10px 12px;
   font: inherit;
 }
 
-.frog-partner-form fieldset {
+.miogames-partner-form fieldset {
   border: 0;
   margin: 0;
   padding: 0;
 }
 
-.frog-partner-form legend {
+.miogames-partner-form legend {
   font-size: 13px;
   margin-bottom: 8px;
   color: rgba(28, 28, 28, 0.72);
 }
 
-.frog-partner-form-hint {
+.miogames-partner-form-hint {
   margin: -6px 0 0;
   font-size: 12px;
 }
 
-.frog-partner-logo-row {
+.miogames-partner-logo-row {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.frog-partner-logo-preview,
-.frog-partner-logo-placeholder {
+.miogames-partner-logo-preview,
+.miogames-partner-logo-placeholder {
   width: 56px;
   height: 56px;
   border-radius: 14px;
   flex-shrink: 0;
 }
 
-.frog-partner-logo-preview {
+.miogames-partner-logo-preview {
   object-fit: cover;
   background: #f3f3f3;
 }
 
-.frog-partner-logo-placeholder {
+.miogames-partner-logo-placeholder {
   display: grid;
   place-items: center;
   background: #f3f3f3;
@@ -14344,19 +14344,19 @@ a.product-hero-cta-primary.product-store-button:hover {
   border: 1px dashed rgba(0, 0, 0, 0.12);
 }
 
-.frog-partner-logo-field input[type="file"] {
+.miogames-partner-logo-field input[type="file"] {
   border: 0;
   padding: 0;
   font-size: 13px;
 }
 
-.frog-partner-pools {
+.miogames-partner-pools {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.frog-partner-pools label {
+.miogames-partner-pools label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -14366,27 +14366,27 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-partner-pools label.is-active {
+.miogames-partner-pools label.is-active {
   border-color: #ff7a18;
   background: rgba(255, 122, 24, 0.1);
 }
 
-.frog-partner-link-preview {
+.miogames-partner-link-preview {
   margin: 0;
   font-size: 13px;
   color: rgba(40, 40, 40, 0.55);
 }
 
-.frog-partner-link-preview code {
+.miogames-partner-link-preview code {
   font-size: 12px;
   word-break: break-all;
 }
 
-.frog-partner-list {
+.miogames-partner-list {
   margin-top: 24px;
 }
 
-.frog-partner-list ul {
+.miogames-partner-list ul {
   list-style: none;
   padding: 0;
   margin: 0;
@@ -14394,7 +14394,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 10px;
 }
 
-.frog-partner-list li {
+.miogames-partner-list li {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -14403,21 +14403,21 @@ a.product-hero-cta-primary.product-store-button:hover {
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
 
-.frog-partner-mine-item {
+.miogames-partner-mine-item {
   flex-direction: column;
   align-items: stretch;
   gap: 10px;
 }
 
-.frog-partner-mine-head,
-.frog-partner-mine-actions {
+.miogames-partner-mine-head,
+.miogames-partner-mine-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
 
-.frog-partner-edit-form {
+.miogames-partner-edit-form {
   display: grid;
   gap: 12px;
   margin-top: 4px;
@@ -14427,40 +14427,40 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: rgba(255, 255, 255, 0.72);
 }
 
-.frog-partner-edit-form label {
+.miogames-partner-edit-form label {
   display: grid;
   gap: 6px;
   font-size: 13px;
   color: rgba(28, 28, 28, 0.72);
 }
 
-.frog-partner-edit-form input,
-.frog-partner-edit-form textarea {
+.miogames-partner-edit-form input,
+.miogames-partner-edit-form textarea {
   border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 10px;
   padding: 10px 12px;
   font: inherit;
 }
 
-.frog-partner-edit-form fieldset {
+.miogames-partner-edit-form fieldset {
   border: 0;
   margin: 0;
   padding: 0;
 }
 
-.frog-partner-edit-form legend {
+.miogames-partner-edit-form legend {
   font-size: 13px;
   margin-bottom: 8px;
   color: rgba(28, 28, 28, 0.72);
 }
 
-.frog-partner-edit-actions {
+.miogames-partner-edit-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.frog-partner-logo-upload-inline {
+.miogames-partner-logo-upload-inline {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -14471,14 +14471,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-underline-offset: 2px;
 }
 
-.frog-partner-logo-upload-inline input {
+.miogames-partner-logo-upload-inline input {
   position: absolute;
   inset: 0;
   opacity: 0;
   cursor: pointer;
 }
 
-.frog-chat {
+.miogames-chat {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -14486,7 +14486,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex: 1;
 }
 
-.frog-chat-log {
+.miogames-chat-log {
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -14499,19 +14499,19 @@ a.product-hero-cta-primary.product-store-button:hover {
   border-radius: 0;
 }
 
-.frog-chat-row {
+.miogames-chat-row {
   display: flex;
   align-items: flex-end;
   gap: 8px;
   max-width: 100%;
-  animation: frog-chat-in 0.28s ease both;
+  animation: miogames-chat-in 0.28s ease both;
 }
 
-.frog-chat-row.is-mine {
+.miogames-chat-row.is-mine {
   flex-direction: row-reverse;
 }
 
-.frog-chat-avatar {
+.miogames-chat-avatar {
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -14524,43 +14524,43 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-chat-avatar img {
+.miogames-chat-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.frog-chat-col {
+.miogames-chat-col {
   min-width: 0;
   max-width: calc(100% - 36px);
   display: grid;
   gap: 2px;
 }
 
-.frog-chat-row.is-mine .frog-chat-col {
+.miogames-chat-row.is-mine .miogames-chat-col {
   max-width: 88%;
   justify-items: end;
 }
 
-.frog-chat-name {
+.miogames-chat-name {
   font-size: 11px;
   font-weight: 600;
   color: rgba(40, 40, 40, 0.48);
   padding: 0 4px;
 }
 
-.frog-chat-bubble-row {
+.miogames-chat-bubble-row {
   display: flex;
   align-items: flex-end;
   gap: 6px;
 }
 
-.frog-chat-row.is-mine .frog-chat-bubble-row {
+.miogames-chat-row.is-mine .miogames-chat-bubble-row {
   flex-direction: row-reverse;
 }
 
-.frog-chat-sticker {
+.miogames-chat-sticker {
   display: block;
   width: auto;
   height: auto;
@@ -14569,7 +14569,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.1));
 }
 
-.frog-chat-bubble {
+.miogames-chat-bubble {
   padding: 8px 11px;
   border-radius: 16px 16px 16px 5px;
   background: #fff;
@@ -14580,13 +14580,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   word-break: break-word;
 }
 
-.frog-chat-row.is-mine .frog-chat-bubble {
+.miogames-chat-row.is-mine .miogames-chat-bubble {
   border-radius: 16px 16px 5px 16px;
   background: #ffedd9;
   color: rgba(28, 28, 28, 0.92);
 }
 
-.frog-chat-like {
+.miogames-chat-like {
   border: 0;
   background: transparent;
   padding: 0;
@@ -14601,27 +14601,27 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex-shrink: 0;
 }
 
-.frog-chat-like span {
+.miogames-chat-like span {
   font-size: 14px;
 }
 
-.frog-chat-like em {
+.miogames-chat-like em {
   font-style: normal;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   font-weight: 650;
 }
 
-.frog-chat-like.is-liked {
+.miogames-chat-like.is-liked {
   color: #e2556b;
 }
 
-.frog-chat-like:disabled {
+.miogames-chat-like:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-@keyframes frog-chat-in {
+@keyframes miogames-chat-in {
   from {
     opacity: 0;
     transform: translateY(8px) scale(0.97);
@@ -14632,7 +14632,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-chat-msg {
+.miogames-chat-msg {
   display: grid;
   gap: 2px;
   padding: 8px 10px;
@@ -14640,23 +14640,23 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: rgba(0, 0, 0, 0.03);
 }
 
-.frog-chat-msg strong {
+.miogames-chat-msg strong {
   font-size: 11px;
   color: rgba(40, 40, 40, 0.5);
 }
 
-.frog-chat-msg span {
+.miogames-chat-msg span {
   font-size: 13px;
   color: rgba(28, 28, 28, 0.86);
 }
 
-.frog-chat-form {
+.miogames-chat-form {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
 }
 
-.frog-chat-form input {
+.miogames-chat-form input {
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 999px;
   padding: 10px 12px;
@@ -14665,7 +14665,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: #fff;
 }
 
-.frog-chat-form button {
+.miogames-chat-form button {
   border: 0;
   border-radius: 999px;
   width: 40px;
@@ -14675,12 +14675,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-chat-form button:disabled {
+.miogames-chat-form button:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-.frog-status-card {
+.miogames-status-card {
   position: absolute;
   top: max(14px, env(safe-area-inset-top));
   left: 50%;
@@ -14691,7 +14691,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-partner-brand {
+.miogames-partner-brand {
   position: absolute;
   top: max(108px, calc(env(safe-area-inset-top) + 96px));
   left: max(16px, env(safe-area-inset-left));
@@ -14705,19 +14705,19 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-page--partner .frog-stats {
+.miogames-page--partner .miogames-stats {
   right: max(14px, env(safe-area-inset-right));
   top: calc(max(14px, env(safe-area-inset-top)) + 40px);
   /* Keep clear of the permanent side stack */
   transform: translateX(calc(-1 * min(280px, 46vw) - 8px));
 }
 
-.frog-partner-brand-text {
+.miogames-partner-brand-text {
   min-width: 0;
   flex: 1;
 }
 
-.frog-partner-brand-name {
+.miogames-partner-brand-name {
   margin: 0;
   font-size: clamp(18px, 4.5vw, 26px);
   font-weight: 700;
@@ -14726,7 +14726,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1.15;
 }
 
-.frog-partner-brand-desc {
+.miogames-partner-brand-desc {
   margin: 8px 0 0;
   font-size: 13px;
   line-height: 1.4;
@@ -14735,7 +14735,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow-wrap: anywhere;
 }
 
-.frog-partner-brand-more {
+.miogames-partner-brand-more {
   display: none;
   margin-top: 6px;
   border: 0;
@@ -14750,7 +14750,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   touch-action: manipulation;
 }
 
-.frog-partner-brand-desc .partner-rich-link {
+.miogames-partner-brand-desc .partner-rich-link {
   pointer-events: auto;
   color: #1a6bb5;
   text-decoration: underline;
@@ -14758,7 +14758,7 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 @media (max-width: 720px) {
-  .frog-page--partner {
+  .miogames-page--partner {
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -14773,11 +14773,11 @@ a.product-hero-cta-primary.product-store-button:hover {
     -webkit-touch-callout: none;
   }
 
-  .frog-zone-header {
+  .miogames-zone-header {
     display: contents;
   }
 
-  .frog-zone-header-row {
+  .miogames-zone-header-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -14790,7 +14790,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     background: rgba(240, 240, 240, 0.97);
   }
 
-  .frog-zone-header-brand {
+  .miogames-zone-header-brand {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -14798,7 +14798,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     flex: 1 1 auto;
   }
 
-  .frog-page--partner .frog-partner-logo-corner {
+  .miogames-page--partner .miogames-partner-logo-corner {
     position: static;
     width: 36px;
     height: 36px;
@@ -14806,7 +14806,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     flex-shrink: 0;
   }
 
-  .frog-partner-brand-name--compact {
+  .miogames-partner-brand-name--compact {
     display: block;
     margin: 0;
     font-size: 16px;
@@ -14819,20 +14819,20 @@ a.product-hero-cta-primary.product-store-button:hover {
     white-space: nowrap;
   }
 
-  .frog-page--partner .frog-topbar {
+  .miogames-page--partner .miogames-topbar {
     position: static;
     flex-shrink: 0;
   }
 
-  .frog-page--partner .frog-credit-hint {
+  .miogames-page--partner .miogames-credit-hint {
     display: none;
   }
 
-  .frog-page--partner .frog-stats {
+  .miogames-page--partner .miogames-stats {
     display: none;
   }
 
-  .frog-page--partner .frog-partner-brand {
+  .miogames-page--partner .miogames-partner-brand {
     order: 1;
     position: static;
     max-width: none;
@@ -14844,11 +14844,11 @@ a.product-hero-cta-primary.product-store-button:hover {
     border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   }
 
-  .frog-page--partner .frog-partner-brand-name--overlay {
+  .miogames-page--partner .miogames-partner-brand-name--overlay {
     display: none;
   }
 
-  .frog-page--partner .frog-partner-brand-desc {
+  .miogames-page--partner .miogames-partner-brand-desc {
     margin-top: 0;
     font-size: 12px;
     line-height: 1.35;
@@ -14856,20 +14856,20 @@ a.product-hero-cta-primary.product-store-button:hover {
     overflow: hidden;
   }
 
-  .frog-page--partner .frog-partner-brand.is-expanded .frog-partner-brand-desc {
+  .miogames-page--partner .miogames-partner-brand.is-expanded .miogames-partner-brand-desc {
     max-height: none;
     overflow: visible;
   }
 
-  .frog-page--partner .frog-partner-brand-more {
+  .miogames-page--partner .miogames-partner-brand-more {
     display: inline-block;
   }
 
-  .frog-page--partner .frog-status-card {
+  .miogames-page--partner .miogames-status-card {
     order: 1;
   }
 
-  .frog-page--partner .frog-dock {
+  .miogames-page--partner .miogames-dock {
     order: 5;
     position: static;
     left: auto;
@@ -14885,7 +14885,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     border-top: 1px solid rgba(0, 0, 0, 0.06);
   }
 
-  .frog-page--partner .frog-dock-row {
+  .miogames-page--partner .miogames-dock-row {
     gap: 4px;
     flex-wrap: nowrap;
     justify-content: flex-start;
@@ -14894,21 +14894,21 @@ a.product-hero-cta-primary.product-store-button:hover {
     padding-bottom: 2px;
   }
 
-  .frog-page--partner .frog-dock-btn {
+  .miogames-page--partner .miogames-dock-btn {
     padding: 7px 8px;
     font-size: 11px;
     flex: 0 0 auto;
   }
 
-  .frog-page--partner .frog-share-nudge {
+  .miogames-page--partner .miogames-share-nudge {
     font-size: 11px;
   }
 
-  .frog-page--partner .frog-scene {
+  .miogames-page--partner .miogames-scene {
     order: 3;
     position: relative;
     z-index: 5;
-    /* Flex slot under bank; frame keeps source aspect via --frog-fw/--frog-fh. */
+    /* Flex slot under bank; frame keeps source aspect via --miogames-fw/--miogames-fh. */
     flex: 1 1 0;
     width: 100%;
     height: 0;
@@ -14920,47 +14920,47 @@ a.product-hero-cta-primary.product-store-button:hover {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
-    background: var(--frog-bg);
+    background: var(--miogames-bg);
     display: grid;
     place-items: center;
   }
 
-  .frog-page--partner .frog-scene--whale {
+  .miogames-page--partner .miogames-scene--whale {
     place-items: start center;
     align-content: start;
   }
 
-  .frog-page--partner .frog-scene .frog-frame {
+  .miogames-page--partner .miogames-scene .miogames-frame {
     /* Fit inside the slot while locking source proportions (whale 480×882). */
     width: auto;
     height: auto;
     max-width: min(92vw, 100%);
     max-height: 92%;
-    aspect-ratio: var(--frog-fw) / var(--frog-fh);
+    aspect-ratio: var(--miogames-fw) / var(--miogames-fh);
     object-fit: contain;
   }
 
-  .frog-page--partner .frog-scene--whale .frog-frame {
+  .miogames-page--partner .miogames-scene--whale .miogames-frame {
     align-self: start;
     justify-self: center;
     max-width: min(95vw, 100%);
     max-height: 95%;
   }
 
-  .frog-page--partner.frog-page--ui-hidden .frog-scene {
+  .miogames-page--partner.miogames-page--ui-hidden .miogames-scene {
     order: 3 !important;
     flex: 1 1 0 !important;
     height: 0 !important;
     max-height: none !important;
-    background: var(--frog-bg) !important;
+    background: var(--miogames-bg) !important;
   }
 
   /* Flatten panels so pool can sit above the frog scene. */
-  .frog-page--partner .frog-zone-panels {
+  .miogames-page--partner .miogames-zone-panels {
     display: contents;
   }
 
-  .frog-page--partner .frog-pool {
+  .miogames-page--partner .miogames-pool {
     order: 2;
     flex: 0 0 auto;
     z-index: 4;
@@ -14969,7 +14969,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   }
 
-  .frog-page--partner .frog-side-stack {
+  .miogames-page--partner .miogames-side-stack {
     order: 4;
     position: static;
     top: auto;
@@ -14984,30 +14984,30 @@ a.product-hero-cta-primary.product-store-button:hover {
     background: #f7f7f7;
   }
 
-  .frog-page--partner .frog-live-rank {
+  .miogames-page--partner .miogames-live-rank {
     max-height: none;
     padding: 12px;
     border-radius: 14px;
     pointer-events: auto;
   }
 
-  .frog-page--partner .frog-live-rank-head strong {
+  .miogames-page--partner .miogames-live-rank-head strong {
     font-size: 13px;
   }
 
-  .frog-page--partner .frog-live-rank-head span,
-  .frog-page--partner .frog-live-rank-empty {
+  .miogames-page--partner .miogames-live-rank-head span,
+  .miogames-page--partner .miogames-live-rank-empty {
     font-size: 12px;
   }
 
-  .frog-page--partner .frog-live-rank-list li {
+  .miogames-page--partner .miogames-live-rank-list li {
     font-size: 13px;
     padding: 6px 4px;
     gap: 8px;
     grid-template-columns: 22px 1fr auto;
   }
 
-  .frog-page--partner .frog-chat-block {
+  .miogames-page--partner .miogames-chat-block {
     min-height: 180px;
     max-height: none;
     height: min(42vh, 320px);
@@ -15016,26 +15016,26 @@ a.product-hero-cta-primary.product-store-button:hover {
     border-radius: 14px;
   }
 
-  .frog-page--partner .frog-chat-block-head {
+  .miogames-page--partner .miogames-chat-block-head {
     font-size: 13px;
   }
 
-  .frog-page--partner .frog-chat-form input {
+  .miogames-page--partner .miogames-chat-form input {
     font-size: 14px;
     padding: 10px 12px;
   }
 
-  .frog-page--partner .frog-chat-form button {
+  .miogames-page--partner .miogames-chat-form button {
     font-size: 14px;
     padding: 10px 12px;
   }
 
-  .frog-page--partner .frog-chat-bubble {
+  .miogames-page--partner .miogames-chat-bubble {
     font-size: 13px;
     padding: 8px 11px;
   }
 
-  .frog-page--partner .frog-pool--partner {
+  .miogames-page--partner .miogames-pool--partner {
     position: static;
     left: auto;
     right: auto;
@@ -15046,80 +15046,80 @@ a.product-hero-cta-primary.product-store-button:hover {
     border-radius: 0;
   }
 
-  .frog-page--partner .frog-pool-label {
+  .miogames-page--partner .miogames-pool-label {
     font-size: 13px;
   }
 
-  .frog-page--partner .frog-pool-meter {
+  .miogames-page--partner .miogames-pool-meter {
     margin-top: 8px;
     gap: 8px;
   }
 
-  .frog-page--partner .frog-pool-meter-track {
+  .miogames-page--partner .miogames-pool-meter-track {
     height: 12px;
   }
 
-  .frog-page--partner .frog-pool-meter-readout strong {
+  .miogames-page--partner .miogames-pool-meter-readout strong {
     font-size: 22px;
   }
 
-  .frog-page--partner .frog-pool-meter-cap {
+  .miogames-page--partner .miogames-pool-meter-cap {
     font-size: 14px;
   }
 
-  .frog-page--partner .frog-pool-meter-readout .credit-coin-icon {
+  .miogames-page--partner .miogames-pool-meter-readout .credit-coin-icon {
     width: 20px;
     height: 20px;
   }
 
-  .frog-page--partner .frog-pool-meter-readout .credit-coin-icon.is-emoji {
+  .miogames-page--partner .miogames-pool-meter-readout .credit-coin-icon.is-emoji {
     width: auto;
     height: auto;
     font-size: 20px;
   }
 
-  .frog-page--partner .frog-pool-campaign-line {
+  .miogames-page--partner .miogames-pool-campaign-line {
     font-size: 12px;
     margin-top: 6px;
   }
 
-  .frog-page--partner .frog-pool-payouts {
+  .miogames-page--partner .miogames-pool-payouts {
     max-height: none;
     overflow: visible;
   }
 }
 
-.frog-missing {
+.miogames-missing {
   text-align: center;
   padding: 48px 20px;
   max-width: 360px;
 }
 
-.frog-missing h1 {
+.miogames-missing h1 {
   margin: 0 0 10px;
   font-size: 22px;
 }
 
-.frog-missing p {
+.miogames-missing p {
   margin: 0 0 18px;
   color: rgba(40, 40, 40, 0.55);
   font-size: 14px;
 }
 
-.frog-status-title {
+.miogames-status-title {
   font-size: 15px;
   font-weight: 650;
   color: rgba(28, 28, 28, 0.82);
   letter-spacing: -0.01em;
 }
 
-.frog-status-desc {
+.miogames-status-desc {
   margin-top: 2px;
   font-size: 11px;
   color: rgba(40, 40, 40, 0.45);
 }
 
-.frog-status-bar {
+.miogames-status-bar {
   margin: 8px auto 0;
   width: 100%;
   height: 3px;
@@ -15128,7 +15128,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-status-bar > span {
+.miogames-status-bar > span {
   display: block;
   height: 100%;
   background: #ff7a18;
@@ -15136,14 +15136,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   transition: width 200ms ease;
 }
 
-.frog-status-next {
+.miogames-status-next {
   margin-top: 6px;
   font-size: 10px;
   color: rgba(40, 40, 40, 0.38);
   font-variant-numeric: tabular-nums;
 }
 
-.frog-status-flash {
+.miogames-status-flash {
   position: absolute;
   left: 50%;
   top: 28%;
@@ -15157,10 +15157,10 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-weight: 600;
   pointer-events: none;
   backdrop-filter: blur(8px);
-  animation: frog-flash-in 2.2s ease forwards;
+  animation: miogames-flash-in 2.2s ease forwards;
 }
 
-@keyframes frog-flash-in {
+@keyframes miogames-flash-in {
   0% {
     opacity: 0;
     transform: translate(-50%, 8px);
@@ -15176,15 +15176,15 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-board-toggle {
+.miogames-board-toggle {
   display: none;
 }
 
-.frog-board-toggle:hover {
+.miogames-board-toggle:hover {
   background: rgba(255, 255, 255, 0.9);
 }
 
-.frog-board {
+.miogames-board {
   position: absolute;
   z-index: 5;
   left: max(12px, env(safe-area-inset-left));
@@ -15202,21 +15202,21 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-board-head {
+.miogames-board-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.frog-board-head h2 {
+.miogames-board-head h2 {
   margin: 0;
   font-size: 16px;
   font-weight: 650;
   color: rgba(28, 28, 28, 0.88);
 }
 
-.frog-board-close {
+.miogames-board-close {
   border: 0;
   background: transparent;
   color: rgba(40, 40, 40, 0.45);
@@ -15226,20 +15226,20 @@ a.product-hero-cta-primary.product-store-button:hover {
   padding: 4px;
 }
 
-.frog-board-note,
-.frog-board-global,
-.frog-board-me,
-.frog-board-error {
+.miogames-board-note,
+.miogames-board-global,
+.miogames-board-me,
+.miogames-board-error {
   margin: 0;
   font-size: 12px;
   color: rgba(40, 40, 40, 0.5);
 }
 
-.frog-board-error {
+.miogames-board-error {
   color: #b42318;
 }
 
-.frog-board-link {
+.miogames-board-link {
   border: 0;
   background: none;
   padding: 0;
@@ -15250,7 +15250,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-decoration: underline;
 }
 
-.frog-board-list {
+.miogames-board-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -15260,7 +15260,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 6px;
 }
 
-.frog-board-list li {
+.miogames-board-list li {
   display: grid;
   grid-template-columns: 1.15em 36px minmax(0, 1fr) auto;
   gap: 8px;
@@ -15270,11 +15270,11 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: rgba(0, 0, 0, 0.03);
 }
 
-.frog-board-list li.is-me {
+.miogames-board-list li.is-me {
   background: rgba(255, 122, 24, 0.14);
 }
 
-.frog-board-rank {
+.miogames-board-rank {
   font-size: 13px;
   font-weight: 700;
   color: rgba(28, 28, 28, 0.55);
@@ -15282,7 +15282,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1;
 }
 
-.frog-board-avatar {
+.miogames-board-avatar {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -15298,24 +15298,24 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 
-.frog-board-avatar img {
+.miogames-board-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.frog-board-metrics {
+.miogames-board-metrics {
   display: inline-flex;
   align-items: center;
   gap: 12px;
 }
 
-.frog-board-score--reward {
+.miogames-board-score--reward {
   min-width: 3.2em;
 }
 
-.frog-board-name {
+.miogames-board-name {
   display: grid;
   gap: 1px;
   min-width: 0;
@@ -15324,15 +15324,15 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(28, 28, 28, 0.86);
 }
 
-.frog-board-name small,
-.frog-board-score small {
+.miogames-board-name small,
+.miogames-board-score small {
   display: block;
   font-size: 10px;
   font-weight: 500;
   color: rgba(40, 40, 40, 0.45);
 }
 
-.frog-board-score {
+.miogames-board-score {
   text-align: right;
   font-size: 14px;
   font-weight: 700;
@@ -15340,7 +15340,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(28, 28, 28, 0.82);
 }
 
-.frog-page-loader {
+.miogames-page-loader {
   position: absolute;
   inset: auto 24px 28%;
   z-index: 2;
@@ -15351,7 +15351,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-size: 14px;
 }
 
-.frog-page-loader-bar {
+.miogames-page-loader-bar {
   height: 3px;
   width: 0;
   max-width: 180px;
@@ -15362,13 +15362,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   margin: 0 auto;
 }
 
-.frog-scene {
-  --frog-fw: 496;
-  --frog-fh: 608;
+.miogames-scene {
+  --miogames-fw: 496;
+  --miogames-fh: 608;
   position: relative;
   z-index: 5;
-  width: min(100vw, calc(100dvh * var(--frog-fw) / var(--frog-fh)));
-  height: min(100dvh, calc(100vw * var(--frog-fh) / var(--frog-fw)));
+  width: min(100vw, calc(100dvh * var(--miogames-fw) / var(--miogames-fh)));
+  height: min(100dvh, calc(100vw * var(--miogames-fh) / var(--miogames-fw)));
   max-width: 720px;
   max-height: 100dvh;
   outline: none;
@@ -15386,25 +15386,25 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Source whale frames: 480×882 (same as uploaded video). */
-.frog-scene--whale {
-  --frog-fw: 480;
-  --frog-fh: 882;
+.miogames-scene--whale {
+  --miogames-fw: 480;
+  --miogames-fh: 882;
   place-items: start center;
   align-content: start;
 }
 
-.frog-scene--whale .frog-frame {
+.miogames-scene--whale .miogames-frame {
   align-self: start;
   margin-top: 0;
   max-width: 95%;
   max-height: 95%;
 }
 
-.frog-me-center {
+.miogames-me-center {
   position: absolute;
   left: 50%;
   top: 1%;
-  transform: translate3d(calc(-50% + var(--frog-magnet-x, 0px)), var(--frog-magnet-y, 0px), 0);
+  transform: translate3d(calc(-50% + var(--miogames-magnet-x, 0px)), var(--miogames-magnet-y, 0px), 0);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
   z-index: 12;
@@ -15424,12 +15424,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: auto;
 }
 
-.frog-me-center-score {
+.miogames-me-center-score {
   display: block;
   line-height: 1;
 }
 
-.frog-me-center-cta {
+.miogames-me-center-cta {
   display: block;
   max-width: min(92vw, 320px);
   margin: 0 auto;
@@ -15444,23 +15444,23 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: #1a1a1a;
 }
 
-.frog-me-center-score .frog-tug-amount,
-.frog-me-center-score .frog-odometer {
+.miogames-me-center-score .miogames-tug-amount,
+.miogames-me-center-score .miogames-odometer {
   font-size: 42px;
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 1;
 }
 
-.frog-me-center-score .frog-odometer--fixed {
+.miogames-me-center-score .miogames-odometer--fixed {
   color: #1a1a1a;
 }
 
-.frog-me-center-score .frog-odometer--fixed.is-cashed-amount {
+.miogames-me-center-score .miogames-odometer--fixed.is-cashed-amount {
   color: #16a34a;
 }
 
-.frog-me-center-meta {
+.miogames-me-center-meta {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
@@ -15479,19 +15479,19 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: hidden;
 }
 
-.frog-me-center-orient.is-growing {
+.miogames-me-center-orient.is-growing {
   color: #16a34a;
 }
 
-.frog-pool-legal {
+.miogames-pool-legal {
   margin-top: 10px;
   font-size: 12px;
   line-height: 1.35;
   color: #5c5c5c;
 }
 
-.frog-pool-spend-cta,
-.frog-result-spend-cta {
+.miogames-pool-spend-cta,
+.miogames-result-spend-cta {
   display: inline-flex;
   margin-top: 10px;
   padding: 10px 14px;
@@ -15503,8 +15503,8 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-decoration: none;
 }
 
-.frog-result-card-legal,
-.frog-result-card-hint {
+.miogames-result-card-legal,
+.miogames-result-card-hint {
   margin: 10px 0 0;
   font-size: 12px;
   line-height: 1.35;
@@ -15512,14 +15512,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-align: center;
 }
 
-.frog-me-center-prelim {
+.miogames-me-center-prelim {
   display: inline-flex;
   align-items: baseline;
   gap: 3px;
   color: #1a1a1a;
 }
 
-.frog-me-center-prelim-icon {
+.miogames-me-center-prelim-icon {
   font-size: 0.95em;
   font-weight: 800;
   opacity: 0.55;
@@ -15527,29 +15527,29 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Prelim is always a positive «+» reward — never paint red (even if tone is down). */
-.frog-me-center-prelim.is-up {
+.miogames-me-center-prelim.is-up {
   color: #16a34a;
 }
 
-.frog-me-center-prelim.is-up .frog-me-center-prelim-icon {
+.miogames-me-center-prelim.is-up .miogames-me-center-prelim-icon {
   opacity: 0.8;
 }
 
-.frog-me-center-prelim.is-down,
-.frog-me-center-prelim.is-flat {
+.miogames-me-center-prelim.is-down,
+.miogames-me-center-prelim.is-flat {
   color: #1a1a1a;
 }
 
-.frog-me-center-prelim.is-down .frog-me-center-prelim-icon,
-.frog-me-center-prelim.is-flat .frog-me-center-prelim-icon {
+.miogames-me-center-prelim.is-down .miogames-me-center-prelim-icon,
+.miogames-me-center-prelim.is-flat .miogames-me-center-prelim-icon {
   opacity: 0.55;
 }
 
-.frog-me-center-prelim .frog-odometer--prelim,
-.frog-me-center-prelim .frog-odometer--prelim.frog-tug-amount,
-.frog-me-center-prelim .frog-odometer--prelim.is-up,
-.frog-me-center-prelim .frog-odometer--prelim.is-down,
-.frog-me-center-prelim .frog-odometer--prelim.is-flat {
+.miogames-me-center-prelim .miogames-odometer--prelim,
+.miogames-me-center-prelim .miogames-odometer--prelim.miogames-tug-amount,
+.miogames-me-center-prelim .miogames-odometer--prelim.is-up,
+.miogames-me-center-prelim .miogames-odometer--prelim.is-down,
+.miogames-me-center-prelim .miogames-odometer--prelim.is-flat {
   font-size: inherit;
   font-weight: inherit;
   letter-spacing: inherit;
@@ -15557,18 +15557,18 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: inherit !important;
 }
 
-.frog-me-center-meta > span + span::before {
+.miogames-me-center-meta > span + span::before {
   content: "·";
   margin-right: 6px;
   color: rgba(26, 26, 26, 0.35);
   font-weight: 700;
 }
 
-.frog-scene--ready {
+.miogames-scene--ready {
   opacity: 1;
 }
 
-.frog-cursor-canvas {
+.miogames-cursor-canvas {
   position: absolute;
   inset: 0;
   z-index: 6;
@@ -15578,14 +15578,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   display: block;
 }
 
-.frog-combo-layer {
+.miogames-combo-layer {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
 }
 
-.frog-combo-aura {
+.miogames-combo-aura {
   position: absolute;
   border-radius: 28px;
   border: 1.5px solid rgba(255, 170, 64, 0.55);
@@ -15598,10 +15598,10 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow:
     0 0 0 1px rgba(255, 200, 120, 0.18) inset,
     0 8px 28px rgba(255, 122, 24, 0.18);
-  animation: frog-combo-aura-pulse 1.1s ease-in-out infinite;
+  animation: miogames-combo-aura-pulse 1.1s ease-in-out infinite;
 }
 
-@keyframes frog-combo-aura-pulse {
+@keyframes miogames-combo-aura-pulse {
   0%,
   100% {
     opacity: 0.72;
@@ -15613,7 +15613,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-combo-links {
+.miogames-combo-links {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -15621,23 +15621,23 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: visible;
 }
 
-.frog-combo-link {
+.miogames-combo-link {
   fill: none;
   stroke: rgba(255, 170, 64, 0.85);
   stroke-width: 1.4;
   stroke-linecap: round;
   stroke-dasharray: 3 4;
-  animation: frog-combo-link-dash 0.7s linear infinite;
+  animation: miogames-combo-link-dash 0.7s linear infinite;
   vector-effect: non-scaling-stroke;
 }
 
-@keyframes frog-combo-link-dash {
+@keyframes miogames-combo-link-dash {
   to {
     stroke-dashoffset: -14;
   }
 }
 
-.frog-combo-badge {
+.miogames-combo-badge {
   position: absolute;
   transform: translate(-50%, -50%);
   display: grid;
@@ -15648,18 +15648,18 @@ a.product-hero-cta-primary.product-store-button:hover {
   background: linear-gradient(180deg, #ff9a3c 0%, #ff7a18 100%);
   color: #fff;
   box-shadow: 0 8px 20px rgba(255, 100, 0, 0.35);
-  animation: frog-combo-badge-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: miogames-combo-badge-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   z-index: 2;
 }
 
-.frog-combo-badge strong {
+.miogames-combo-badge strong {
   font-size: 16px;
   font-weight: 850;
   line-height: 1;
   letter-spacing: -0.03em;
 }
 
-.frog-combo-badge span {
+.miogames-combo-badge span {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -15668,7 +15668,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   line-height: 1;
 }
 
-@keyframes frog-combo-badge-pop {
+@keyframes miogames-combo-badge-pop {
   0% {
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.4);
@@ -15679,7 +15679,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-coin-fountain {
+.miogames-coin-fountain {
   position: absolute;
   inset: 0;
   z-index: 8;
@@ -15687,7 +15687,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: visible;
 }
 
-.frog-float-pops {
+.miogames-float-pops {
   position: absolute;
   inset: 0;
   z-index: 9;
@@ -15695,7 +15695,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: visible;
 }
 
-.frog-float-pop {
+.miogames-float-pop {
   position: absolute;
   display: block;
   font-family: "Nunito", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", ui-rounded,
@@ -15714,11 +15714,11 @@ a.product-hero-cta-primary.product-store-button:hover {
   user-select: none;
 }
 
-.frog-float-pop--reward {
+.miogames-float-pop--reward {
   color: #fff;
 }
 
-.frog-float-pop--pct {
+.miogames-float-pop--pct {
   color: #ecfdf5;
   text-shadow:
     0 1px 0 rgba(0, 0, 0, 0.35),
@@ -15726,7 +15726,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     0 0 14px rgba(134, 239, 172, 0.45);
 }
 
-.frog-float-pop--shield {
+.miogames-float-pop--shield {
   font-size: inherit;
   filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.45));
   text-shadow:
@@ -15734,7 +15734,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
-.frog-coin-fountain-coin {
+.miogames-coin-fountain-coin {
   position: absolute;
   display: block;
   object-fit: contain;
@@ -15745,14 +15745,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
 }
 
-.frog-coin-fountain-coin.is-emoji {
+.miogames-coin-fountain-coin.is-emoji {
   display: grid;
   place-items: center;
   object-fit: unset;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 
-.frog-remote-cursor {
+.miogames-remote-cursor {
   position: absolute;
   transform: translate(-2px, -2px);
   transition: left 0.22s linear, top 0.22s linear;
@@ -15764,21 +15764,21 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 2px;
 }
 
-.frog-remote-cursor.is-combo {
+.miogames-remote-cursor.is-combo {
   z-index: 2;
 }
 
-.frog-remote-cursor.is-combo .frog-remote-cursor-arrow path {
+.miogames-remote-cursor.is-combo .miogames-remote-cursor-arrow path {
   stroke: #ffb04a;
   stroke-width: 1.6;
 }
 
-.frog-remote-cursor-arrow {
+.miogames-remote-cursor-arrow {
   display: block;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
 }
 
-.frog-remote-cursor-name {
+.miogames-remote-cursor-name {
   display: inline-block;
   margin-left: 12px;
   padding: 2px 7px;
@@ -15794,7 +15794,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
 }
 
-.frog-remote-amount-row {
+.miogames-remote-amount-row {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -15807,7 +15807,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-backdrop-filter: blur(8px);
 }
 
-.frog-remote-amount-avatar {
+.miogames-remote-amount-avatar {
   flex: 0 0 auto;
   width: 28px;
   height: 28px;
@@ -15823,14 +15823,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   letter-spacing: -0.02em;
 }
 
-.frog-remote-amount-avatar img {
+.miogames-remote-amount-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.frog-remote-amount-meta {
+.miogames-remote-amount-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -15839,7 +15839,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   padding-right: 2px;
 }
 
-.frog-remote-amount-primary {
+.miogames-remote-amount-primary {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -15851,20 +15851,20 @@ a.product-hero-cta-primary.product-store-button:hover {
   letter-spacing: -0.02em;
 }
 
-.frog-remote-amount-primary .credit-coin-icon {
+.miogames-remote-amount-primary .credit-coin-icon {
   width: 12px;
   height: 12px;
   flex-shrink: 0;
 }
 
-.frog-remote-amount-primary .credit-coin-icon.is-emoji {
+.miogames-remote-amount-primary .credit-coin-icon.is-emoji {
   width: auto;
   height: auto;
   font-size: 12px;
   line-height: 1;
 }
 
-.frog-remote-amount-secondary {
+.miogames-remote-amount-secondary {
   font-size: 11px;
   font-weight: 500;
   line-height: 1.15;
@@ -15872,11 +15872,11 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.frog-remote-cursor-arrow {
+.miogames-remote-cursor-arrow {
   display: block;
 }
 
-.frog-remote-cursor-name {
+.miogames-remote-cursor-name {
   display: inline-block;
   margin-top: 2px;
   margin-left: 10px;
@@ -15893,7 +15893,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   vertical-align: top;
 }
 
-.frog-cursor-stack {
+.miogames-cursor-stack {
   position: absolute;
   z-index: 7;
   display: flex;
@@ -15904,7 +15904,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   overflow: visible;
 }
 
-.frog-press-ring {
+.miogames-press-ring {
   position: absolute;
   z-index: 6;
   width: min(28vw, 108px);
@@ -15922,12 +15922,12 @@ a.product-hero-cta-primary.product-store-button:hover {
     box-shadow 0.55s ease,
     width 0.4s ease,
     height 0.4s ease;
-  animation: frog-press-ring-breathe 2.4s ease-in-out infinite;
+  animation: miogames-press-ring-breathe 2.4s ease-in-out infinite;
   will-change: transform, opacity, background, box-shadow;
 }
 
-.frog-press-ring.is-you,
-.frog-press-ring.is-up {
+.miogames-press-ring.is-you,
+.miogames-press-ring.is-up {
   background: rgba(74, 222, 128, 0.16);
   box-shadow:
     0 0 0 2px rgba(74, 222, 128, 0.45),
@@ -15935,8 +15935,8 @@ a.product-hero-cta-primary.product-store-button:hover {
     inset 0 0 22px rgba(74, 222, 128, 0.12);
 }
 
-.frog-press-ring.is-credit,
-.frog-press-ring.is-full {
+.miogames-press-ring.is-credit,
+.miogames-press-ring.is-full {
   background: rgba(134, 239, 172, 0.18);
   box-shadow:
     0 0 0 2px rgba(134, 239, 172, 0.55),
@@ -15944,7 +15944,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     inset 0 0 24px rgba(134, 239, 172, 0.14);
 }
 
-.frog-press-ring.is-half {
+.miogames-press-ring.is-half {
   background: rgba(250, 204, 21, 0.16);
   box-shadow:
     0 0 0 2px rgba(250, 204, 21, 0.5),
@@ -15952,9 +15952,9 @@ a.product-hero-cta-primary.product-store-button:hover {
     inset 0 0 22px rgba(250, 204, 21, 0.12);
 }
 
-.frog-press-ring.is-urgent,
-.frog-press-ring.is-sos,
-.frog-press-ring.is-down {
+.miogames-press-ring.is-urgent,
+.miogames-press-ring.is-sos,
+.miogames-press-ring.is-down {
   background: rgba(251, 113, 133, 0.16);
   box-shadow:
     0 0 0 2px rgba(251, 113, 133, 0.5),
@@ -15963,7 +15963,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   animation-duration: 1.35s;
 }
 
-.frog-press-ring.is-gift {
+.miogames-press-ring.is-gift {
   background: rgba(244, 114, 182, 0.16);
   box-shadow:
     0 0 0 2px rgba(244, 114, 182, 0.5),
@@ -15971,9 +15971,9 @@ a.product-hero-cta-primary.product-store-button:hover {
     inset 0 0 22px rgba(244, 114, 182, 0.12);
 }
 
-.frog-press-ring.is-chat,
-.frog-press-ring.is-join,
-.frog-press-ring.is-system {
+.miogames-press-ring.is-chat,
+.miogames-press-ring.is-join,
+.miogames-press-ring.is-system {
   background: rgba(125, 211, 252, 0.14);
   box-shadow:
     0 0 0 2px rgba(125, 211, 252, 0.45),
@@ -15981,7 +15981,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     inset 0 0 22px rgba(125, 211, 252, 0.1);
 }
 
-.frog-press-ring.is-floor {
+.miogames-press-ring.is-floor {
   background: rgba(96, 165, 250, 0.2);
   box-shadow:
     0 0 0 2px rgba(59, 130, 246, 0.55),
@@ -15989,9 +15989,9 @@ a.product-hero-cta-primary.product-store-button:hover {
     inset 0 0 24px rgba(147, 197, 253, 0.18);
 }
 
-.frog-press-ring.is-idle,
-.frog-press-ring.is-empty,
-.frog-press-ring.is-settled {
+.miogames-press-ring.is-idle,
+.miogames-press-ring.is-empty,
+.miogames-press-ring.is-settled {
   background: rgba(148, 163, 184, 0.14);
   box-shadow:
     0 0 0 2px rgba(148, 163, 184, 0.4),
@@ -15999,7 +15999,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     inset 0 0 20px rgba(148, 163, 184, 0.1);
 }
 
-.frog-press-ring.is-combo {
+.miogames-press-ring.is-combo {
   width: min(32vw, 124px);
   height: min(32vw, 124px);
   background: rgba(255, 154, 60, 0.18);
@@ -16010,7 +16010,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   animation-duration: 1.6s;
 }
 
-@keyframes frog-press-ring-breathe {
+@keyframes miogames-press-ring-breathe {
   0%,
   100% {
     transform: translate(-50%, -50%) scale(0.94);
@@ -16023,22 +16023,22 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frog-press-ring {
+  .miogames-press-ring {
     animation: none;
   }
 }
 
-.frog-cursor-stack.is-follow {
+.miogames-cursor-stack.is-follow {
   transform: translate(-50%, calc(-100% - 12px));
 }
 
-.frog-cursor-stack.is-center {
+.miogames-cursor-stack.is-center {
   left: 50%;
   top: 46%;
   transform: translate(-50%, -50%);
 }
 
-.frog-cursor-timer {
+.miogames-cursor-timer {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -16051,7 +16051,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   backdrop-filter: blur(8px);
 }
 
-.frog-cursor-timer-label {
+.miogames-cursor-timer-label {
   font-size: 11px;
   font-weight: 600;
   opacity: 0.78;
@@ -16059,7 +16059,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-align: center;
 }
 
-.frog-cursor-timer-value {
+.miogames-cursor-timer-value {
   font-size: 24px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -16069,7 +16069,7 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 
-.frog-cursor-chip {
+.miogames-cursor-chip {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -16085,12 +16085,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   backdrop-filter: none;
 }
 
-.frog-cursor-chip.is-combo {
+.miogames-cursor-chip.is-combo {
   box-shadow: none;
   filter: drop-shadow(0 0 10px rgba(255, 140, 40, 0.45));
 }
 
-.frog-combo-badge--chip {
+.miogames-combo-badge--chip {
   position: absolute;
   top: -18px;
   right: -12px;
@@ -16098,18 +16098,18 @@ a.product-hero-cta-primary.product-store-button:hover {
   transform: none;
   z-index: 2;
   padding: 5px 9px 4px;
-  animation: frog-combo-chip-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: miogames-combo-chip-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
-.frog-combo-badge--chip strong {
+.miogames-combo-badge--chip strong {
   font-size: 14px;
 }
 
-.frog-combo-badge--chip span {
+.miogames-combo-badge--chip span {
   font-size: 8px;
 }
 
-.frog-cursor-chip-combo {
+.miogames-cursor-chip-combo {
   position: absolute;
   top: -12px;
   right: -10px;
@@ -16126,10 +16126,10 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-weight: 850;
   letter-spacing: -0.03em;
   box-shadow: 0 6px 14px rgba(255, 100, 0, 0.35);
-  animation: frog-combo-chip-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: miogames-combo-chip-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
-@keyframes frog-combo-chip-pop {
+@keyframes miogames-combo-chip-pop {
   0% {
     opacity: 0;
     transform: scale(0.35) rotate(-12deg);
@@ -16141,8 +16141,8 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Separate sticker contours: emoji/avatar + text (CodePen stroke technique) */
-.frog-cursor-chip-status,
-.frog-status-sticker {
+.miogames-cursor-chip-status,
+.miogames-status-sticker {
   --sticker-color: #ffffff;
   --sticker-size: clamp(14px, 4vw, 18px);
   /* Same box as emoji img — paper/outline ratios match canvas die-cut. */
@@ -16164,49 +16164,49 @@ a.product-hero-cta-primary.product-store-button:hover {
   width: max-content;
 }
 
-.frog-status-sticker:not(:has(.frog-sticker-unified)) {
+.miogames-status-sticker:not(:has(.miogames-sticker-unified)) {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
 }
 
-.frog-status-sticker[data-tone="up"],
-.frog-status-sticker[data-tone="you"] {
+.miogames-status-sticker[data-tone="up"],
+.miogames-status-sticker[data-tone="you"] {
   --sticker-color: #5fe08a;
 }
 
-.frog-status-sticker[data-tone="down"] {
+.miogames-status-sticker[data-tone="down"] {
   --sticker-color: #ff8a96;
 }
 
-.frog-status-sticker[data-tone="floor"] {
+.miogames-status-sticker[data-tone="floor"] {
   --sticker-color: #7eb6ff;
 }
 
-.frog-status-sticker[data-tone="full"],
-.frog-status-sticker[data-tone="credit"] {
+.miogames-status-sticker[data-tone="full"],
+.miogames-status-sticker[data-tone="credit"] {
   --sticker-color: #ff6b1a;
 }
 
-.frog-status-sticker[data-tone="gift"] {
+.miogames-status-sticker[data-tone="gift"] {
   --sticker-color: #ffa3d4;
 }
 
-.frog-status-sticker[data-tone="chat"],
-.frog-status-sticker[data-tone="join"],
-.frog-status-sticker[data-tone="system"] {
+.miogames-status-sticker[data-tone="chat"],
+.miogames-status-sticker[data-tone="join"],
+.miogames-status-sticker[data-tone="system"] {
   --sticker-color: #ffffff;
 }
 
-.frog-status-sticker[data-tone="sos"] {
+.miogames-status-sticker[data-tone="sos"] {
   --sticker-color: #ff7b7b;
 }
 
-.frog-status-sticker[data-tone="idle"],
-.frog-status-sticker[data-tone="empty"],
-.frog-status-sticker[data-tone="settled"] {
+.miogames-status-sticker[data-tone="idle"],
+.miogames-status-sticker[data-tone="empty"],
+.miogames-status-sticker[data-tone="settled"] {
   --sticker-color: #ffffff;
 }
 
-.frog-status-sticker-img {
+.miogames-status-sticker-img {
   display: block;
   width: auto;
   height: auto;
@@ -16218,7 +16218,7 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* One sticker: emoji line + text lines share a single die-cut outline (CSS fallback). */
-.frog-sticker-unified {
+.miogames-sticker-unified {
   --paper: var(--sticker-stroke);
   --rim: calc(var(--sticker-stroke) + var(--sticker-outline));
   display: flex;
@@ -16246,7 +16246,7 @@ a.product-hero-cta-primary.product-store-button:hover {
     drop-shadow(calc(var(--rim) * -0.72) calc(var(--rim) * -0.72) 0 var(--sticker-color));
 }
 
-.frog-sticker-emoji-line {
+.miogames-sticker-emoji-line {
   display: block;
   font-size: var(--emoji-size);
   line-height: 1;
@@ -16259,15 +16259,15 @@ a.product-hero-cta-primary.product-store-button:hover {
   z-index: 1;
 }
 
-.frog-sticker-unified .frog-sticker-text {
+.miogames-sticker-unified .miogames-sticker-text {
   filter: none;
   margin-top: -0.2em;
   padding-top: 0;
   z-index: 0;
 }
 
-.frog-sticker-emoji,
-.frog-cursor-chip-status .frog-live-status-emoji:not(.frog-live-status-avatar):not(img) {
+.miogames-sticker-emoji,
+.miogames-cursor-chip-status .miogames-live-status-emoji:not(.miogames-live-status-avatar):not(img) {
   width: var(--emoji-box);
   height: var(--emoji-box);
   display: grid;
@@ -16280,8 +16280,8 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex-shrink: 0;
 }
 
-.frog-sticker-face,
-.frog-cursor-chip-status .frog-live-status-avatar {
+.miogames-sticker-face,
+.miogames-cursor-chip-status .miogames-live-status-avatar {
   width: 40px !important;
   height: 40px !important;
   border-radius: 50%;
@@ -16301,33 +16301,33 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Chat/join: avatar beside text — never overlap the message. */
-.frog-cursor-chip-status:has(.frog-live-status-avatar) {
+.miogames-cursor-chip-status:has(.miogames-live-status-avatar) {
   flex-direction: row;
   align-items: center;
   gap: 8px;
   max-width: min(340px, 96vw);
 }
 
-.frog-cursor-chip-status:has(.frog-live-status-avatar) .frog-live-status-text {
+.miogames-cursor-chip-status:has(.miogames-live-status-avatar) .miogames-live-status-text {
   margin-top: 0;
   text-align: left;
   max-width: min(240px, 70vw);
 }
 
-.frog-cursor-chip-status .frog-live-status-chat-sticker {
+.miogames-cursor-chip-status .miogames-live-status-chat-sticker {
   max-width: min(220px, 68vw);
   max-height: none;
 }
 
-.frog-cursor-chip-status .frog-live-status-avatar img {
+.miogames-cursor-chip-status .miogames-live-status-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.frog-sticker-text,
-.frog-cursor-chip-status .frog-live-status-text {
+.miogames-sticker-text,
+.miogames-cursor-chip-status .miogames-live-status-text {
   --local-stroke: var(--sticker-stroke);
   position: relative;
   display: inline-block;
@@ -16369,7 +16369,7 @@ a.product-hero-cta-primary.product-store-button:hover {
 }
 
 /* Solid color fill on top of white stroke — no center glare. */
-.frog-sticker-text::before {
+.miogames-sticker-text::before {
   content: attr(data-text);
   position: absolute;
   inset: 0;
@@ -16391,65 +16391,65 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
 }
 
-.frog-status-sticker[data-tone="chat"],
-.frog-status-sticker[data-tone="join"],
-.frog-status-sticker[data-tone="system"],
-.frog-status-sticker[data-tone="idle"],
-.frog-status-sticker[data-tone="empty"],
-.frog-status-sticker[data-tone="settled"],
-.frog-cursor-chip-status,
-.frog-status-sticker {
+.miogames-status-sticker[data-tone="chat"],
+.miogames-status-sticker[data-tone="join"],
+.miogames-status-sticker[data-tone="system"],
+.miogames-status-sticker[data-tone="idle"],
+.miogames-status-sticker[data-tone="empty"],
+.miogames-status-sticker[data-tone="settled"],
+.miogames-cursor-chip-status,
+.miogames-status-sticker {
   --sticker-fill: #1a1a1a;
 }
 
-.frog-status-sticker[data-tone="up"],
-.frog-status-sticker[data-tone="you"],
-.frog-status-sticker[data-tone="down"],
-.frog-status-sticker[data-tone="floor"],
-.frog-status-sticker[data-tone="full"],
-.frog-status-sticker[data-tone="credit"],
-.frog-status-sticker[data-tone="gift"],
-.frog-status-sticker[data-tone="sos"] {
+.miogames-status-sticker[data-tone="up"],
+.miogames-status-sticker[data-tone="you"],
+.miogames-status-sticker[data-tone="down"],
+.miogames-status-sticker[data-tone="floor"],
+.miogames-status-sticker[data-tone="full"],
+.miogames-status-sticker[data-tone="credit"],
+.miogames-status-sticker[data-tone="gift"],
+.miogames-status-sticker[data-tone="sos"] {
   --sticker-fill: var(--sticker-color);
 }
 
-.frog-cursor-chip.is-up .frog-live-status-text,
-.frog-cursor-chip.is-you .frog-live-status-text,
-.frog-cursor-chip.is-down .frog-live-status-text,
-.frog-cursor-chip.is-floor .frog-live-status-text,
-.frog-cursor-chip.is-full .frog-live-status-text,
-.frog-cursor-chip.is-credit .frog-live-status-text,
-.frog-cursor-chip.is-gift .frog-live-status-text,
-.frog-cursor-chip.is-sos .frog-live-status-text {
+.miogames-cursor-chip.is-up .miogames-live-status-text,
+.miogames-cursor-chip.is-you .miogames-live-status-text,
+.miogames-cursor-chip.is-down .miogames-live-status-text,
+.miogames-cursor-chip.is-floor .miogames-live-status-text,
+.miogames-cursor-chip.is-full .miogames-live-status-text,
+.miogames-cursor-chip.is-credit .miogames-live-status-text,
+.miogames-cursor-chip.is-gift .miogames-live-status-text,
+.miogames-cursor-chip.is-sos .miogames-live-status-text {
   color: var(--sticker-color);
 }
 
 /* Light rims (chat/join/…) keep dark glyph fill — never white-on-white. */
-.frog-cursor-chip.is-chat .frog-live-status-text,
-.frog-cursor-chip.is-join .frog-live-status-text,
-.frog-cursor-chip.is-system .frog-live-status-text,
-.frog-cursor-chip.is-idle .frog-live-status-text,
-.frog-cursor-chip.is-empty .frog-live-status-text,
-.frog-cursor-chip.is-settled .frog-live-status-text {
+.miogames-cursor-chip.is-chat .miogames-live-status-text,
+.miogames-cursor-chip.is-join .miogames-live-status-text,
+.miogames-cursor-chip.is-system .miogames-live-status-text,
+.miogames-cursor-chip.is-idle .miogames-live-status-text,
+.miogames-cursor-chip.is-empty .miogames-live-status-text,
+.miogames-cursor-chip.is-settled .miogames-live-status-text {
   color: #1a1a1a;
   --sticker-fill: #1a1a1a;
 }
 
-.frog-cursor-chip.is-hold-milestone .frog-sticker-text {
+.miogames-cursor-chip.is-hold-milestone .miogames-sticker-text {
   --sticker-color: #ff6b1a;
 }
 
-.frog-cursor-chip.is-hold-unlocked .frog-sticker-text {
+.miogames-cursor-chip.is-hold-unlocked .miogames-sticker-text {
   --sticker-color: #5fe08a;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frog-status-sticker {
+  .miogames-status-sticker {
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
   }
 }
 
-.frog-cursor-chip-metrics {
+.miogames-cursor-chip-metrics {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
@@ -16462,7 +16462,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-sizing: border-box;
 }
 
-.frog-cursor-chip-stat {
+.miogames-cursor-chip-stat {
   display: grid;
   gap: 2px;
   justify-items: center;
@@ -16470,7 +16470,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   min-width: 3.2em;
 }
 
-.frog-cursor-chip-stat-label {
+.miogames-cursor-chip-stat-label {
   font-size: 10px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.55);
@@ -16478,7 +16478,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-.frog-cursor-chip-stat-value {
+.miogames-cursor-chip-stat-value {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -16491,43 +16491,43 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 0, 0, 0.3);
 }
 
-.frog-cursor-chip-stat-value.is-reward {
+.miogames-cursor-chip-stat-value.is-reward {
   color: #86efac;
 }
 
-.frog-cursor-chip.is-hold-milestone {
+.miogames-cursor-chip.is-hold-milestone {
   box-shadow: none;
   filter: drop-shadow(0 0 10px rgba(255, 107, 26, 0.45));
 }
 
-.frog-cursor-chip.is-hold-unlocked {
+.miogames-cursor-chip.is-hold-unlocked {
   box-shadow: none;
   filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.45));
 }
 
-.frog-cursor-chip-stat-value.is-unlock-timer {
+.miogames-cursor-chip-stat-value.is-unlock-timer {
   color: #fde68a;
 }
 
-.frog-cursor-chip-stat-value.is-unlock-timer.is-half {
+.miogames-cursor-chip-stat-value.is-unlock-timer.is-half {
   color: #fde047;
 }
 
-.frog-cursor-chip-stat-value.is-unlock-timer.is-urgent {
+.miogames-cursor-chip-stat-value.is-unlock-timer.is-urgent {
   color: #fb7185;
 }
 
-.frog-cursor-chip-stat-value .credit-coin-icon {
+.miogames-cursor-chip-stat-value .credit-coin-icon {
   width: 12px;
   height: 12px;
   flex-shrink: 0;
 }
 
-.frog-scene:active {
+.miogames-scene:active {
   cursor: grabbing;
 }
 
-.frog-frame {
+.miogames-frame {
   position: relative;
   z-index: 1;
   display: block;
@@ -16535,7 +16535,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   height: auto;
   max-width: 92%;
   max-height: 92%;
-  aspect-ratio: var(--frog-fw, 496) / var(--frog-fh, 608);
+  aspect-ratio: var(--miogames-fw, 496) / var(--miogames-fh, 608);
   object-fit: contain;
   pointer-events: none;
   -webkit-user-drag: none;
@@ -16544,7 +16544,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   -webkit-touch-callout: none;
 }
 
-.frog-hint {
+.miogames-hint {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -16559,10 +16559,10 @@ a.product-hero-cta-primary.product-store-button:hover {
   pointer-events: none;
   backdrop-filter: blur(6px);
   z-index: 5;
-  animation: frog-hint-fade 4.5s ease forwards;
+  animation: miogames-hint-fade 4.5s ease forwards;
 }
 
-@keyframes frog-hint-fade {
+@keyframes miogames-hint-fade {
   0%,
   55% {
     opacity: 1;
@@ -16572,33 +16572,33 @@ a.product-hero-cta-primary.product-store-button:hover {
   }
 }
 
-.frog-players-sheet {
+.miogames-players-sheet {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-height: 0;
 }
 
-.frog-player-sheet {
+.miogames-player-sheet {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.frog-players-avatar--lg {
+.miogames-players-avatar--lg {
   width: 56px;
   height: 56px;
   font-size: 16px;
 }
 
-.frog-player-stats {
+.miogames-player-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin: 0;
 }
 
-.frog-player-stats > div {
+.miogames-player-stats > div {
   display: grid;
   gap: 4px;
   padding: 10px 8px;
@@ -16607,7 +16607,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   text-align: center;
 }
 
-.frog-player-stats dt {
+.miogames-player-stats dt {
   margin: 0;
   font-size: 11px;
   font-weight: 650;
@@ -16616,18 +16616,18 @@ a.product-hero-cta-primary.product-store-button:hover {
   letter-spacing: 0.02em;
 }
 
-.frog-player-stats dd {
+.miogames-player-stats dd {
   margin: 0;
   font-size: 15px;
   font-weight: 750;
 }
 
-.frog-player-site-link {
+.miogames-player-site-link {
   align-self: center;
   font-size: 13px;
 }
 
-.frog-players-list {
+.miogames-players-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -16635,7 +16635,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   gap: 8px;
 }
 
-.frog-players-row {
+.miogames-players-row {
   width: 100%;
   display: grid;
   grid-template-columns: 28px 40px 1fr auto;
@@ -16649,18 +16649,18 @@ a.product-hero-cta-primary.product-store-button:hover {
   cursor: pointer;
 }
 
-.frog-players-list li.is-me .frog-players-row {
+.miogames-players-list li.is-me .miogames-players-row {
   background: rgba(255, 122, 24, 0.1);
 }
 
-.frog-players-rank {
+.miogames-players-rank {
   font-size: 13px;
   font-weight: 700;
   color: rgba(40, 40, 40, 0.45);
   text-align: center;
 }
 
-.frog-players-avatar {
+.miogames-players-avatar {
   width: 40px;
   height: 40px;
   border-radius: 999px;
@@ -16672,19 +16672,19 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-weight: 750;
 }
 
-.frog-players-avatar img {
+.miogames-players-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.frog-players-meta {
+.miogames-players-meta {
   display: grid;
   gap: 2px;
   min-width: 0;
 }
 
-.frog-players-meta strong {
+.miogames-players-meta strong {
   font-size: 14px;
   font-weight: 700;
   display: inline-flex;
@@ -16693,13 +16693,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   flex-wrap: wrap;
 }
 
-.frog-players-meta small {
+.miogames-players-meta small {
   font-size: 12px;
   color: rgba(40, 40, 40, 0.55);
 }
 
-.frog-players-bot,
-.frog-players-you {
+.miogames-players-bot,
+.miogames-players-you {
   font-style: normal;
   font-size: 10px;
   font-weight: 700;
@@ -16709,12 +16709,12 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(40, 40, 40, 0.7);
 }
 
-.frog-players-bot {
+.miogames-players-bot {
   background: rgba(61, 139, 110, 0.16);
   color: #2f6b54;
 }
 
-.frog-players-reward {
+.miogames-players-reward {
   display: grid;
   justify-items: end;
   gap: 2px;
@@ -16722,7 +16722,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   font-weight: 750;
 }
 
-.frog-players-reward small {
+.miogames-players-reward small {
   font-size: 10px;
   font-weight: 600;
   color: rgba(40, 40, 40, 0.5);
@@ -16739,7 +16739,7 @@ a.product-hero-cta-primary.product-store-button:hover {
   vertical-align: middle;
 }
 
-.profile-frog-stats {
+.profile-miogames-stats {
   margin-top: 8px;
   display: grid;
   gap: 4px;
@@ -16747,13 +16747,13 @@ a.product-hero-cta-primary.product-store-button:hover {
   color: rgba(40, 40, 40, 0.62);
 }
 
-.profile-frog-status {
+.profile-miogames-status {
   font-weight: 700;
   color: rgba(28, 28, 28, 0.88);
 }
 
 
-.frog-tg-debug {
+.miogames-tg-debug {
   position: fixed;
   z-index: 9999;
   left: 8px;
@@ -16768,14 +16768,14 @@ a.product-hero-cta-primary.product-store-button:hover {
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
 }
 
-.frog-tg-debug strong {
+.miogames-tg-debug strong {
   display: block;
   margin-bottom: 6px;
   font-size: 12px;
   color: #7dd3fc;
 }
 
-.frog-tg-debug-btn {
+.miogames-tg-debug-btn {
   margin-top: 8px;
   width: 100%;
   border: 0;

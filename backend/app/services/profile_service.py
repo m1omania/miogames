@@ -4,10 +4,10 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.frog import FrogScore
+from app.models.miogames import MiogamesScore
 from app.models.user import User
 from app.schemas.profile import PublicProfileOut
-from app.services import auth_service, frog_service
+from app.services import auth_service, miogames_service
 from app.services.telegram_avatar_service import public_avatar_url
 
 
@@ -27,12 +27,12 @@ def get_public_profile(
     can_view = is_public or is_owner or is_admin_viewer
     photo = public_avatar_url(user)
 
-    score = db.scalar(select(FrogScore).where(FrogScore.user_id == user.id))
+    score = db.scalar(select(MiogamesScore).where(MiogamesScore.user_id == user.id))
     press_count = int(score.press_count or 0) if score else 0
     hold_ms = int(score.hold_ms or 0) if score else 0
-    frog_credits = int(score.frog_credits_earned or 0) if score else 0
-    points = frog_service.compute_score(press_count, hold_ms)
-    status = frog_service.resolve_status(points)
+    miogames_credits = int(score.miogames_credits_earned or 0) if score else 0
+    points = miogames_service.compute_score(press_count, hold_ms)
+    status = miogames_service.resolve_status(points)
     status_title = status.title if status is not None else None
 
     if not can_view:
@@ -44,10 +44,10 @@ def get_public_profile(
             is_owner=False,
             is_admin_viewer=False,
             is_bot=is_bot,
-            frog_press_count=0,
-            frog_hold_ms=0,
-            frog_credits_earned=0,
-            frog_status_title=None,
+            miogames_press_count=0,
+            miogames_hold_ms=0,
+            miogames_credits_earned=0,
+            miogames_status_title=None,
         )
 
     return PublicProfileOut(
@@ -58,8 +58,8 @@ def get_public_profile(
         is_owner=is_owner,
         is_admin_viewer=is_admin_viewer,
         is_bot=is_bot,
-        frog_press_count=press_count,
-        frog_hold_ms=hold_ms,
-        frog_credits_earned=frog_credits,
-        frog_status_title=status_title,
+        miogames_press_count=press_count,
+        miogames_hold_ms=hold_ms,
+        miogames_credits_earned=miogames_credits,
+        miogames_status_title=status_title,
     )

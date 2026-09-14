@@ -25,6 +25,8 @@ echo "==> Remote build + restart"
 ssh "${REMOTE}" "set -e
   cd ${REMOTE_DIR}
   if [ -f .env.deploy ]; then cp -a .env.deploy /tmp/mg.env.bak; fi
+  # Drop stale source trees so renames/deletes actually land (tar does not delete).
+  rm -rf backend/app frontend/src
   tar xzf /tmp/miogames-deploy.tgz
   if [ -f /tmp/mg.env.bak ]; then mv /tmp/mg.env.bak .env.deploy; fi
   if [ ! -f .env.deploy ]; then cp .env.example .env.deploy; fi
@@ -35,7 +37,6 @@ ssh "${REMOTE}" "set -e
   fi
 "
 
-echo "==> Health (via localhost inside app)"
-ssh "${REMOTE}" "docker compose -f ${REMOTE_DIR}/docker-compose.yml exec -T app curl -sf http://127.0.0.1/api/health || true"
-echo
+echo "==> Health"
+ssh "${REMOTE}" "docker compose -f ${REMOTE_DIR}/docker-compose.yml exec -T app python -c \"import urllib.request; print(urllib.request.urlopen('http://127.0.0.1/api/health').read().decode())\""
 echo "Done. Wire DNS + Caddy site block from deploy/Caddyfile.miogames if not yet."

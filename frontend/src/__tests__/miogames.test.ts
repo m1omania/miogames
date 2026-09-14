@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PartnerRichText } from "../components/PartnerRichText";
 import {
-  FROG_CREDIT_EVERY_MS,
+  MIOGAMES_CREDIT_EVERY_MS,
   TG_MINIAPP_URL,
   computeDrainMetrics,
-  computeFrogScore,
-  encodeFrogStartapp,
+  computeMiogamesScore,
+  encodeMiogamesStartapp,
   formatCampaignDuration,
   formatCreditsAmount,
   formatCreditsExact,
@@ -22,36 +22,36 @@ import {
   parseServerDateMs,
   tugBarFundLayout,
   tugBarVisualPct,
-  frogCreditRemainMs,
-  frogCreditsFromHold,
-  frogGameShareUrl,
-  parseFrogStartapp,
-  resolveFrogStatus,
+  miogamesCreditRemainMs,
+  miogamesCreditsFromHold,
+  miogamesGameShareUrl,
+  parseMiogamesStartapp,
+  resolveMiogamesStatus,
   walletHistoryTitle,
-} from "../lib/frog";
+} from "../lib/miogames";
 
-describe("frog status", () => {
+describe("miogames status", () => {
   it("computes score from presses and hold", () => {
-    expect(computeFrogScore(10, 20_000)).toBe(20);
+    expect(computeMiogamesScore(10, 20_000)).toBe(20);
   });
 
   it("resolves status tiers", () => {
-    expect(resolveFrogStatus(0).id).toBe("tadpole");
-    expect(resolveFrogStatus(50).title).toBe("Давилка");
-    expect(resolveFrogStatus(5000).id).toBe("overlord");
-    expect(resolveFrogStatus(5000).next_id).toBeNull();
+    expect(resolveMiogamesStatus(0).id).toBe("tadpole");
+    expect(resolveMiogamesStatus(50).title).toBe("Давилка");
+    expect(resolveMiogamesStatus(5000).id).toBe("overlord");
+    expect(resolveMiogamesStatus(5000).next_id).toBeNull();
   });
 });
 
-describe("frog credits from hold", () => {
+describe("miogames credits from hold", () => {
   it("awards 1 credit per 5 minutes of total hold", () => {
-    expect(FROG_CREDIT_EVERY_MS).toBe(5 * 60 * 1000);
-    expect(frogCreditsFromHold(0)).toBe(0);
-    expect(frogCreditsFromHold(60_000)).toBe(0); // 1 minute
-    expect(frogCreditsFromHold(4 * 60_000)).toBe(0); // 4 minutes
-    expect(frogCreditsFromHold(5 * 60_000)).toBe(1); // 5 minutes
-    expect(frogCreditsFromHold(5 * 60_000 + 1)).toBe(1);
-    expect(frogCreditsFromHold(12 * 60_000)).toBe(2); // split sessions still count
+    expect(MIOGAMES_CREDIT_EVERY_MS).toBe(5 * 60 * 1000);
+    expect(miogamesCreditsFromHold(0)).toBe(0);
+    expect(miogamesCreditsFromHold(60_000)).toBe(0); // 1 minute
+    expect(miogamesCreditsFromHold(4 * 60_000)).toBe(0); // 4 minutes
+    expect(miogamesCreditsFromHold(5 * 60_000)).toBe(1); // 5 minutes
+    expect(miogamesCreditsFromHold(5 * 60_000 + 1)).toBe(1);
+    expect(miogamesCreditsFromHold(12 * 60_000)).toBe(2); // split sessions still count
   });
 
   it("formats campaign duration and credits", () => {
@@ -125,22 +125,22 @@ describe("frog credits from hold", () => {
   });
 
   it("reports remaining time until next credit", () => {
-    expect(frogCreditRemainMs(0)).toBe(5 * 60_000);
-    expect(frogCreditRemainMs(60_000)).toBe(4 * 60_000);
-    expect(frogCreditRemainMs(5 * 60_000)).toBe(5 * 60_000);
+    expect(miogamesCreditRemainMs(0)).toBe(5 * 60_000);
+    expect(miogamesCreditRemainMs(60_000)).toBe(4 * 60_000);
+    expect(miogamesCreditRemainMs(5 * 60_000)).toBe(5 * 60_000);
   });
 
   it("shows campaign in wallet history and ruble delta", () => {
     expect(
       walletHistoryTitle({
-        reason: "frog_partner_squeeze",
+        reason: "miogames_partner_squeeze",
         reason_label: "Состязание",
         note: "Состязание «Ozon»: +1 кр.",
       }),
     ).toBe("Состязание «Ozon»");
     expect(
       walletHistoryTitle({
-        reason: "frog_partner_pool",
+        reason: "miogames_partner_pool",
         note: "Состязание «Пиво»: награда +12 кр.",
       }),
     ).toBe("Состязание «Пиво»");
@@ -163,14 +163,14 @@ describe("partner rich text", () => {
   });
 });
 
-describe("frog telegram startapp", () => {
+describe("miogames telegram startapp", () => {
   it("encodes and parses slug + ref", () => {
-    expect(encodeFrogStartapp("Ozon-Game", "AbC123")).toBe("ozon-game__abc123");
-    expect(parseFrogStartapp("ozon-game__abc123")).toEqual({
+    expect(encodeMiogamesStartapp("Ozon-Game", "AbC123")).toBe("ozon-game__abc123");
+    expect(parseMiogamesStartapp("ozon-game__abc123")).toEqual({
       slug: "ozon-game",
       ref: "abc123",
     });
-    expect(parseFrogStartapp("r__abc123")).toEqual({ slug: null, ref: "abc123" });
-    expect(frogGameShareUrl("ozon", "ref1")).toBe(`${TG_MINIAPP_URL}?startapp=ozon__ref1`);
+    expect(parseMiogamesStartapp("r__abc123")).toEqual({ slug: null, ref: "abc123" });
+    expect(miogamesGameShareUrl("ozon", "ref1")).toBe(`${TG_MINIAPP_URL}?startapp=ozon__ref1`);
   });
 });

@@ -11,13 +11,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.models.frog import FrogPartner, FrogPartnerNotifySub, FrogPartnerStat
+from app.models.miogames import MiogamesPartner, MiogamesPartnerNotifySub, MiogamesPartnerStat
 from app.models.user import User
 from app.notifications.branding import public_site_base
-from app.schemas.frog import (
-    FrogChatPostIn,
-    FrogPartnerNotifyOut,
-    FrogPartnerSosOut,
+from app.schemas.miogames import (
+    MiogamesChatPostIn,
+    MiogamesPartnerNotifyOut,
+    MiogamesPartnerSosOut,
 )
 from app.services.notifications_service import create_notification
 
@@ -28,15 +28,15 @@ PRESS_ALERT_COOLDOWN = timedelta(minutes=10)
 DAILY_REMINDER_MIN_GAP = timedelta(hours=20)
 PROGRESS_MIN_CAMPAIGN_DAYS = 2
 
-KIND_SOS = "frog_sos"
-KIND_PRESS = "frog_press"
-KIND_GUARANTEED = "frog_guaranteed"
-KIND_SETTLED = "frog_settled"
-KIND_CAMPAIGN_START = "frog_campaign_start"
-KIND_CAMPAIGN_DAILY = "frog_campaign_daily"
-KIND_CAMPAIGN_PROGRESS = "frog_campaign_progress"
-KIND_CAMPAIGN_COMPLETE = "frog_campaign_complete"
-KIND_CAMPAIGN_REFERRAL = "frog_campaign_referral"
+KIND_SOS = "miogames_sos"
+KIND_PRESS = "miogames_press"
+KIND_GUARANTEED = "miogames_guaranteed"
+KIND_SETTLED = "miogames_settled"
+KIND_CAMPAIGN_START = "miogames_campaign_start"
+KIND_CAMPAIGN_DAILY = "miogames_campaign_daily"
+KIND_CAMPAIGN_PROGRESS = "miogames_campaign_progress"
+KIND_CAMPAIGN_COMPLETE = "miogames_campaign_complete"
+KIND_CAMPAIGN_REFERRAL = "miogames_campaign_referral"
 
 TG_MINIAPP_SHORT_NAME = "Miogames"
 
@@ -45,7 +45,7 @@ def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _partner_url(partner: FrogPartner) -> str:
+def _partner_url(partner: MiogamesPartner) -> str:
     """Telegram Direct Link into the Miogames Mini App (opens contest via startapp)."""
     bot = (get_settings().tg_bot_username or "").strip().lstrip("@") or "miogames_bot"
     slug = (partner.slug or "").strip().lower()
@@ -78,19 +78,19 @@ def _format_hold_minutes(hold_ms: int) -> str:
     return f"{mins} мин."
 
 
-def get_notify_enabled(db: Session, partner: FrogPartner, user: User | None) -> bool:
+def get_notify_enabled(db: Session, partner: MiogamesPartner, user: User | None) -> bool:
     if user is None:
         return False
     row = db.scalar(
-        select(FrogPartnerNotifySub).where(
-            FrogPartnerNotifySub.partner_id == partner.id,
-            FrogPartnerNotifySub.user_id == user.id,
+        select(MiogamesPartnerNotifySub).where(
+            MiogamesPartnerNotifySub.partner_id == partner.id,
+            MiogamesPartnerNotifySub.user_id == user.id,
         )
     )
     return bool(row and int(row.enabled) == 1)
 
 
-def sos_available_in(row: FrogPartnerNotifySub | None) -> int:
+def sos_available_in(row: MiogamesPartnerNotifySub | None) -> int:
     if row is None or row.last_sos_at is None:
         return 0
     last = _aware(row.last_sos_at)
@@ -100,14 +100,14 @@ def sos_available_in(row: FrogPartnerNotifySub | None) -> int:
     return max(0, int(left.total_seconds()))
 
 
-def notify_status(db: Session, partner: FrogPartner, user: User) -> FrogPartnerNotifyOut:
+def notify_status(db: Session, partner: MiogamesPartner, user: User) -> MiogamesPartnerNotifyOut:
     row = db.scalar(
-        select(FrogPartnerNotifySub).where(
-            FrogPartnerNotifySub.partner_id == partner.id,
-            FrogPartnerNotifySub.user_id == user.id,
+        select(MiogamesPartnerNotifySub).where(
+            MiogamesPartnerNotifySub.partner_id == partner.id,
+            MiogamesPartnerNotifySub.user_id == user.id,
         )
     )
-    return FrogPartnerNotifyOut(
+    return MiogamesPartnerNotifyOut(
         enabled=bool(row and int(row.enabled) == 1),
         sos_available_in_sec=sos_available_in(row),
     )
@@ -115,23 +115,23 @@ def notify_status(db: Session, partner: FrogPartner, user: User) -> FrogPartnerN
 
 def set_notify_enabled(
     db: Session,
-    partner: FrogPartner,
+    partner: MiogamesPartner,
     user: User,
     *,
     enabled: bool,
-) -> FrogPartnerNotifyOut:
+) -> MiogamesPartnerNotifyOut:
     if partner.status != "active" and enabled:
         raise HTTPException(status_code=400, detail="Состязание уже завершено")
     row = db.scalar(
-        select(FrogPartnerNotifySub).where(
-            FrogPartnerNotifySub.partner_id == partner.id,
-            FrogPartnerNotifySub.user_id == user.id,
+        select(MiogamesPartnerNotifySub).where(
+            MiogamesPartnerNotifySub.partner_id == partner.id,
+            MiogamesPartnerNotifySub.user_id == user.id,
         )
     )
     now = _utcnow()
     was_enabled = bool(row and int(row.enabled) == 1)
     if row is None:
-        row = FrogPartnerNotifySub(
+        row = MiogamesPartnerNotifySub(
             partner_id=partner.id,
             user_id=user.id,
             enabled=1 if enabled else 0,
@@ -150,7 +150,7 @@ def set_notify_enabled(
             alert_campaign_start_for_user(db, partner, user)
         except Exception:
             logger.exception("campaign start notify failed partner_id=%s", partner.id)
-    return FrogPartnerNotifyOut(
+    return MiogamesPartnerNotifyOut(
         enabled=bool(int(row.enabled)),
         sos_available_in_sec=sos_available_in(row),
     )
@@ -163,9 +163,9 @@ def _subscriber_user_ids(
     exclude_user_id: int | None = None,
     exclude_user_ids: set[int] | None = None,
 ) -> list[int]:
-    q = select(FrogPartnerNotifySub.user_id).where(
-        FrogPartnerNotifySub.partner_id == partner_id,
-        FrogPartnerNotifySub.enabled == 1,
+    q = select(MiogamesPartnerNotifySub.user_id).where(
+        MiogamesPartnerNotifySub.partner_id == partner_id,
+        MiogamesPartnerNotifySub.enabled == 1,
     )
     skip: set[int] = set(exclude_user_ids or ())
     if exclude_user_id is not None:
@@ -188,7 +188,7 @@ def _schedule_channels(payloads: list[dict]) -> None:
         try:
             await deliver_prediction_channels(db, payloads)
         except Exception:
-            logger.exception("Frog notify channel delivery failed")
+            logger.exception("Miogames notify channel delivery failed")
         finally:
             db.close()
 
@@ -207,7 +207,7 @@ def notify_users(
     kind: str,
     title: str,
     body: str,
-    partner: FrogPartner | None = None,
+    partner: MiogamesPartner | None = None,
 ) -> int:
     """Create inbox rows + schedule Telegram DMs for the given users."""
     ids = [int(uid) for uid in user_ids if uid]
@@ -241,7 +241,7 @@ def notify_users(
 
 def fanout_partner_alert(
     db: Session,
-    partner: FrogPartner,
+    partner: MiogamesPartner,
     *,
     kind: str,
     title: str,
@@ -266,7 +266,7 @@ def fanout_partner_alert(
     )
 
 
-def campaign_day_info(partner: FrogPartner, now: datetime | None = None) -> tuple[int, int]:
+def campaign_day_info(partner: MiogamesPartner, now: datetime | None = None) -> tuple[int, int]:
     """Return (current_day, total_days) for a campaign window."""
     now = now or _utcnow()
     start = _aware(getattr(partner, "created_at", None)) or _aware(partner.last_tick_at) or now
@@ -279,14 +279,14 @@ def campaign_day_info(partner: FrogPartner, now: datetime | None = None) -> tupl
     return current_day, total_days
 
 
-def _campaign_span_seconds(partner: FrogPartner, now: datetime | None = None) -> float:
+def _campaign_span_seconds(partner: MiogamesPartner, now: datetime | None = None) -> float:
     now = now or _utcnow()
     start = _aware(getattr(partner, "created_at", None)) or _aware(partner.last_tick_at) or now
     ends = _aware(partner.ends_at) or now
     return max(1.0, (ends - start).total_seconds())
 
 
-def _duration_phrase(partner: FrogPartner) -> str:
+def _duration_phrase(partner: MiogamesPartner) -> str:
     span = _campaign_span_seconds(partner)
     if span < 3600:
         return f"{max(1, int(span // 60))} мин."
@@ -296,7 +296,7 @@ def _duration_phrase(partner: FrogPartner) -> str:
     return f"{total_days} дн."
 
 
-def _daily_goal_minutes(partner: FrogPartner) -> int:
+def _daily_goal_minutes(partner: MiogamesPartner) -> int:
     """Suggested daily hold target for copy (defaults to 2 min/day on multi-day campaigns)."""
     _, total_days = campaign_day_info(partner)
     if total_days >= 2:
@@ -318,7 +318,7 @@ def _cta(label: str, url: str) -> str:
     return f"[{label}]\n{url}"
 
 
-def format_campaign_start_body(partner: FrogPartner) -> str:
+def format_campaign_start_body(partner: MiogamesPartner) -> str:
     url = _partner_url(partner)
     goal_min = _daily_goal_minutes(partner)
     _, total_days = campaign_day_info(partner)
@@ -339,7 +339,7 @@ def format_campaign_start_body(partner: FrogPartner) -> str:
 
 
 def format_campaign_progress_body(
-    partner: FrogPartner,
+    partner: MiogamesPartner,
     *,
     day: int,
     total_days: int,
@@ -359,7 +359,7 @@ def format_campaign_progress_body(
     )
 
 
-def format_campaign_daily_body(partner: FrogPartner, *, hold_ms: int) -> str:
+def format_campaign_daily_body(partner: MiogamesPartner, *, hold_ms: int) -> str:
     day, total_days = campaign_day_info(partner)
     if total_days >= PROGRESS_MIN_CAMPAIGN_DAYS:
         return format_campaign_progress_body(
@@ -378,7 +378,7 @@ def format_campaign_daily_body(partner: FrogPartner, *, hold_ms: int) -> str:
 
 
 def format_campaign_complete_body(
-    partner: FrogPartner,
+    partner: MiogamesPartner,
     *,
     hold_ms: int,
     reward_credits: int,
@@ -408,7 +408,7 @@ def format_referral_body(
     friend_handle: str,
     bonus_credits: int | None,
     total_referral_credits: int,
-    partner: FrogPartner | None = None,
+    partner: MiogamesPartner | None = None,
 ) -> str:
     url = _partner_url(partner) if partner is not None else public_site_base().rstrip("/")
     who = (friend_handle or "друг").strip() or "друг"
@@ -439,12 +439,12 @@ def _friend_handle(user: User | None, fallback: str) -> str:
 
 
 def _total_referral_bonus_credits(db: Session, referrer_user_id: int) -> int:
-    from app.models.frog import FrogScore
-    from app.services.frog_service import REFERRAL_PERCENT
+    from app.models.miogames import MiogamesScore
+    from app.services.miogames_service import REFERRAL_PERCENT
 
     rows = db.execute(
-        select(FrogScore.frog_credits_earned).where(
-            FrogScore.referred_by_user_id == int(referrer_user_id)
+        select(MiogamesScore.miogames_credits_earned).where(
+            MiogamesScore.referred_by_user_id == int(referrer_user_id)
         )
     ).all()
     total = 0
@@ -453,7 +453,7 @@ def _total_referral_bonus_credits(db: Session, referrer_user_id: int) -> int:
     return total
 
 
-def alert_campaign_start(db: Session, partner: FrogPartner, *, user_id: int | None = None) -> int:
+def alert_campaign_start(db: Session, partner: MiogamesPartner, *, user_id: int | None = None) -> int:
     title = f"🎈 {partner.name}"
     body = format_campaign_start_body(partner)
     ids: list[int] = []
@@ -471,7 +471,7 @@ def alert_campaign_start(db: Session, partner: FrogPartner, *, user_id: int | No
     )
 
 
-def alert_campaign_start_for_user(db: Session, partner: FrogPartner, user: User) -> int:
+def alert_campaign_start_for_user(db: Session, partner: MiogamesPartner, user: User) -> int:
     return alert_campaign_start(db, partner, user_id=int(user.id))
 
 
@@ -480,7 +480,7 @@ def alert_referral_friend_joined(
     *,
     referrer_user_id: int,
     friend_name: str,
-    partner: FrogPartner | None = None,
+    partner: MiogamesPartner | None = None,
     bonus_credits: int | None = None,
     friend_user: User | None = None,
 ) -> int:
@@ -510,7 +510,7 @@ def alert_referral_bonus(
     referrer_user_id: int,
     bonus_credits: int,
     friend_name: str | None = None,
-    partner: FrogPartner | None = None,
+    partner: MiogamesPartner | None = None,
     friend_user: User | None = None,
 ) -> int:
     if bonus_credits <= 0:
@@ -535,18 +535,18 @@ def alert_referral_bonus(
 
 def request_sos(
     db: Session,
-    partner: FrogPartner,
+    partner: MiogamesPartner,
     user: User,
     *,
     session_key: str | None = None,
-) -> FrogPartnerSosOut:
+) -> MiogamesPartnerSosOut:
     if partner.status != "active":
         raise HTTPException(status_code=400, detail="Состязание уже завершено")
 
     row = db.scalar(
-        select(FrogPartnerNotifySub).where(
-            FrogPartnerNotifySub.partner_id == partner.id,
-            FrogPartnerNotifySub.user_id == user.id,
+        select(MiogamesPartnerNotifySub).where(
+            MiogamesPartnerNotifySub.partner_id == partner.id,
+            MiogamesPartnerNotifySub.user_id == user.id,
         )
     )
     wait = sos_available_in(row)
@@ -558,7 +558,7 @@ def request_sos(
 
     now = _utcnow()
     if row is None:
-        row = FrogPartnerNotifySub(
+        row = MiogamesPartnerNotifySub(
             partner_id=partner.id,
             user_id=user.id,
             enabled=1,
@@ -580,12 +580,12 @@ def request_sos(
     title = "Нужна помощь"
     body = f"«{name}» зовёт жать лягушку в «{partner.name}»"
 
-    from app.services import frog_partner_service
+    from app.services import miogames_partner_service
 
-    chat = frog_partner_service.post_chat(
+    chat = miogames_partner_service.post_chat(
         db,
         partner,
-        FrogChatPostIn(
+        MiogamesChatPostIn(
             text=f"🆘 {name} зовёт жать лягушку!",
             session_key=(session_key or "").strip()[:64] or f"u{user.id}",
             display_name=name,
@@ -604,15 +604,15 @@ def request_sos(
 
     bots_invited = 0
     try:
-        from app.services import frog_bots
+        from app.services import miogames_bots
 
-        bots_invited = frog_bots.invite_bots_on_sos(db, partner)
+        bots_invited = miogames_bots.invite_bots_on_sos(db, partner)
     except Exception:
         import logging
 
-        logging.getLogger(__name__).exception("Frog bot SOS invite failed")
+        logging.getLogger(__name__).exception("Miogames bot SOS invite failed")
 
-    return FrogPartnerSosOut(
+    return MiogamesPartnerSosOut(
         ok=True,
         notified=notified,
         sos_available_in_sec=sos_available_in(row),
@@ -624,7 +624,7 @@ def request_sos(
 
 def maybe_alert_press_started(
     db: Session,
-    partner: FrogPartner,
+    partner: MiogamesPartner,
     *,
     prev_pressers: int,
     next_pressers: int,
@@ -651,7 +651,7 @@ def maybe_alert_press_started(
 
 def maybe_alert_guaranteed_unlocked(
     db: Session,
-    partner: FrogPartner,
+    partner: MiogamesPartner,
     *,
     was_unlocked: bool,
     now_unlocked: bool,
@@ -662,7 +662,7 @@ def maybe_alert_guaranteed_unlocked(
     maybe_alert_floor_reached(db, partner)
 
 
-def maybe_alert_floor_reached(db: Session, partner: FrogPartner) -> None:
+def maybe_alert_floor_reached(db: Session, partner: MiogamesPartner) -> None:
     """Fan-out when remaining fund first touches the guaranteed floor."""
     floor = int(partner.guaranteed_amount or 0)
     if floor <= 0:
@@ -679,13 +679,13 @@ def maybe_alert_floor_reached(db: Session, partner: FrogPartner) -> None:
     )
 
 
-def alert_settled(db: Session, partner: FrogPartner) -> None:
+def alert_settled(db: Session, partner: MiogamesPartner) -> None:
     """Personal result card → then top-10 board to Telegram for each participant."""
-    from app.services.frog_result_cards import render_personal_result_png, render_top10_png
+    from app.services.miogames_result_cards import render_personal_result_png, render_top10_png
 
     stats = list(
         db.scalars(
-            select(FrogPartnerStat).where(FrogPartnerStat.partner_id == partner.id)
+            select(MiogamesPartnerStat).where(MiogamesPartnerStat.partner_id == partner.id)
         ).all()
     )
     # Rank by payout then hold.
@@ -831,7 +831,7 @@ def alert_settled(db: Session, partner: FrogPartner) -> None:
 
 def send_due_campaign_reminders(db: Session) -> dict[str, int]:
     """Daily reminder + multi-day progress for active campaigns / notify subscribers."""
-    from app.services.frog_partner_service import list_active_partners
+    from app.services.miogames_partner_service import list_active_partners
 
     now = _utcnow()
     daily_n = 0
@@ -840,9 +840,9 @@ def send_due_campaign_reminders(db: Session) -> dict[str, int]:
     for partner in partners:
         subs = list(
             db.scalars(
-                select(FrogPartnerNotifySub).where(
-                    FrogPartnerNotifySub.partner_id == partner.id,
-                    FrogPartnerNotifySub.enabled == 1,
+                select(MiogamesPartnerNotifySub).where(
+                    MiogamesPartnerNotifySub.partner_id == partner.id,
+                    MiogamesPartnerNotifySub.enabled == 1,
                 )
             ).all()
         )
@@ -852,7 +852,7 @@ def send_due_campaign_reminders(db: Session) -> dict[str, int]:
         hold_by_user = {
             int(st.user_id): int(st.hold_ms)
             for st in db.scalars(
-                select(FrogPartnerStat).where(FrogPartnerStat.partner_id == partner.id)
+                select(MiogamesPartnerStat).where(MiogamesPartnerStat.partner_id == partner.id)
             ).all()
         }
         for sub in subs:

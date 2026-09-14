@@ -1,7 +1,7 @@
 import { useRef, type RefObject } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { createFrogCoinParticle } from "./frogCoinParticle";
+import { createFrogCoinParticle } from "./miogamesCoinParticle";
 
 gsap.registerPlugin(useGSAP);
 
@@ -19,7 +19,7 @@ function centerInRoot(el: HTMLElement, root: HTMLElement): Point {
 /**
  * One-shot burst: coins fly out of the wallet chip toward a target (entry CTA).
  */
-export function FrogWalletCoinBurst({
+export function MiogamesWalletCoinBurst({
   active,
   sourceRef,
   targetRef,
@@ -66,7 +66,7 @@ export function FrogWalletCoinBurst({
       let finished = 0;
 
       for (let i = 0; i < n; i += 1) {
-        const node = createFrogCoinParticle({ coinSrc, coinEmoji }, "frog-wallet-coin-burst-coin");
+        const node = createFrogCoinParticle({ coinSrc, coinEmoji }, "miogames-wallet-coin-burst-coin");
         root.appendChild(node);
         nodes.push(node);
 
@@ -129,5 +129,5 @@ export function FrogWalletCoinBurst({
   );
 
   if (!active) return null;
-  return <div ref={rootRef} className="frog-wallet-coin-burst" aria-hidden />;
+  return <div ref={rootRef} className="miogames-wallet-coin-burst" aria-hidden />;
 }

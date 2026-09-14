@@ -1,26 +1,26 @@
 /** Canonical partner game (global /frog removed). */
-export const FROG_GAME_SLUG = "skacooha";
-export const FROG_GAME_PATH = `/${FROG_GAME_SLUG}`;
+export const MIOGAMES_GAME_SLUG = "skacooha";
+export const MIOGAMES_GAME_PATH = `/${MIOGAMES_GAME_SLUG}`;
 
 /**
  * Guaranteed floor G (несгораемая) — kept for another game mode.
  * Off for the current tug contest: create/UI/drain treat G as 0.
  */
-export const FROG_GUARANTEED_FLOOR_ENABLED = false;
+export const MIOGAMES_GUARANTEED_FLOOR_ENABLED = false;
 
 /** Effective partner floor for the current game (0 while floor mode is off). */
-export function frogEffectiveGuaranteed(
+export function miogamesEffectiveGuaranteed(
   raw: number | null | undefined,
 ): number {
-  if (!FROG_GUARANTEED_FLOOR_ENABLED) return 0;
+  if (!MIOGAMES_GUARANTEED_FLOOR_ENABLED) return 0;
   return Math.max(0, Math.floor(Number(raw) || 0));
 }
 
 /** Squeeze creature skins — same mechanic, different frame packs. */
-export type FrogSqueezeTheme = "frog" | "whale";
+export type SqueezeTheme = "frog" | "whale";
 
-export const FROG_SQUEEZE_THEMES: ReadonlyArray<{
-  id: FrogSqueezeTheme;
+export const MIOGAMES_SQUEEZE_THEMES: ReadonlyArray<{
+  id: SqueezeTheme;
   title: string;
   preview: string;
 }> = [
@@ -28,8 +28,8 @@ export const FROG_SQUEEZE_THEMES: ReadonlyArray<{
   { id: "whale", title: "Кит", preview: "/whale/frame-001.webp" },
 ];
 
-export interface FrogSqueezeThemePack {
-  id: FrogSqueezeTheme;
+export interface SqueezeThemePack {
+  id: SqueezeTheme;
   frameCount: number;
   framePad: number;
   dir: string;
@@ -41,7 +41,7 @@ export interface FrogSqueezeThemePack {
   releaseSpeed: number;
 }
 
-export const FROG_SQUEEZE_THEME_PACKS: Record<FrogSqueezeTheme, FrogSqueezeThemePack> = {
+export const MIOGAMES_SQUEEZE_THEME_PACKS: Record<SqueezeTheme, SqueezeThemePack> = {
   frog: {
     id: "frog",
     frameCount: 45,
@@ -65,12 +65,12 @@ export const FROG_SQUEEZE_THEME_PACKS: Record<FrogSqueezeTheme, FrogSqueezeTheme
   },
 };
 
-export function normalizeFrogSqueezeTheme(raw: string | null | undefined): FrogSqueezeTheme {
+export function normalizeSqueezeTheme(raw: string | null | undefined): SqueezeTheme {
   return raw === "whale" ? "whale" : "frog";
 }
 
-export function frogSqueezeFrameUrl(theme: FrogSqueezeTheme, index: number): string {
-  const pack = FROG_SQUEEZE_THEME_PACKS[theme];
+export function squeezeFrameUrl(theme: SqueezeTheme, index: number): string {
+  const pack = MIOGAMES_SQUEEZE_THEME_PACKS[theme];
   const n = String(Math.max(0, Math.min(pack.frameCount - 1, index)) + 1).padStart(
     pack.framePad,
     "0",
@@ -78,9 +78,9 @@ export function frogSqueezeFrameUrl(theme: FrogSqueezeTheme, index: number): str
   return `${pack.dir}/frame-${n}.webp`;
 }
 
-/** Frog status, rewards, gifts — keep status tiers in sync with backend. */
+/** Miogames status, rewards, gifts — keep status tiers in sync with backend. */
 
-export interface FrogStatus {
+export interface MiogamesStatus {
   id: string;
   title: string;
   description: string;
@@ -91,18 +91,18 @@ export interface FrogStatus {
   progress: number;
 }
 
-export interface FrogScore {
+export interface MiogamesScore {
   press_count: number;
   hold_ms: number;
   score: number;
   rank: number | null;
-  status: FrogStatus;
+  status: MiogamesStatus;
   referral_code?: string | null;
-  frog_credits_earned?: number;
+  miogames_credits_earned?: number;
   credits_balance?: number | null;
 }
 
-export interface FrogLeaderboardEntry {
+export interface MiogamesLeaderboardEntry {
   rank: number;
   user_id: number;
   display_name: string;
@@ -110,21 +110,21 @@ export interface FrogLeaderboardEntry {
   press_count: number;
   hold_ms: number;
   score: number;
-  status: FrogStatus;
+  status: MiogamesStatus;
   is_me: boolean;
   contribution_pct?: number | null;
   estimated_share?: number | null;
 }
 
-export interface FrogLeaderboard {
+export interface MiogamesLeaderboard {
   sort: string;
-  entries: FrogLeaderboardEntry[];
-  me: FrogScore | null;
+  entries: MiogamesLeaderboardEntry[];
+  me: MiogamesScore | null;
   global_press_count: number;
   global_hold_ms: number;
 }
 
-export interface FrogGift {
+export interface MiogamesGift {
   id?: number | null;
   client_id: string;
   title: string;
@@ -134,7 +134,7 @@ export interface FrogGift {
   created_at?: string | null;
 }
 
-export interface FrogFriends {
+export interface MiogamesFriends {
   referral_code: string;
   referral_percent: number;
   partner_referral_percent?: number;
@@ -143,23 +143,23 @@ export interface FrogFriends {
     display_name: string;
     press_count: number;
     hold_ms: number;
-    frog_credits_earned: number;
+    miogames_credits_earned: number;
     score: number;
-    status: FrogStatus;
+    status: MiogamesStatus;
   }>;
   total_referral_credits: number;
 }
 
 /** Tunables for client-side farming (backend caps still apply). */
 /** 1 credit = 5 minutes of total hold (can be split across sessions). */
-export const FROG_CREDIT_EVERY_MS = 5 * 60 * 1000;
-export const FROG_GIFT_EVERY_MS = 7000;
-export const FROG_SUPPORT_EVERY_MS = 2200;
-export const FROG_SIGNIFICANT_HOLD_MS = 1800;
-export const FROG_REF_STORAGE_KEY = "miogames-frog-ref-v1";
+export const MIOGAMES_CREDIT_EVERY_MS = 5 * 60 * 1000;
+export const MIOGAMES_GIFT_EVERY_MS = 7000;
+export const MIOGAMES_SUPPORT_EVERY_MS = 2200;
+export const MIOGAMES_SIGNIFICANT_HOLD_MS = 1800;
+export const MIOGAMES_REF_STORAGE_KEY = "miogames-ref-v1";
 
-const LIFETIME_KEY = "miogames-frog-lifetime-v1";
-const REWARDS_KEY = "miogames-frog-rewards-v1";
+const LIFETIME_KEY = "miogames-lifetime-v1";
+const REWARDS_KEY = "miogames-rewards-v1";
 
 type StoredLifetime = { press_count: number; hold_ms: number };
 export type StoredRewards = {
@@ -167,10 +167,10 @@ export type StoredRewards = {
   /** How many hold-based credits already minted (pending + previously synced). */
   credits_issued: number;
   credit_rate_ms: number;
-  gifts: FrogGift[];
+  gifts: MiogamesGift[];
 };
 
-export const FROG_SUPPORT_MESSAGES = [
+export const MIOGAMES_SUPPORT_MESSAGES = [
   "Дыши — ты справляешься",
   "Ещё чуть-чуть, молодец",
   "Стресс уходит вместе с воздухом",
@@ -184,7 +184,7 @@ export const FROG_SUPPORT_MESSAGES = [
 ];
 
 /** Quick replies for frog chat — support / «держим» vibe. */
-export const FROG_CHAT_QUICK_REPLIES = [
+export const MIOGAMES_CHAT_QUICK_REPLIES = [
   "Держим! 💪",
   "Не отпускай",
   "Ещё чуть-чуть",
@@ -195,7 +195,7 @@ export const FROG_CHAT_QUICK_REPLIES = [
   "Ты справляешься",
 ];
 
-const GIFT_POOL: Array<Omit<FrogGift, "client_id">> = [
+const GIFT_POOL: Array<Omit<MiogamesGift, "client_id">> = [
   {
     title: "Скидка 5% на заказ",
     partner: "Ozon",
@@ -228,7 +228,7 @@ const GIFT_POOL: Array<Omit<FrogGift, "client_id">> = [
   },
 ];
 
-export function computeFrogScore(pressCount: number, holdMs: number): number {
+export function computeMiogamesScore(pressCount: number, holdMs: number): number {
   const presses = Math.max(0, Math.floor(pressCount));
   const holdSeconds = Math.max(0, Math.floor(holdMs)) / 1000;
   return presses + Math.floor(holdSeconds / 2);
@@ -244,7 +244,7 @@ const TIERS: Array<{ id: string; title: string; description: string; min_score: 
   { id: "overlord", title: "Верховный скваш", description: "Лягушка признала хозяина", min_score: 5000 },
 ];
 
-export function resolveFrogStatus(score: number): FrogStatus {
+export function resolveMiogamesStatus(score: number): MiogamesStatus {
   const s = Math.max(0, Math.floor(score));
   let current = TIERS[0];
   let next: (typeof TIERS)[number] | null = null;
@@ -270,7 +270,7 @@ export function resolveFrogStatus(score: number): FrogStatus {
   };
 }
 
-export function loadFrogLifetime(): StoredLifetime {
+export function loadMiogamesLifetime(): StoredLifetime {
   try {
     const raw = localStorage.getItem(LIFETIME_KEY);
     if (!raw) return { press_count: 0, hold_ms: 0 };
@@ -284,7 +284,7 @@ export function loadFrogLifetime(): StoredLifetime {
   }
 }
 
-export function saveFrogLifetime(pressCount: number, holdMs: number): void {
+export function saveMiogamesLifetime(pressCount: number, holdMs: number): void {
   try {
     localStorage.setItem(
       LIFETIME_KEY,
@@ -298,15 +298,15 @@ export function saveFrogLifetime(pressCount: number, holdMs: number): void {
   }
 }
 
-export function loadFrogRewards(holdMs = 0): StoredRewards {
+export function loadMiogamesRewards(holdMs = 0): StoredRewards {
   try {
     const raw = localStorage.getItem(REWARDS_KEY);
     if (!raw) {
-      const baseline = Math.floor(Math.max(0, holdMs) / FROG_CREDIT_EVERY_MS);
+      const baseline = Math.floor(Math.max(0, holdMs) / MIOGAMES_CREDIT_EVERY_MS);
       return {
         pending_credits: 0,
         credits_issued: baseline,
-        credit_rate_ms: FROG_CREDIT_EVERY_MS,
+        credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
         gifts: [],
       };
     }
@@ -329,34 +329,34 @@ export function loadFrogRewards(holdMs = 0): StoredRewards {
     let issued = Math.max(0, Math.floor(Number(parsed.credits_issued) || 0));
 
     // Rate changed (e.g. 2.5s → 5min): rebaseline so old hold doesn't dump credits.
-    if (rate !== FROG_CREDIT_EVERY_MS) {
-      issued = Math.floor(Math.max(0, holdMs) / FROG_CREDIT_EVERY_MS);
+    if (rate !== MIOGAMES_CREDIT_EVERY_MS) {
+      issued = Math.floor(Math.max(0, holdMs) / MIOGAMES_CREDIT_EVERY_MS);
     }
 
     return {
       pending_credits: pending,
       credits_issued: issued,
-      credit_rate_ms: FROG_CREDIT_EVERY_MS,
+      credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
       gifts: normalizedGifts,
     };
   } catch {
     return {
       pending_credits: 0,
-      credits_issued: Math.floor(Math.max(0, holdMs) / FROG_CREDIT_EVERY_MS),
-      credit_rate_ms: FROG_CREDIT_EVERY_MS,
+      credits_issued: Math.floor(Math.max(0, holdMs) / MIOGAMES_CREDIT_EVERY_MS),
+      credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
       gifts: [],
     };
   }
 }
 
-export function saveFrogRewards(rewards: StoredRewards): void {
+export function saveMiogamesRewards(rewards: StoredRewards): void {
   try {
     localStorage.setItem(
       REWARDS_KEY,
       JSON.stringify({
         pending_credits: Math.max(0, Math.floor(rewards.pending_credits)),
         credits_issued: Math.max(0, Math.floor(rewards.credits_issued)),
-        credit_rate_ms: FROG_CREDIT_EVERY_MS,
+        credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
         gifts: rewards.gifts.slice(0, 100),
       }),
     );
@@ -366,28 +366,28 @@ export function saveFrogRewards(rewards: StoredRewards): void {
 }
 
 /** Credits earned from total hold time (1 per 5 minutes, sessions can be split). */
-export function frogCreditsFromHold(holdMs: number): number {
-  return Math.floor(Math.max(0, holdMs) / FROG_CREDIT_EVERY_MS);
+export function miogamesCreditsFromHold(holdMs: number): number {
+  return Math.floor(Math.max(0, holdMs) / MIOGAMES_CREDIT_EVERY_MS);
 }
 
-export function frogCreditRemainMs(holdMs: number): number {
-  const into = Math.max(0, Math.floor(holdMs)) % FROG_CREDIT_EVERY_MS;
-  return FROG_CREDIT_EVERY_MS - into;
+export function miogamesCreditRemainMs(holdMs: number): number {
+  const into = Math.max(0, Math.floor(holdMs)) % MIOGAMES_CREDIT_EVERY_MS;
+  return MIOGAMES_CREDIT_EVERY_MS - into;
 }
 
-export function rememberFrogRef(code: string | null | undefined): void {
+export function rememberMiogamesRef(code: string | null | undefined): void {
   const cleaned = (code || "").trim().toLowerCase();
   if (!cleaned) return;
   try {
-    sessionStorage.setItem(FROG_REF_STORAGE_KEY, cleaned);
+    sessionStorage.setItem(MIOGAMES_REF_STORAGE_KEY, cleaned);
   } catch {
     /* ignore */
   }
 }
 
-export function readFrogRef(): string | null {
+export function readMiogamesRef(): string | null {
   try {
-    const fromSession = sessionStorage.getItem(FROG_REF_STORAGE_KEY);
+    const fromSession = sessionStorage.getItem(MIOGAMES_REF_STORAGE_KEY);
     if (fromSession) return fromSession;
   } catch {
     /* ignore */
@@ -395,7 +395,7 @@ export function readFrogRef(): string | null {
   try {
     const fromUrl = new URLSearchParams(window.location.search).get("ref");
     if (fromUrl) {
-      rememberFrogRef(fromUrl);
+      rememberMiogamesRef(fromUrl);
       return fromUrl.trim().toLowerCase();
     }
   } catch {
@@ -408,7 +408,7 @@ export function makeGiftClientId(): string {
   return `g_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function rollFrogGift(): FrogGift {
+export function rollMiogamesGift(): MiogamesGift {
   const template = GIFT_POOL[Math.floor(Math.random() * GIFT_POOL.length)];
   return {
     client_id: makeGiftClientId(),
@@ -438,7 +438,7 @@ export function formatHold(ms: number): string {
 /** G1 drain_only: R = (F−G) / (D_sec × H). H default 0.2. */
 export const DEFAULT_DRAIN_DENSITY = 0.2;
 
-export type FrogDrainMetrics = {
+export type MiogamesDrainMetrics = {
   pumpable: number;
   drainPerHoldSec: number;
   drainPerHoldMin: number;
@@ -482,7 +482,7 @@ export function computeDrainMetrics(opts: {
   density?: number;
   /** Simultaneous non-stop pressers for wall-clock / share preview. */
   pressers?: number;
-}): FrogDrainMetrics {
+}): MiogamesDrainMetrics {
   const fund = Math.max(0, Math.floor(opts.poolSize));
   const floor = Math.max(0, Math.min(fund, Math.floor(opts.guaranteed)));
   const pumpable = Math.max(0, fund - floor);
@@ -726,7 +726,7 @@ export const TG_MINIAPP_SHORT_NAME = "Miogames";
 export const TG_MINIAPP_URL = `https://t.me/${TG_BOT_USERNAME}/${TG_MINIAPP_SHORT_NAME}`;
 
 /** Pack slug (+ optional ref) into Telegram startapp (A–Z a–z 0–9 _ -, ≤64). */
-export function encodeFrogStartapp(
+export function encodeMiogamesStartapp(
   slug?: string | null,
   referralCode?: string | null,
 ): string {
@@ -746,7 +746,7 @@ export function encodeFrogStartapp(
   return "";
 }
 
-export function parseFrogStartapp(param: string | null | undefined): {
+export function parseMiogamesStartapp(param: string | null | undefined): {
   slug: string | null;
   ref: string | null;
 } {
@@ -767,7 +767,7 @@ export function parseFrogStartapp(param: string | null | undefined): {
 }
 
 /** Read Telegram Direct Link start_param from WebApp / launch hash / query. */
-export function readTelegramFrogStartParam(): string | null {
+export function readTelegramMiogamesStartParam(): string | null {
   if (typeof window === "undefined") return null;
   try {
     const fromWa = window.Telegram?.WebApp?.initDataUnsafe?.start_param?.trim();
@@ -797,13 +797,13 @@ export function readTelegramFrogStartParam(): string | null {
  * Apply Direct Link startapp once: remember ref, rewrite `/` → `/{slug}`.
  * Returns the slug to open, if any.
  */
-export function applyTelegramFrogStartParam(): string | null {
-  const { slug, ref } = parseFrogStartapp(readTelegramFrogStartParam());
-  if (ref) rememberFrogRef(ref);
+export function applyTelegramMiogamesStartParam(): string | null {
+  const { slug, ref } = parseMiogamesStartapp(readTelegramMiogamesStartParam());
+  if (ref) rememberMiogamesRef(ref);
   if (!slug || typeof window === "undefined") return slug;
   try {
     const path = normalizePathForStartapp(window.location.pathname);
-    if (path === "/" || path === FROG_GAME_PATH) {
+    if (path === "/" || path === MIOGAMES_GAME_PATH) {
       const next = `/${encodeURIComponent(slug)}`;
       window.history.replaceState({}, "", `${next}${window.location.search}${window.location.hash}`);
     }
@@ -818,7 +818,7 @@ function normalizePathForStartapp(pathname: string): string {
   return pathname.replace(/\/+$/, "") || "/";
 }
 
-export function frogShareUrl(
+export function miogamesShareUrl(
   referralCode: string | null | undefined,
   userId?: number | null,
 ): string {
@@ -831,23 +831,23 @@ export function frogShareUrl(
       ? `${origin}/u/${id}?ref=${encodeURIComponent(code)}`
       : `${origin}/u/${id}`;
   }
-  const startapp = encodeFrogStartapp(FROG_GAME_SLUG, referralCode);
+  const startapp = encodeMiogamesStartapp(MIOGAMES_GAME_SLUG, referralCode);
   return startapp ? `${TG_MINIAPP_URL}?startapp=${startapp}` : TG_MINIAPP_URL;
 }
 
 /** Invite link to a specific contest (Telegram Mini App Direct Link). */
-export function frogGameShareUrl(
+export function miogamesGameShareUrl(
   slug: string | null | undefined,
   referralCode?: string | null,
 ): string {
-  const startapp = encodeFrogStartapp(slug || FROG_GAME_SLUG, referralCode);
+  const startapp = encodeMiogamesStartapp(slug || MIOGAMES_GAME_SLUG, referralCode);
   return startapp ? `${TG_MINIAPP_URL}?startapp=${startapp}` : TG_MINIAPP_URL;
 }
 
-const SESSION_KEY = "miogames-frog-session-v1";
-const ENTRY_SEEN_PREFIX = "miogames-frog-entry-seen-v1:";
+const SESSION_KEY = "miogames-session-v1";
+const ENTRY_SEEN_PREFIX = "miogames-entry-seen-v1:";
 
-export function getFrogSessionKey(): string {
+export function getMiogamesSessionKey(): string {
   try {
     const existing = localStorage.getItem(SESSION_KEY);
     if (existing && existing.length >= 8) return existing;
@@ -859,7 +859,7 @@ export function getFrogSessionKey(): string {
   }
 }
 
-export function hasSeenFrogEntry(slug: string): boolean {
+export function hasSeenMiogamesEntry(slug: string): boolean {
   const key = (slug || "").trim().toLowerCase();
   if (!key) return false;
   try {
@@ -869,7 +869,7 @@ export function hasSeenFrogEntry(slug: string): boolean {
   }
 }
 
-export function markFrogEntrySeen(slug: string): void {
+export function markMiogamesEntrySeen(slug: string): void {
   const key = (slug || "").trim().toLowerCase();
   if (!key) return;
   try {

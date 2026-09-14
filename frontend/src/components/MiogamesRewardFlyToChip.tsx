@@ -1,13 +1,13 @@
 import { useRef, type RefObject } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { createFrogCoinParticle } from "./frogCoinParticle";
+import { createFrogCoinParticle } from "./miogamesCoinParticle";
 
 gsap.registerPlugin(useGSAP);
 
 type Point = { x: number; y: number };
 
-export type FrogRewardFlyBurst = {
+export type MiogamesRewardFlyBurst = {
   key: number;
   type: "credit" | "gift";
   count?: number;
@@ -26,14 +26,14 @@ function centerInRoot(el: HTMLElement, root: HTMLElement): Point {
  * One-shot: reward emojis fly from the frog scene into a top/actions chip,
  * then the chip pops.
  */
-export function FrogRewardFlyToChip({
+export function MiogamesRewardFlyToChip({
   burst,
   targetRef,
   sourceRef,
   onDone,
   coinSrc,
 }: {
-  burst: FrogRewardFlyBurst | null;
+  burst: MiogamesRewardFlyBurst | null;
   targetRef: RefObject<HTMLElement | null>;
   sourceRef?: RefObject<HTMLElement | null>;
   onDone?: () => void;
@@ -99,12 +99,12 @@ export function FrogRewardFlyToChip({
         const node = isGift
           ? (() => {
               const el = document.createElement("span");
-              el.className = "frog-reward-fly-particle is-emoji";
+              el.className = "miogames-reward-fly-particle is-emoji";
               el.setAttribute("aria-hidden", "true");
               el.textContent = "🎁";
               return el;
             })()
-          : createFrogCoinParticle({ coinSrc, coinEmoji: "🪙" }, "frog-reward-fly-particle");
+          : createFrogCoinParticle({ coinSrc, coinEmoji: "🪙" }, "miogames-reward-fly-particle");
         root.appendChild(node);
         nodes.push(node);
 
@@ -178,5 +178,5 @@ export function FrogRewardFlyToChip({
   );
 
   if (!burst) return null;
-  return <div ref={rootRef} className="frog-reward-fly" aria-hidden />;
+  return <div ref={rootRef} className="miogames-reward-fly" aria-hidden />;
 }

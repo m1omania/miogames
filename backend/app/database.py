@@ -1,4 +1,4 @@
-"""SQLite/Postgres bootstrap for Miogames (frog contests only)."""
+"""SQLite/Postgres bootstrap for Miogames (contests only)."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ _USER_EXTRA_COLUMNS = {
     "deleted_at": "DATETIME",
 }
 
-_FROG_PARTNER_EXTRA_COLUMNS = {
+_MIOGAMES_PARTNER_EXTRA_COLUMNS = {
     "theme": "VARCHAR(16) DEFAULT 'frog'",
     "logo_url": "VARCHAR(1024)",
     "guaranteed_amount": "INTEGER DEFAULT 0",
@@ -70,13 +70,13 @@ _FROG_PARTNER_EXTRA_COLUMNS = {
     "settled_at": "DATETIME",
 }
 
-_FROG_PARTNER_STAT_EXTRA = {
+_MIOGAMES_PARTNER_STAT_EXTRA = {
     "entered": "INTEGER DEFAULT 0",
     "payout_credits": "INTEGER DEFAULT 0",
     "paid_out": "INTEGER DEFAULT 0",
 }
 
-_FROG_NOTIFY_EXTRA = {
+_MIOGAMES_NOTIFY_EXTRA = {
     "last_sos_at": "DATETIME",
     "last_reminder_at": "DATETIME",
     "last_progress_day": "INTEGER DEFAULT 0",
@@ -131,9 +131,9 @@ def _ensure_columns(conn, table: str, columns: dict[str, str]) -> None:
 def _ensure_sqlite_columns() -> None:
     with engine.begin() as conn:
         _ensure_columns(conn, "users", _USER_EXTRA_COLUMNS)
-        _ensure_columns(conn, "frog_partners", _FROG_PARTNER_EXTRA_COLUMNS)
-        _ensure_columns(conn, "frog_partner_stats", _FROG_PARTNER_STAT_EXTRA)
-        _ensure_columns(conn, "frog_partner_notify_subs", _FROG_NOTIFY_EXTRA)
+        _ensure_columns(conn, "miogames_partners", _MIOGAMES_PARTNER_EXTRA_COLUMNS)
+        _ensure_columns(conn, "miogames_partner_stats", _MIOGAMES_PARTNER_STAT_EXTRA)
+        _ensure_columns(conn, "miogames_partner_notify_subs", _MIOGAMES_NOTIFY_EXTRA)
 
 
 def _ensure_admins(db: Session) -> None:
@@ -169,10 +169,10 @@ def init_db() -> None:
     try:
         _ensure_admins(db)
         try:
-            from app.services.frog_bots import ensure_frog_bots
+            from app.services.miogames_bots import ensure_miogames_bots
 
-            ensure_frog_bots(db)
+            ensure_miogames_bots(db)
         except Exception:
-            logger.exception("Frog bot seed failed during init_db")
+            logger.exception("Miogames bot seed failed during init_db")
     finally:
         db.close()

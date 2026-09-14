@@ -5,7 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 
-class FrogStatusOut(BaseModel):
+class MiogamesStatusOut(BaseModel):
     id: str
     title: str
     description: str
@@ -16,7 +16,7 @@ class FrogStatusOut(BaseModel):
     progress: float = Field(ge=0, le=1)
 
 
-class FrogGiftIn(BaseModel):
+class MiogamesGiftIn(BaseModel):
     client_id: str = Field(min_length=4, max_length=64)
     title: str = Field(min_length=1, max_length=200)
     partner: str = Field(default="", max_length=64)
@@ -24,7 +24,7 @@ class FrogGiftIn(BaseModel):
     kind: str = Field(default="promo", max_length=32)
 
 
-class FrogGiftOut(BaseModel):
+class MiogamesGiftOut(BaseModel):
     id: int | None = None
     client_id: str
     title: str
@@ -34,27 +34,27 @@ class FrogGiftOut(BaseModel):
     created_at: datetime | None = None
 
 
-class FrogScoreOut(BaseModel):
+class MiogamesScoreOut(BaseModel):
     press_count: int
     hold_ms: int
     score: int
     rank: int | None = None
-    status: FrogStatusOut
+    status: MiogamesStatusOut
     referral_code: str | None = None
-    frog_credits_earned: int = 0
+    miogames_credits_earned: int = 0
     credits_balance: int | None = None
 
 
-class FrogSyncIn(BaseModel):
+class MiogamesSyncIn(BaseModel):
     presses_added: int = Field(default=0, ge=0, le=2_000)
     hold_ms_added: int = Field(default=0, ge=0, le=3_600_000)
     credits_added: int = Field(default=0, ge=0, le=200)
-    gifts: list[FrogGiftIn] = Field(default_factory=list, max_length=50)
+    gifts: list[MiogamesGiftIn] = Field(default_factory=list, max_length=50)
     ref_code: str | None = Field(default=None, max_length=32)
     partner_slug: str | None = Field(default=None, max_length=80)
 
 
-class FrogLeaderboardEntryOut(BaseModel):
+class MiogamesLeaderboardEntryOut(BaseModel):
     rank: int
     user_id: int
     display_name: str
@@ -62,40 +62,40 @@ class FrogLeaderboardEntryOut(BaseModel):
     press_count: int
     hold_ms: int
     score: int
-    status: FrogStatusOut
+    status: MiogamesStatusOut
     is_me: bool = False
     # Partner game board: hold share of total + estimated/settled credit reward
     contribution_pct: float | None = None
     estimated_share: float | None = None
 
 
-class FrogLeaderboardOut(BaseModel):
+class MiogamesLeaderboardOut(BaseModel):
     sort: str
-    entries: list[FrogLeaderboardEntryOut]
-    me: FrogScoreOut | None = None
+    entries: list[MiogamesLeaderboardEntryOut]
+    me: MiogamesScoreOut | None = None
     global_press_count: int
     global_hold_ms: int
 
 
-class FrogFriendOut(BaseModel):
+class MiogamesFriendOut(BaseModel):
     user_id: int
     display_name: str
     press_count: int
     hold_ms: int
-    frog_credits_earned: int
+    miogames_credits_earned: int
     score: int
-    status: FrogStatusOut
+    status: MiogamesStatusOut
 
 
-class FrogFriendsOut(BaseModel):
+class MiogamesFriendsOut(BaseModel):
     referral_code: str
     referral_percent: int
     partner_referral_percent: int = 5
-    friends: list[FrogFriendOut]
+    friends: list[MiogamesFriendOut]
     total_referral_credits: int
 
 
-class FrogPulseIn(BaseModel):
+class MiogamesPulseIn(BaseModel):
     session_key: str = Field(min_length=4, max_length=64)
     pressing: bool = False
     hold_delta_ms: int = Field(default=0, ge=0, le=10_000)
@@ -105,7 +105,7 @@ class FrogPulseIn(BaseModel):
     pointer_y: float | None = Field(default=None, ge=0, le=1)
 
 
-class FrogPresserOut(BaseModel):
+class MiogamesPresserOut(BaseModel):
     session_key: str
     user_id: int | None = None
     display_name: str
@@ -117,18 +117,18 @@ class FrogPresserOut(BaseModel):
     pointer_y: float | None = None
 
 
-class FrogParticipantOut(BaseModel):
+class MiogamesParticipantOut(BaseModel):
     user_id: int
     display_name: str
     photo_url: str | None = None
     is_me: bool = False
 
 
-class FrogLiveOut(BaseModel):
+class MiogamesLiveOut(BaseModel):
     week_key: str
     pool_value: float
     pressers_count: int
-    pressers: list[FrogPresserOut]
+    pressers: list[MiogamesPresserOut]
     grow_per_presser_per_sec: float
     deflate_per_sec: float
     week_ends_at: datetime
@@ -137,13 +137,13 @@ class FrogLiveOut(BaseModel):
     eligible_for_payout: bool = False
 
 
-class FrogChatPostIn(BaseModel):
+class MiogamesChatPostIn(BaseModel):
     text: str = Field(min_length=1, max_length=400)
     session_key: str | None = Field(default=None, max_length=64)
     display_name: str | None = Field(default=None, max_length=80)
 
 
-class FrogChatMessageOut(BaseModel):
+class MiogamesChatMessageOut(BaseModel):
     id: int
     user_id: int | None = None
     display_name: str
@@ -154,19 +154,19 @@ class FrogChatMessageOut(BaseModel):
     photo_url: str | None = None
 
 
-class FrogChatLikeIn(BaseModel):
+class MiogamesChatLikeIn(BaseModel):
     session_key: str | None = Field(default=None, max_length=64)
 
 
-class FrogPartnerSlugCheckOut(BaseModel):
+class MiogamesPartnerSlugCheckOut(BaseModel):
     slug: str
     available: bool
 
 
-FROG_PARTNER_THEMES = ("frog", "whale")
+MIOGAMES_PARTNER_THEMES = ("frog", "whale")
 
 
-class FrogPartnerCreateIn(BaseModel):
+class MiogamesPartnerCreateIn(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     description: str = Field(default="", max_length=1000)
     theme: str = Field(default="frog", max_length=16)
@@ -181,14 +181,14 @@ class FrogPartnerCreateIn(BaseModel):
     ref_code: str | None = Field(default=None, max_length=32)
 
 
-class FrogPartnerUpdateIn(BaseModel):
+class MiogamesPartnerUpdateIn(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=120)
     description: str | None = Field(default=None, max_length=1000)
     duration_days: int | None = Field(default=None, ge=1, le=90)
     entry_fee: int | None = Field(default=None, ge=0, le=100_000)
 
 
-class FrogPartnerOut(BaseModel):
+class MiogamesPartnerOut(BaseModel):
     id: int
     name: str
     slug: str
@@ -211,7 +211,7 @@ class FrogPartnerOut(BaseModel):
     referral_bonus_credits: int = 0
 
 
-class FrogPartnerEnterOut(BaseModel):
+class MiogamesPartnerEnterOut(BaseModel):
     entered: bool = True
     entry_fee: int = 0
     charged: int = 0
@@ -219,24 +219,24 @@ class FrogPartnerEnterOut(BaseModel):
     pool_value: float
 
 
-class FrogPartnerPayoutOut(BaseModel):
+class MiogamesPartnerPayoutOut(BaseModel):
     user_id: int
     display_name: str
     payout_credits: int
     is_me: bool = False
 
 
-class FrogPartnerLiveOut(BaseModel):
-    partner: FrogPartnerOut
+class MiogamesPartnerLiveOut(BaseModel):
+    partner: MiogamesPartnerOut
     pool_value: float
     pool_size: int
     guaranteed_amount: int
     guaranteed_unlocked: bool = False
     entry_fee: int = 0
     pressers_count: int
-    pressers: list[FrogPresserOut]
+    pressers: list[MiogamesPresserOut]
     participants_count: int = 0
-    participants: list[FrogParticipantOut] = []
+    participants: list[MiogamesParticipantOut] = []
     grow_per_presser_per_sec: float
     deflate_per_sec: float
     ends_at: datetime
@@ -255,32 +255,32 @@ class FrogPartnerLiveOut(BaseModel):
     sos_available_in_sec: int = 0
     contribution_pct: float | None = None
     status: str
-    payouts: list[FrogPartnerPayoutOut] = []
+    payouts: list[MiogamesPartnerPayoutOut] = []
 
 
-class FrogPartnerNotifyIn(BaseModel):
+class MiogamesPartnerNotifyIn(BaseModel):
     enabled: bool
 
 
-class FrogPartnerNotifyOut(BaseModel):
+class MiogamesPartnerNotifyOut(BaseModel):
     enabled: bool
     sos_available_in_sec: int = 0
 
 
-class FrogPartnerSosIn(BaseModel):
+class MiogamesPartnerSosIn(BaseModel):
     session_key: str = Field(default="", max_length=64)
 
 
-class FrogPartnerSosOut(BaseModel):
+class MiogamesPartnerSosOut(BaseModel):
     ok: bool = True
     notified: int = 0
     sos_available_in_sec: int = 0
     notify_enabled: bool = True
-    chat: FrogChatMessageOut | None = None
+    chat: MiogamesChatMessageOut | None = None
     bots_invited: int = 0
 
 
-class FrogPartnerPlayerOut(BaseModel):
+class MiogamesPartnerPlayerOut(BaseModel):
     user_id: int
     display_name: str
     photo_url: str | None = None
@@ -292,9 +292,9 @@ class FrogPartnerPlayerOut(BaseModel):
     profile_path: str
 
 
-class FrogPartnerPlayersOut(BaseModel):
+class MiogamesPartnerPlayersOut(BaseModel):
     partner_slug: str
     partner_name: str
     status: str
-    players: list[FrogPartnerPlayerOut]
+    players: list[MiogamesPartnerPlayerOut]
     players_count: int

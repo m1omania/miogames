@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import {
   emojiToStickerDataUrl,
-  FROG_STICKER_OUTLINE_RATIO,
-  FROG_STICKER_PAPER_RATIO,
-} from "../lib/frogStickerEmoji";
+  MIOGAMES_STICKER_OUTLINE_RATIO,
+  MIOGAMES_STICKER_PAPER_RATIO,
+} from "../lib/miogamesStickerEmoji";
 
 type Props = {
   emoji: string;
@@ -13,7 +13,7 @@ type Props = {
 };
 
 /** Status-bubble emoji with die-cut contour border (not a circle badge). */
-export function FrogStickerEmoji({ emoji, outlineColor, className }: Props) {
+export function MiogamesStickerEmoji({ emoji, outlineColor, className }: Props) {
   const [src, setSrc] = useState<string | null>(null);
 
   useEffect(() => {
@@ -26,8 +26,8 @@ export function FrogStickerEmoji({ emoji, outlineColor, className }: Props) {
     void emojiToStickerDataUrl(glyph, {
       size: 128,
       outlineColor: outlineColor || "#ffffff",
-      paperRatio: FROG_STICKER_PAPER_RATIO,
-      outlineRatio: FROG_STICKER_OUTLINE_RATIO,
+      paperRatio: MIOGAMES_STICKER_PAPER_RATIO,
+      outlineRatio: MIOGAMES_STICKER_OUTLINE_RATIO,
     }).then((url) => {
       if (!cancelled) setSrc(url || null);
     });

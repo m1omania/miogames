@@ -57,13 +57,13 @@ async def start_background_services(settings: Settings | None = None) -> None:
         logger.info("Background services: worker disabled on this process")
         return
 
-    from app.services.frog_bot_worker import start_frog_bot_worker
-    from app.services.frog_campaign_notifier import start_frog_campaign_notifier
+    from app.services.miogames_bot_worker import start_miogames_bot_worker
+    from app.services.miogames_campaign_notifier import start_miogames_campaign_notifier
     from app.services.telegram_poller import start_telegram_poller
 
     start_telegram_poller()
-    start_frog_campaign_notifier()
-    await start_frog_bot_worker()
+    start_miogames_campaign_notifier()
+    await start_miogames_bot_worker()
     logger.info("Background services: worker started")
 
 
@@ -72,11 +72,11 @@ async def stop_background_services() -> None:
     if not runs_worker_background():
         return
 
-    from app.services.frog_bot_worker import stop_frog_bot_worker
-    from app.services.frog_campaign_notifier import stop_frog_campaign_notifier
+    from app.services.miogames_bot_worker import stop_miogames_bot_worker
+    from app.services.miogames_campaign_notifier import stop_miogames_campaign_notifier
     from app.services.telegram_poller import stop_telegram_poller
 
-    await stop_frog_bot_worker()
-    await stop_frog_campaign_notifier()
+    await stop_miogames_bot_worker()
+    await stop_miogames_campaign_notifier()
     await stop_telegram_poller()
     logger.info("Background services: worker stopped")

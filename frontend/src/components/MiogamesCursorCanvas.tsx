@@ -4,9 +4,9 @@ import {
   useImperativeHandle,
   useRef,
 } from "react";
-import { formatCreditsExact, formatHold } from "../lib/frog";
+import { formatCreditsExact, formatHold } from "../lib/miogames";
 
-export type FrogCursorPeerInput = {
+export type MiogamesCursorPeerInput = {
   key: string;
   name: string;
   photoUrl?: string | null;
@@ -16,9 +16,9 @@ export type FrogCursorPeerInput = {
   y: number;
 };
 
-export type FrogCursorCanvasHandle = {
+export type MiogamesCursorCanvasHandle = {
   /** Push latest peer samples (normalized 0..1). Canvas predicts + damps between pulses. */
-  setPeers: (peers: FrogCursorPeerInput[]) => void;
+  setPeers: (peers: MiogamesCursorPeerInput[]) => void;
   /** Local finger for combo links; null when not pressing. */
   setLocal: (pos: { x: number; y: number } | null, pressing: boolean) => void;
   /**
@@ -213,12 +213,12 @@ function drawAmountChip(
  * Canvas2D presence layer: one surface for many peer chips (avatar + share + hold).
  * Combo: latch by pressing on a peer chip (not proximity).
  */
-export const FrogCursorCanvas = forwardRef<
-  FrogCursorCanvasHandle,
+export const MiogamesCursorCanvas = forwardRef<
+  MiogamesCursorCanvasHandle,
   {
     onComboChange?: (combo: { sig: string; mult: number }) => void;
   }
->(function FrogCursorCanvas({ onComboChange }, ref) {
+>(function MiogamesCursorCanvas({ onComboChange }, ref) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const peersRef = useRef<Map<string, PeerDraw>>(new Map());
   const avatarCacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
@@ -555,5 +555,5 @@ export const FrogCursorCanvas = forwardRef<
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="frog-cursor-canvas" aria-hidden />;
+  return <canvas ref={canvasRef} className="miogames-cursor-canvas" aria-hidden />;
 });

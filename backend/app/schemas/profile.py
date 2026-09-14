@@ -29,8 +29,8 @@ class PublicProfileOut(BaseModel):
     is_owner: bool = False
     is_admin_viewer: bool = False
     is_bot: bool = False
-    frog_press_count: int = 0
-    frog_hold_ms: int = 0
-    frog_credits_earned: int = 0
-    frog_status_title: Optional[str] = None
+    miogames_press_count: int = 0
+    miogames_hold_ms: int = 0
+    miogames_credits_earned: int = 0
+    miogames_status_title: Optional[str] = None
     watches: list[PublicWatchOut] = []

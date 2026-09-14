@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getTelegramDiagnostics, maximizeTelegramViewport, getTelegramWebApp } from "../lib/telegram";
 
 /** Open any frog URL with `?tgdebug=1` inside Telegram to inspect Mini App bridge. */
-export function FrogTelegramDebug() {
+export function MiogamesTelegramDebug() {
   const enabled =
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).get("tgdebug") === "1";
@@ -19,7 +19,7 @@ export function FrogTelegramDebug() {
   if (!enabled || !info) return null;
 
   return (
-    <div className="frog-tg-debug" role="status">
+    <div className="miogames-tg-debug" role="status">
       <strong>TG debug</strong>
       <div>miniApp: {info.miniApp ? "yes" : "NO"}</div>
       <div>bridge: {info.bridge ? "yes" : "NO"}</div>
@@ -34,7 +34,7 @@ export function FrogTelegramDebug() {
       <div>start: {info.startParam || "—"}</div>
       <button
         type="button"
-        className="frog-tg-debug-btn"
+        className="miogames-tg-debug-btn"
         onClick={() => {
           maximizeTelegramViewport(getTelegramWebApp());
           const haptic = getTelegramWebApp()?.HapticFeedback;

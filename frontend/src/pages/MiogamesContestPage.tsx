@@ -9,130 +9,130 @@ import {
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import {
-  FrogCursorCanvas,
-  type FrogCursorCanvasHandle,
-} from "../components/FrogCursorCanvas";
+  MiogamesCursorCanvas,
+  type MiogamesCursorCanvasHandle,
+} from "../components/MiogamesCursorCanvas";
 import {
-  listFrogPartners,
-  fetchFrogChat,
-  fetchFrogFriends,
-  fetchFrogGifts,
-  fetchFrogLeaderboard,
-  fetchFrogPartner,
-  fetchFrogPartnerChat,
-  fetchFrogPartnerLeaderboard,
-  fetchFrogPartnerPlayers,
-  fetchFrogWeekLeaderboard,
-  fetchMyFrogScore,
+  listMiogamesPartners,
+  fetchMiogamesChat,
+  fetchMiogamesFriends,
+  fetchMiogamesGifts,
+  fetchMiogamesLeaderboard,
+  fetchMiogamesPartner,
+  fetchMiogamesPartnerChat,
+  fetchMiogamesPartnerLeaderboard,
+  fetchMiogamesPartnerPlayers,
+  fetchMiogamesWeekLeaderboard,
+  fetchMyMiogamesScore,
   getCredits,
   getCreditsHistory,
   purchaseCredits,
   donateCredits,
   requestCreditsWithdraw,
-  likeFrogChat,
-  likeFrogPartnerChat,
-  postFrogChat,
-  postFrogPartnerChat,
-  pulseFrog,
-  pulseFrogPartner,
-  syncFrogScore,
-  updateFrogPartner,
-  enterFrogPartner,
-  setFrogPartnerNotify,
-  postFrogPartnerSos,
+  likeMiogamesChat,
+  likeMiogamesPartnerChat,
+  postMiogamesChat,
+  postMiogamesPartnerChat,
+  pulseMiogames,
+  pulseMiogamesPartner,
+  syncMiogamesScore,
+  updateMiogamesPartner,
+  enterMiogamesPartner,
+  setMiogamesPartnerNotify,
+  postMiogamesPartnerSos,
   ApiError,
-  type FrogChatMessage,
-  type FrogFriends,
-  type FrogGift,
-  type FrogLeaderboard,
-  type FrogLive,
-  type FrogPartner,
-  type FrogPartnerPlayer,
-  type FrogPartnerPlayers,
+  type MiogamesChatMessage,
+  type MiogamesFriends,
+  type MiogamesGift,
+  type MiogamesLeaderboard,
+  type MiogamesLive,
+  type MiogamesPartner,
+  type MiogamesPartnerPlayer,
+  type MiogamesPartnerPlayers,
   type CreditPack,
   type CreditTransaction,
-  type FrogParticipant,
-  type FrogPartnerLive,
-  type FrogPartnerPayout,
-  type FrogPresser,
+  type MiogamesParticipant,
+  type MiogamesPartnerLive,
+  type MiogamesPartnerPayout,
+  type MiogamesPresser,
 } from "../api/client";
 import { PartnerRichText } from "../components/PartnerRichText";
-import { FrogContestTerms } from "../components/FrogContestTerms";
-import { FrogCoinFountain } from "../components/FrogCoinFountain";
-import { FrogFloatPops } from "../components/FrogFloatPops";
-import { FrogRewardFlyToChip } from "../components/FrogRewardFlyToChip";
-import { FrogTelegramDebug } from "../components/FrogTelegramDebug";
-import { FrogStatusSticker } from "../components/FrogStatusSticker";
-import { FrogMoneyOdometer } from "../components/FrogMoneyOdometer";
-import { FrogWalletCoinBurst } from "../components/FrogWalletCoinBurst";
+import { MiogamesContestTerms } from "../components/MiogamesContestTerms";
+import { MiogamesCoinFountain } from "../components/MiogamesCoinFountain";
+import { MiogamesFloatPops } from "../components/MiogamesFloatPops";
+import { MiogamesRewardFlyToChip } from "../components/MiogamesRewardFlyToChip";
+import { MiogamesTelegramDebug } from "../components/MiogamesTelegramDebug";
+import { MiogamesStatusSticker } from "../components/MiogamesStatusSticker";
+import { MiogamesMoneyOdometer } from "../components/MiogamesMoneyOdometer";
+import { MiogamesWalletCoinBurst } from "../components/MiogamesWalletCoinBurst";
 import { UserAvatar } from "../components/UserAvatar";
 import type { AuthUser } from "../lib/auth";
 import { useAuthGate } from "../lib/authGate";
 import { formatLocalDateTime } from "../lib/datetime";
 import { resetMobileViewport } from "../lib/mobileViewport";
 import {
-  playFrogCompress,
-  playFrogRelease,
-  stopFrogRelease,
-  unlockFrogAudio,
-} from "../lib/frogAudio";
+  playMiogamesCompress,
+  playMiogamesRelease,
+  stopMiogamesRelease,
+  unlockMiogamesAudio,
+} from "../lib/miogamesAudio";
 import {
-  frogHapticCombo,
-  frogHapticPress,
-  frogHapticRelease,
-  frogHapticSuccess,
-  frogHapticTap,
-} from "../lib/frogHaptics";
+  miogamesHapticCombo,
+  miogamesHapticPress,
+  miogamesHapticRelease,
+  miogamesHapticSuccess,
+  miogamesHapticTap,
+} from "../lib/miogamesHaptics";
 import {
-  FROG_CREDIT_EVERY_MS,
-  FROG_GIFT_EVERY_MS,
-  FROG_SIGNIFICANT_HOLD_MS,
-  FROG_CHAT_QUICK_REPLIES,
-  FROG_SQUEEZE_THEME_PACKS,
-  computeFrogScore,
+  MIOGAMES_CREDIT_EVERY_MS,
+  MIOGAMES_GIFT_EVERY_MS,
+  MIOGAMES_SIGNIFICANT_HOLD_MS,
+  MIOGAMES_CHAT_QUICK_REPLIES,
+  MIOGAMES_SQUEEZE_THEME_PACKS,
+  computeMiogamesScore,
   formatCampaignDuration,
   formatCreditsAmount,
   formatCreditsExact,
   formatDrainFlowHourly,
   formatHold,
-  frogEffectiveGuaranteed,
+  miogamesEffectiveGuaranteed,
   isEarlyScoreAccrual,
   parseServerDateMs,
   tugBarFundLayout,
   formatWalletDelta,
-  frogCreditRemainMs,
-  frogCreditsFromHold,
-  frogGameShareUrl,
-  frogShareUrl,
-  frogSqueezeFrameUrl,
-  getFrogSessionKey,
-  hasSeenFrogEntry,
-  loadFrogLifetime,
-  loadFrogRewards,
-  markFrogEntrySeen,
-  normalizeFrogSqueezeTheme,
-  readFrogRef,
-  rememberFrogRef,
-  resolveFrogStatus,
-  rollFrogGift,
-  saveFrogLifetime,
-  saveFrogRewards,
+  miogamesCreditRemainMs,
+  miogamesCreditsFromHold,
+  miogamesGameShareUrl,
+  miogamesShareUrl,
+  squeezeFrameUrl,
+  getMiogamesSessionKey,
+  hasSeenMiogamesEntry,
+  loadMiogamesLifetime,
+  loadMiogamesRewards,
+  markMiogamesEntrySeen,
+  normalizeSqueezeTheme,
+  readMiogamesRef,
+  rememberMiogamesRef,
+  resolveMiogamesStatus,
+  rollMiogamesGift,
+  saveMiogamesLifetime,
+  saveMiogamesRewards,
   walletHistoryTitle,
-  type FrogSqueezeTheme,
-} from "../lib/frog";
+  type SqueezeTheme,
+} from "../lib/miogames";
 import {
-  frogResultShareText,
+  miogamesResultShareText,
   shareFrogResultCard,
   snapshotFrogResultCard,
-} from "../lib/frogResultShare";
+} from "../lib/miogamesResultShare";
 
 gsap.registerPlugin(useGSAP);
 
 /** Must match backend `SOS_COOLDOWN` (5 minutes). */
-const FROG_SOS_COOLDOWN_SEC = 300;
+const MIOGAMES_SOS_COOLDOWN_SEC = 300;
 /** Ring for the large center SOS button (~64px). */
-const FROG_SOS_RING_R = 26;
-const FROG_SOS_RING_C = 2 * Math.PI * FROG_SOS_RING_R;
+const MIOGAMES_SOS_RING_R = 26;
+const MIOGAMES_SOS_RING_C = 2 * Math.PI * MIOGAMES_SOS_RING_R;
 
 function formatSosWait(sec: number): string {
   if (sec >= 60) {
@@ -145,9 +145,9 @@ function formatSosWait(sec: number): string {
 type LiveView = {
   pool_value: number;
   pressers_count: number;
-  pressers: FrogPresser[];
+  pressers: MiogamesPresser[];
   participants_count?: number;
-  participants?: FrogParticipant[];
+  participants?: MiogamesParticipant[];
   grow_per_presser_per_sec: number;
   deflate_per_sec: number;
   ends_label: string;
@@ -168,14 +168,14 @@ type LiveView = {
   min_hold_ms_for_payout?: number;
   ends_at?: string | null;
   status?: string;
-  payouts?: FrogPartnerPayout[];
+  payouts?: MiogamesPartnerPayout[];
   entry_fee?: number;
   my_entered?: boolean;
   notify_enabled?: boolean;
   sos_available_in_sec?: number;
 };
 
-function fromGlobalLive(data: FrogLive): LiveView {
+function fromGlobalLive(data: MiogamesLive): LiveView {
   return {
     pool_value: data.pool_value,
     pressers_count: data.pressers_count,
@@ -191,8 +191,8 @@ function fromGlobalLive(data: FrogLive): LiveView {
   };
 }
 
-function fromPartnerLive(data: FrogPartnerLive): LiveView {
-  const guaranteed = frogEffectiveGuaranteed(data.guaranteed_amount);
+function fromPartnerLive(data: MiogamesPartnerLive): LiveView {
+  const guaranteed = miogamesEffectiveGuaranteed(data.guaranteed_amount);
   return {
     pool_value: data.pool_value,
     pressers_count: data.pressers_count,
@@ -276,9 +276,9 @@ function formatCountdownClock(endsAt: string | null | undefined, nowMs: number):
   return formatCampaignDuration(leftMs);
 }
 
-const FROG_TIMER_URGENT_SEC = 3600;
+const MIOGAMES_TIMER_URGENT_SEC = 3600;
 
-type FrogCampaignTimer = {
+type MiogamesCampaignTimer = {
   mode: "active" | "urgent" | "over";
   label: string;
 };
@@ -286,7 +286,7 @@ type FrogCampaignTimer = {
 function resolveCampaignTimer(
   live: { status?: string; ends_at?: string | null } | null | undefined,
   nowMs: number,
-): FrogCampaignTimer | null {
+): MiogamesCampaignTimer | null {
   if (!live) return null;
   if (live.status === "settled") {
     return { mode: "over", label: "Стоп" };
@@ -298,7 +298,7 @@ function resolveCampaignTimer(
   if (leftSec <= 0) {
     return { mode: "over", label: "Стоп" };
   }
-  if (leftSec < FROG_TIMER_URGENT_SEC) {
+  if (leftSec < MIOGAMES_TIMER_URGENT_SEC) {
     return { mode: "urgent", label: formatUrgentCountdown(leftSec) };
   }
   const label = formatCountdownClock(live.ends_at, nowMs);
@@ -316,11 +316,11 @@ function updateSceneMagnet(
   scene: HTMLElement,
   finger: { x: number; y: number } | null,
 ): void {
-  const nodes = scene.querySelectorAll<HTMLElement>("[data-frog-magnet]");
+  const nodes = scene.querySelectorAll<HTMLElement>("[data-miogames-magnet]");
   if (!finger) {
     nodes.forEach((el) => {
-      el.style.setProperty("--frog-magnet-x", "0px");
-      el.style.setProperty("--frog-magnet-y", "0px");
+      el.style.setProperty("--miogames-magnet-x", "0px");
+      el.style.setProperty("--miogames-magnet-y", "0px");
     });
     return;
   }
@@ -340,8 +340,8 @@ function updateSceneMagnet(
 
   nodes.forEach((el) => {
     const r = el.getBoundingClientRect();
-    const curMx = parseFloat(el.style.getPropertyValue("--frog-magnet-x")) || 0;
-    const curMy = parseFloat(el.style.getPropertyValue("--frog-magnet-y")) || 0;
+    const curMx = parseFloat(el.style.getPropertyValue("--miogames-magnet-x")) || 0;
+    const curMy = parseFloat(el.style.getPropertyValue("--miogames-magnet-y")) || 0;
     const restX = r.left + r.width / 2 - sceneRect.left - curMx;
     const restY = r.top + r.height / 2 - sceneRect.top - curMy;
     const dx = fx - restX;
@@ -349,32 +349,32 @@ function updateSceneMagnet(
     const distPx = Math.hypot(dx, dy);
     const distN = distPx / norm;
     if (distN < 0.035 || distN > radius || distPx < 1) {
-      el.style.setProperty("--frog-magnet-x", "0px");
-      el.style.setProperty("--frog-magnet-y", "0px");
+      el.style.setProperty("--miogames-magnet-x", "0px");
+      el.style.setProperty("--miogames-magnet-y", "0px");
       return;
     }
     const t = 1 - distN / radius;
     const ease = t * t * (3 - 2 * t);
     const pull = maxPull * ease;
-    el.style.setProperty("--frog-magnet-x", `${((dx / distPx) * pull).toFixed(2)}px`);
-    el.style.setProperty("--frog-magnet-y", `${((dy / distPx) * pull).toFixed(2)}px`);
+    el.style.setProperty("--miogames-magnet-x", `${((dx / distPx) * pull).toFixed(2)}px`);
+    el.style.setProperty("--miogames-magnet-y", `${((dy / distPx) * pull).toFixed(2)}px`);
   });
 }
 
-function FrogPartnerPeek({ partner }: { partner: FrogPartner }) {
+function MiogamesPartnerPeek({ partner }: { partner: MiogamesPartner }) {
   const settled = partner.status === "settled";
   return (
-    <div className="frog-swipe-peek" aria-hidden>
-      <div className="frog-swipe-peek-inner">
-        <div className={`frog-campaign-logo${partner.logo_url ? " has-image" : ""}`}>
+    <div className="miogames-swipe-peek" aria-hidden>
+      <div className="miogames-swipe-peek-inner">
+        <div className={`miogames-campaign-logo${partner.logo_url ? " has-image" : ""}`}>
           {partner.logo_url ? <img src={partner.logo_url} alt="" /> : <span>{partnerInitial(partner.name)}</span>}
         </div>
-        <div className="frog-swipe-peek-text">
-          <div className="frog-swipe-peek-name">{partner.name}</div>
-          <p className="frog-swipe-peek-desc">
+        <div className="miogames-swipe-peek-text">
+          <div className="miogames-swipe-peek-name">{partner.name}</div>
+          <p className="miogames-swipe-peek-desc">
             {partner.description?.trim() || (settled ? "Завершено" : "Состязание")}
           </p>
-          {settled ? <span className="frog-swipe-peek-badge">Прошлое</span> : null}
+          {settled ? <span className="miogames-swipe-peek-badge">Прошлое</span> : null}
         </div>
       </div>
     </div>
@@ -418,14 +418,14 @@ function stickerToneColor(tone: string | undefined): string {
   }
 }
 
-function frogAvatarInitials(name: string): string {
+function miogamesAvatarInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "?";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
 }
 
-function FrogUserFace({
+function MiogamesUserFace({
   name,
   photoUrl,
   userId,
@@ -452,13 +452,13 @@ function FrogUserFace({
           onError={() => setBroken(true)}
         />
       ) : (
-        frogAvatarInitials(name)
+        miogamesAvatarInitials(name)
       )}
     </span>
   );
 }
 
-function frogPresserPoint(p: FrogPresser): { x: number; y: number } | null {
+function miogamesPresserPoint(p: MiogamesPresser): { x: number; y: number } | null {
   if (typeof p.pointer_x !== "number" || typeof p.pointer_y !== "number") return null;
   return { x: clamp01(p.pointer_x), y: clamp01(p.pointer_y) };
 }
@@ -478,7 +478,7 @@ function liveCursorPeers(
   return view.pressers
     .filter((p) => !p.is_me && Boolean(p.session_key))
     .map((p) => {
-      const pt = frogPresserPoint(p);
+      const pt = miogamesPresserPoint(p);
       return {
         key: p.session_key,
         name: (p.display_name || "Игрок").trim() || "Игрок",
@@ -491,7 +491,7 @@ function liveCursorPeers(
     });
 }
 
-function FrogBoardAvatar({
+function MiogamesBoardAvatar({
   name,
   photoUrl,
   userId,
@@ -501,8 +501,8 @@ function FrogBoardAvatar({
   userId: number;
 }) {
   return (
-    <FrogUserFace
-      className="frog-board-avatar"
+    <MiogamesUserFace
+      className="miogames-board-avatar"
       name={name}
       photoUrl={photoUrl}
       userId={userId}
@@ -540,13 +540,13 @@ function settledMyReward(live: LiveView): number {
   return Math.max(0, Math.floor(mine?.payout_credits ?? 0));
 }
 
-function frogSettleSeenKey(slug: string, userId: number | string): string {
-  return `frog-settle-seen:${slug}:${userId}`;
+function miogamesSettleSeenKey(slug: string, userId: number | string): string {
+  return `miogames-settle-seen:${slug}:${userId}`;
 }
 
 function readFrogSettleSeen(slug: string, userId: number | string): boolean {
   try {
-    return window.localStorage.getItem(frogSettleSeenKey(slug, userId)) === "1";
+    return window.localStorage.getItem(miogamesSettleSeenKey(slug, userId)) === "1";
   } catch {
     return false;
   }
@@ -554,7 +554,7 @@ function readFrogSettleSeen(slug: string, userId: number | string): boolean {
 
 function writeFrogSettleSeen(slug: string, userId: number | string): void {
   try {
-    window.localStorage.setItem(frogSettleSeenKey(slug, userId), "1");
+    window.localStorage.setItem(miogamesSettleSeenKey(slug, userId), "1");
   } catch {
     /* ignore */
   }
@@ -575,7 +575,7 @@ function settledTotalWin(live: LiveView): number {
   return Math.max(0, Math.floor(live.pool_value ?? 0));
 }
 
-function frogSettledStatusPayload(live: LiveView, tick: number): LiveStatusPayload {
+function miogamesSettledStatusPayload(live: LiveView, tick: number): LiveStatusPayload {
   const total = settledTotalWin(live);
   const mine = settledMyReward(live);
   const phase = tick % 2;
@@ -608,32 +608,32 @@ function pickStatusPayload(lines: LiveStatusPayload[], tick: number, salt: strin
 }
 
 /** Base game-status lines (idle / growing / deflating / …). */
-const FROG_STATUS_YOU: LiveStatusPayload[] = [
+const MIOGAMES_STATUS_YOU: LiveStatusPayload[] = [
   { emoji: "💪", text: "Ты жмёшь — супер!", tone: "you" },
   { emoji: "✊", text: "Так держать!", tone: "you" },
   { emoji: "🔥", text: "Держи крепче!", tone: "you" },
   { emoji: "🐸", text: "Не отпускай!", tone: "you" },
   { emoji: "⏱️", text: "Чем дольше жмёшь, тем больше бонусов начисляется", tone: "you" },
 ];
-const FROG_STATUS_GROWING: LiveStatusPayload[] = [
+const MIOGAMES_STATUS_GROWING: LiveStatusPayload[] = [
   { emoji: "📈", text: "Фонд тает — общий вклад растёт!", tone: "up" },
   { emoji: "🔄", text: "Бонусы перетекают в общий вклад", tone: "up" },
   { emoji: "✨", text: "Есть контакт — вклад копится!", tone: "up" },
   { emoji: "🚀", text: "Жмите — вынимайте фонд!", tone: "up" },
   { emoji: "⏱️", text: "% — твоя доля времени среди всех; кр. = % × пирог", tone: "up" },
 ];
-const FROG_STATUS_DEFLATING: LiveStatusPayload[] = [
+const MIOGAMES_STATUS_DEFLATING: LiveStatusPayload[] = [
   { emoji: "💤", text: "Никто не жмёт — фонд не тает", tone: "down" },
   { emoji: "👆", text: "Давай жми — копите общий вклад!", tone: "down" },
   { emoji: "⚠️", text: "Жми — перекачивай бонусы из фонда!", tone: "down" },
   { emoji: "⏱️", text: "% — доля времени; кр. = % × пирог", tone: "down" },
 ];
-const FROG_STATUS_DEFLATING_TO_FLOOR: LiveStatusPayload[] = [
+const MIOGAMES_STATUS_DEFLATING_TO_FLOOR: LiveStatusPayload[] = [
   { emoji: "🛡️", text: "Почти у несгораемой — щит уже близко", tone: "down" },
   { emoji: "⬇️", text: "Ниже несгораемой фонд не уйдёт", tone: "down" },
   { emoji: "👆", text: "Жми — успейте вынуть до конца срока", tone: "down" },
 ];
-const FROG_STATUS_FLOOR_UNLOCK: LiveStatusPayload[] = [
+const MIOGAMES_STATUS_FLOOR_UNLOCK: LiveStatusPayload[] = [
   {
     emoji: "🛡️",
     text: "Несгораемая! Фонд дальше не тает — копите доли",
@@ -650,35 +650,35 @@ const FROG_STATUS_FLOOR_UNLOCK: LiveStatusPayload[] = [
     tone: "floor",
   },
 ];
-const FROG_STATUS_FLOOR: LiveStatusPayload[] = [
+const MIOGAMES_STATUS_FLOOR: LiveStatusPayload[] = [
   { emoji: "🛡️", text: "Несгораемая держит — фонд больше не тает", tone: "floor" },
   { emoji: "🏁", text: "Пирог полный — жми, копи свою долю %", tone: "floor" },
   { emoji: "👆", text: "Жми — общий вклад уже max, растёт твоя доля", tone: "floor" },
 ];
-const FROG_STATUS_IDLE: LiveStatusPayload[] = [
+const MIOGAMES_STATUS_IDLE: LiveStatusPayload[] = [
   { emoji: "😴", text: "Жми — перекачивай фонд в общий вклад", tone: "idle" },
   { emoji: "👀", text: "Пока все отдыхают", tone: "idle" },
   { emoji: "👆", text: "Давай жми!", tone: "idle" },
   { emoji: "⏱️", text: "% — доля времени; кр. = % × пирог", tone: "idle" },
 ];
-const FROG_STATUS_EMPTY: LiveStatusPayload[] = [
+const MIOGAMES_STATUS_EMPTY: LiveStatusPayload[] = [
   { emoji: "🫙", text: "Фонд полный — начните жать", tone: "empty" },
   { emoji: "⏰", text: "Разбуди лягушку", tone: "empty" },
   { emoji: "👆", text: "Жми — общий вклад пойдёт вверх", tone: "empty" },
 ];
-const FROG_STATUS_FULL: LiveStatusPayload[] = [
+const MIOGAMES_STATUS_FULL: LiveStatusPayload[] = [
   { emoji: "🛡️", text: "Вынули всё до несгораемой — щит держит", tone: "floor" },
   { emoji: "✊", text: "Держи — копи долю в общем вкладе", tone: "floor" },
   { emoji: "⏱️", text: "Дольше жмёшь — больше кр. при раздаче", tone: "floor" },
 ];
-const FROG_STATUS_FULL_PRESSING: LiveStatusPayload[] = [
+const MIOGAMES_STATUS_FULL_PRESSING: LiveStatusPayload[] = [
   { emoji: "🛡️", text: "Щит! Пирог полный — копишь % в нём", tone: "floor" },
   { emoji: "💪", text: "Так держать — растёт твоя доля, не сумма пирога", tone: "floor" },
   { emoji: "⏱️", text: "Дольше жмёшь — больше кр. при раздаче", tone: "floor" },
 ];
 
 /** First-minute reward unlock coaching (timer in metrics). */
-const FROG_HOLD_EARLY: LiveStatusPayload[] = [
+const MIOGAMES_HOLD_EARLY: LiveStatusPayload[] = [
   { emoji: "✊", text: "Держи крепче! Минута — и пойдёт награда", tone: "you" },
   { emoji: "💪", text: "Ты жмёшь — супер!", tone: "you" },
   { emoji: "🔥", text: "Так держать!", tone: "you" },
@@ -686,14 +686,14 @@ const FROG_HOLD_EARLY: LiveStatusPayload[] = [
   { emoji: "⏱️", text: "Чем дольше жмёшь, тем больше бонусов начисляется", tone: "you" },
 ];
 
-const FROG_HOLD_HALF: LiveStatusPayload[] = [
+const MIOGAMES_HOLD_HALF: LiveStatusPayload[] = [
   { emoji: "💪", text: "Половина позади — так держать!", tone: "you" },
   { emoji: "✨", text: "Уже середина — не отпускай!", tone: "you" },
   { emoji: "🔥", text: "Отлично! Вторая половина — твоя", tone: "you" },
   { emoji: "🐸", text: "Ещё немного — и пойдёт награда", tone: "you" },
 ];
 
-const FROG_HOLD_UNLOCKED: LiveStatusPayload = {
+const MIOGAMES_HOLD_UNLOCKED: LiveStatusPayload = {
   emoji: "🎉",
   text: "Ура! Теперь идёт награда — держи дальше",
   tone: "credit",
@@ -708,7 +708,7 @@ function holdUnlockCoachPayload(
   const remainSec = Math.max(0, Math.ceil(remainMs / 1000));
   switch (phase) {
     case "unlocked":
-      return FROG_HOLD_UNLOCKED;
+      return MIOGAMES_HOLD_UNLOCKED;
     case "last10":
       return {
         emoji: "🔥",
@@ -719,25 +719,25 @@ function holdUnlockCoachPayload(
         tone: "you",
       };
     case "half":
-      return pickStatusPayload(FROG_HOLD_HALF, tick, "hold-half");
+      return pickStatusPayload(MIOGAMES_HOLD_HALF, tick, "hold-half");
     default:
-      return pickStatusPayload(FROG_HOLD_EARLY, tick, "hold-early");
+      return pickStatusPayload(MIOGAMES_HOLD_EARLY, tick, "hold-early");
   }
 }
 
 /** Legacy grow-pool helpers — floor mark still used for guaranteed label math. */
-function frogLiveFloor(live: LiveView): number {
+function miogamesLiveFloor(live: LiveView): number {
   if (!live.guaranteed_unlocked) return 0;
-  return frogEffectiveGuaranteed(live.guaranteed);
+  return miogamesEffectiveGuaranteed(live.guaranteed);
 }
 
-function frogLiveStatusTone(opts: {
+function miogamesLiveStatusTone(opts: {
   live: LiveView;
   pressing: boolean;
 }): Exclude<LiveStatusTone, "credit" | "gift" | "chat" | "join" | "sos" | "system"> {
   const { live, pressing } = opts;
   if (live.status === "settled") return "settled";
-  const floor = frogEffectiveGuaranteed(live.guaranteed);
+  const floor = miogamesEffectiveGuaranteed(live.guaranteed);
   const remaining = Number(live.pool_value ?? live.pool_cap ?? 0);
   const atFloor = floor > 0 && remaining <= floor + 0.05;
   if (atFloor) return "floor";
@@ -753,42 +753,42 @@ function frogLiveStatusTone(opts: {
   return "idle";
 }
 
-function frogLiveStatusPayload(opts: {
+function miogamesLiveStatusPayload(opts: {
   live: LiveView;
   pressing: boolean;
   tick: number;
 }): LiveStatusPayload {
   const { live, pressing, tick } = opts;
-  const tone = frogLiveStatusTone({ live, pressing });
+  const tone = miogamesLiveStatusTone({ live, pressing });
   switch (tone) {
     case "settled":
-      return frogSettledStatusPayload(live, tick);
+      return miogamesSettledStatusPayload(live, tick);
     case "full":
       return pickStatusPayload(
-        pressing ? FROG_STATUS_FULL_PRESSING : FROG_STATUS_FULL,
+        pressing ? MIOGAMES_STATUS_FULL_PRESSING : MIOGAMES_STATUS_FULL,
         tick,
         pressing ? "full-press" : "full",
       );
     case "you":
-      return pickStatusPayload(FROG_STATUS_YOU, tick, "you");
+      return pickStatusPayload(MIOGAMES_STATUS_YOU, tick, "you");
     case "up":
-      return pickStatusPayload(FROG_STATUS_GROWING, tick, "grow");
+      return pickStatusPayload(MIOGAMES_STATUS_GROWING, tick, "grow");
     case "empty":
-      return pickStatusPayload(FROG_STATUS_EMPTY, tick, "empty");
+      return pickStatusPayload(MIOGAMES_STATUS_EMPTY, tick, "empty");
     case "floor":
       return pickStatusPayload(
-        pressing ? FROG_STATUS_FULL_PRESSING : FROG_STATUS_FLOOR,
+        pressing ? MIOGAMES_STATUS_FULL_PRESSING : MIOGAMES_STATUS_FLOOR,
         tick,
         pressing ? "floor-press" : "floor",
       );
     case "down":
       return pickStatusPayload(
-        frogLiveFloor(live) > 0 ? FROG_STATUS_DEFLATING_TO_FLOOR : FROG_STATUS_DEFLATING,
+        miogamesLiveFloor(live) > 0 ? MIOGAMES_STATUS_DEFLATING_TO_FLOOR : MIOGAMES_STATUS_DEFLATING,
         tick,
-        frogLiveFloor(live) > 0 ? "deflate-floor" : "deflate",
+        miogamesLiveFloor(live) > 0 ? "deflate-floor" : "deflate",
       );
     default:
-      return pickStatusPayload(FROG_STATUS_IDLE, tick, "idle");
+      return pickStatusPayload(MIOGAMES_STATUS_IDLE, tick, "idle");
   }
 }
 
@@ -918,7 +918,7 @@ function campaignPoolLines(live: LiveView, nowMs: number): string[] {
     if (left <= 0) endsLine = "До конца кампании: завершается.";
     else endsLine = `До конца кампании: ${formatCampaignDuration(left)}.`;
   }
-  const floor = frogEffectiveGuaranteed(live.guaranteed);
+  const floor = miogamesEffectiveGuaranteed(live.guaranteed);
   const remaining = Number(live.pool_value ?? live.pool_cap ?? 0);
   const atFloor = floor > 0 && remaining <= floor + 0.05;
   let guaranteeLine: string;
@@ -935,14 +935,14 @@ function campaignPoolLines(live: LiveView, nowMs: number): string[] {
 }
 
 /** Fallback release speed if pack missing (~1.7s from full squeeze). */
-const FROG_RELEASE_SPEED = 0.58;
+const MIOGAMES_RELEASE_SPEED = 0.58;
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
 type Panel = "board" | "gifts" | "friends" | null;
-type FrogSheet =
+type MiogamesSheet =
   | "info"
   | "wallet"
   | "gifts"
@@ -955,7 +955,7 @@ type FrogSheet =
   | "profile"
   | null;
 
-export function FrogPage({
+export function MiogamesContestPage({
   user,
   partnerSlug,
   onBack,
@@ -972,7 +972,7 @@ export function FrogPage({
   onOpenPartner?: (slug: string) => void;
   onOpenUserProfile?: (userId: number) => void;
   onOpenProfile?: () => void;
-  initialSheet?: Extract<FrogSheet, "players"> | null;
+  initialSheet?: Extract<MiogamesSheet, "players"> | null;
 }) {
   const { openAuth } = useAuthGate();
   const requestLogin = (reason?: string) => {
@@ -985,13 +985,13 @@ export function FrogPage({
   const [pressCount, setPressCount] = useState(0);
   const [holdMs, setHoldMs] = useState(0);
   const [panel, setPanel] = useState<Panel>(null);
-  const [board, setBoard] = useState<FrogLeaderboard | null>(null);
+  const [board, setBoard] = useState<MiogamesLeaderboard | null>(null);
   const [boardTab, setBoardTab] = useState<"global" | "game">("game");
   const [gamePlayersCount, setGamePlayersCount] = useState<number | null>(null);
-  const [partnerPlayers, setPartnerPlayers] = useState<FrogPartnerPlayers | null>(null);
-  const [selectedPlayer, setSelectedPlayer] = useState<FrogPartnerPlayer | null>(null);
-  const [friends, setFriends] = useState<FrogFriends | null>(null);
-  const [gifts, setGifts] = useState<FrogGift[]>([]);
+  const [partnerPlayers, setPartnerPlayers] = useState<MiogamesPartnerPlayers | null>(null);
+  const [selectedPlayer, setSelectedPlayer] = useState<MiogamesPartnerPlayer | null>(null);
+  const [friends, setFriends] = useState<MiogamesFriends | null>(null);
+  const [gifts, setGifts] = useState<MiogamesGift[]>([]);
   const [panelLoading, setPanelLoading] = useState(false);
   const [panelError, setPanelError] = useState<string | null>(null);
   const [rewardToast, setRewardToast] = useState<{
@@ -1021,18 +1021,18 @@ export function FrogPage({
   const resultCardRef = useRef<HTMLDivElement | null>(null);
   const inviteCardRef = useRef<HTMLDivElement | null>(null);
   const [live, setLive] = useState<LiveView | null>(null);
-  const [partnerMeta, setPartnerMeta] = useState<FrogPartner | null>(null);
+  const [partnerMeta, setPartnerMeta] = useState<MiogamesPartner | null>(null);
   const [partnerMissing, setPartnerMissing] = useState(false);
   const [pressingUi, setPressingUi] = useState(false);
   const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
   const [sessionHoldUi, setSessionHoldUi] = useState(0);
-  const [chatMessages, setChatMessages] = useState<FrogChatMessage[]>([]);
+  const [chatMessages, setChatMessages] = useState<MiogamesChatMessage[]>([]);
   const [chatText, setChatText] = useState("");
   const [chatSending, setChatSending] = useState(false);
   const [brandExpanded, setBrandExpanded] = useState(false);
-  const [sheet, setSheet] = useState<FrogSheet>(null);
+  const [sheet, setSheet] = useState<MiogamesSheet>(null);
   const [sheetClosing, setSheetClosing] = useState(false);
-  const [catalogPartners, setCatalogPartners] = useState<FrogPartner[]>([]);
+  const [catalogPartners, setCatalogPartners] = useState<MiogamesPartner[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [catalogTab, setCatalogTab] = useState<"current" | "past">("current");
@@ -1046,7 +1046,7 @@ export function FrogPage({
   const [entryBusy, setEntryBusy] = useState(false);
   const [entryError, setEntryError] = useState<string | null>(null);
   const [entryBurst, setEntryBurst] = useState(false);
-  const [swipePartners, setSwipePartners] = useState<FrogPartner[]>([]);
+  const [swipePartners, setSwipePartners] = useState<MiogamesPartner[]>([]);
   const [swipeX, setSwipeX] = useState(0);
   const [swipeBusy, setSwipeBusy] = useState(false);
   /** Soft transition between campaigns: freeze board, skip settle show, no counter spin. */
@@ -1106,7 +1106,7 @@ export function FrogPage({
   const floorCelebrateSlugRef = useRef<string | null>(null);
   const wasAboveFloorRef = useRef(false);
   const floorHitTimerRef = useRef(0);
-  const publishChatToStatusRef = useRef<(msg: FrogChatMessage) => void>(() => undefined);
+  const publishChatToStatusRef = useRef<(msg: MiogamesChatMessage) => void>(() => undefined);
   const tugCoinRef = useRef<HTMLDivElement | null>(null);
   const tugMeRef = useRef<HTMLButtonElement | null>(null);
   const prelimScoreRef = useRef<HTMLSpanElement | null>(null);
@@ -1126,7 +1126,7 @@ export function FrogPage({
   const velocityRef = useRef(0);
   const pressedRef = useRef(false);
   const frameIndexRef = useRef(0);
-  const squeezePackRef = useRef(FROG_SQUEEZE_THEME_PACKS.frog);
+  const squeezePackRef = useRef(MIOGAMES_SQUEEZE_THEME_PACKS.frog);
   const holdMsRef = useRef(0);
   const pressCountRef = useRef(0);
   const holdUiTsRef = useRef(0);
@@ -1134,15 +1134,15 @@ export function FrogPage({
   const pendingHoldRef = useRef(0);
   const pendingCreditsRef = useRef(0);
   const creditsIssuedRef = useRef(0);
-  const pendingGiftsRef = useRef<FrogGift[]>([]);
+  const pendingGiftsRef = useRef<MiogamesGift[]>([]);
   const sessionHoldRef = useRef(0);
   const giftAccRef = useRef(0);
   const syncedPressRef = useRef(0);
   const syncedHoldRef = useRef(0);
   const syncingRef = useRef(false);
   const statusIdRef = useRef("tadpole");
-  const giftsStateRef = useRef<FrogGift[]>([]);
-  const sessionKeyRef = useRef(getFrogSessionKey());
+  const giftsStateRef = useRef<MiogamesGift[]>([]);
+  const sessionKeyRef = useRef(getMiogamesSessionKey());
   const liveRef = useRef(live);
   const userRef = useRef(user);
   liveRef.current = live;
@@ -1152,8 +1152,8 @@ export function FrogPage({
   const knownPressersRef = useRef<Set<string>>(new Set());
   const pressersSeededRef = useRef(false);
   const liveViewRef = useRef<LiveView | null>(null);
-  const livePressersRef = useRef<FrogPresser[]>([]);
-  const cursorCanvasRef = useRef<FrogCursorCanvasHandle | null>(null);
+  const livePressersRef = useRef<MiogamesPresser[]>([]);
+  const cursorCanvasRef = useRef<MiogamesCursorCanvasHandle | null>(null);
   const lastLiveStructRef = useRef("");
   const liveFlushTimerRef = useRef(0);
   const comboUiRef = useRef({ sig: "", mult: 1 });
@@ -1167,8 +1167,8 @@ export function FrogPage({
   const rafRef = useRef(0);
   const lastTsRef = useRef(0);
 
-  const score = computeFrogScore(pressCount, holdMs);
-  const status = resolveFrogStatus(score);
+  const score = computeMiogamesScore(pressCount, holdMs);
+  const status = resolveMiogamesStatus(score);
   const settleHold =
     settleCeremony &&
     (settleCeremony.phase === "announce" || settleCeremony.phase === "fly") &&
@@ -1182,16 +1182,16 @@ export function FrogPage({
         ? pendingCredits || "…"
         : Math.max(0, walletBalance - settleHold) + pendingCredits;
   settleCeremonyRef.current = settleCeremony;
-  const creditRemainLabel = formatHold(frogCreditRemainMs(holdMs));
-  const shareUrl = frogShareUrl(referralCode, user?.id);
+  const creditRemainLabel = formatHold(miogamesCreditRemainMs(holdMs));
+  const shareUrl = miogamesShareUrl(referralCode, user?.id);
   const referralPercent = friends?.referral_percent ?? 10;
   const partnerReferralPercent = friends?.partner_referral_percent ?? 5;
   const partnerName = partnerMeta?.name || (partnerSlug ? live?.title : null) || null;
   const partnerDescription =
     partnerMeta?.description || (partnerSlug ? live?.description : "") || "";
   const partnerLogo = partnerMeta?.logo_url || live?.logo_url || null;
-  const squeezeTheme: FrogSqueezeTheme = normalizeFrogSqueezeTheme(partnerMeta?.theme);
-  const squeezePack = FROG_SQUEEZE_THEME_PACKS[squeezeTheme];
+  const squeezeTheme: SqueezeTheme = normalizeSqueezeTheme(partnerMeta?.theme);
+  const squeezePack = MIOGAMES_SQUEEZE_THEME_PACKS[squeezeTheme];
   squeezePackRef.current = squeezePack;
   const isContestOwner =
     !!user &&
@@ -1211,7 +1211,7 @@ export function FrogPage({
     return formatCampaignDuration(ms);
   })();
   const contestTerms = (
-    <FrogContestTerms
+    <MiogamesContestTerms
       entryFee={entryFee}
       poolSize={live?.pool_cap ?? partnerMeta?.pool_size}
       guaranteed={live?.guaranteed ?? partnerMeta?.guaranteed_amount}
@@ -1240,7 +1240,7 @@ export function FrogPage({
   const campaignCap = Math.max(1, live?.pool_cap ?? (Math.floor(live?.pool_value ?? 0) || 1));
   const campaignFloor = Math.max(
     0,
-    Math.min(campaignCap, frogEffectiveGuaranteed(live?.guaranteed)),
+    Math.min(campaignCap, miogamesEffectiveGuaranteed(live?.guaranteed)),
   );
   // G1 drain: left = remaining R (pool_value), right = contribution C = F − R.
   const tugPartner = Math.max(
@@ -1443,7 +1443,7 @@ export function FrogPage({
       : null;
   const liveStatusBase =
     partnerSlug && live
-      ? frogLiveStatusPayload({ live, pressing: pressingUi, tick: liveStatusTick })
+      ? miogamesLiveStatusPayload({ live, pressing: pressingUi, tick: liveStatusTick })
       : null;
   // Priority: temporary spotlight (chat/gift/system/…) → hold-unlock coach → base game status.
   const liveStatus = statusSpotlight ?? holdCoachStatus ?? liveStatusBase;
@@ -1484,7 +1484,7 @@ export function FrogPage({
           ease: reward ? "back.out(2.2)" : "back.out(1.7)",
         },
       );
-      const emoji = el.querySelector(".frog-live-status-emoji");
+      const emoji = el.querySelector(".miogames-live-status-emoji");
       if (emoji) {
         gsap.fromTo(
           emoji,
@@ -1513,10 +1513,10 @@ export function FrogPage({
   }, [comboSig]);
 
   function persistRewards() {
-    saveFrogRewards({
+    saveMiogamesRewards({
       pending_credits: pendingCreditsRef.current,
       credits_issued: creditsIssuedRef.current,
-      credit_rate_ms: FROG_CREDIT_EVERY_MS,
+      credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
       gifts: giftsStateRef.current,
     });
   }
@@ -1549,12 +1549,12 @@ export function FrogPage({
     if (wasAboveFloorRef.current && atFloor) {
       wasAboveFloorRef.current = false;
       const payload = pickStatusPayload(
-        FROG_STATUS_FLOOR_UNLOCK,
+        MIOGAMES_STATUS_FLOOR_UNLOCK,
         Date.now(),
         `floor-unlock:${partnerSlug}`,
       );
       showStatusSpotlight(payload, 4200);
-      frogHapticSuccess();
+      miogamesHapticSuccess();
       setFloorHitKey((k) => k + 1);
       if (floorHitTimerRef.current) window.clearTimeout(floorHitTimerRef.current);
       floorHitTimerRef.current = window.setTimeout(() => {
@@ -1566,7 +1566,7 @@ export function FrogPage({
     }
   }, [partnerSlug, campaignFloor, tugPartner, live?.status]);
 
-  function resolveChatPhoto(msg: FrogChatMessage): string | null {
+  function resolveChatPhoto(msg: MiogamesChatMessage): string | null {
     const who = msg.display_name || "Гость";
     if (msg.photo_url) return msg.photo_url;
     if (msg.user_id != null) {
@@ -1583,7 +1583,7 @@ export function FrogPage({
     );
   }
 
-  function publishChatToStatus(msg: FrogChatMessage) {
+  function publishChatToStatus(msg: MiogamesChatMessage) {
     const text = (msg.text || "").trim();
     if (!text) return;
     const id = Number(msg.id) || 0;
@@ -1600,7 +1600,7 @@ export function FrogPage({
   }
   publishChatToStatusRef.current = publishChatToStatus;
 
-  function floatJoinNotice(presser: FrogPresser) {
+  function floatJoinNotice(presser: MiogamesPresser) {
     const name = (presser.display_name || "Игрок").trim() || "Игрок";
     showStatusSpotlight(joinStatusPayload(name, presser.photo_url), 2600);
   }
@@ -1666,12 +1666,12 @@ export function FrogPage({
     if (!text || chatSending) return;
     setChatSending(true);
     const send = partnerSlug
-      ? postFrogPartnerChat(partnerSlug, {
+      ? postMiogamesPartnerChat(partnerSlug, {
           text,
           session_key: sessionKeyRef.current,
           display_name: user?.display_name || undefined,
         })
-      : postFrogChat({
+      : postMiogamesChat({
           text,
           session_key: sessionKeyRef.current,
           display_name: user?.display_name || undefined,
@@ -1712,7 +1712,7 @@ export function FrogPage({
     setRewardFly({ key: Date.now(), type, count });
   }
 
-  function addGift(gift: FrogGift) {
+  function addGift(gift: MiogamesGift) {
     giftsStateRef.current = [gift, ...giftsStateRef.current].slice(0, 100);
     pendingGiftsRef.current = [...pendingGiftsRef.current, gift];
     setGifts(giftsStateRef.current);
@@ -1721,7 +1721,7 @@ export function FrogPage({
   }
 
   function mintHoldCredits() {
-    const eligible = frogCreditsFromHold(holdMsRef.current);
+    const eligible = miogamesCreditsFromHold(holdMsRef.current);
     const delta = eligible - creditsIssuedRef.current;
     if (delta <= 0) return;
     creditsIssuedRef.current = eligible;
@@ -1735,7 +1735,7 @@ export function FrogPage({
 
   useEffect(() => {
     document.title = partnerName ? `${partnerName} — лягушка` : "Лягушка — антистресс";
-    rememberFrogRef(new URLSearchParams(window.location.search).get("ref"));
+    rememberMiogamesRef(new URLSearchParams(window.location.search).get("ref"));
     resetMobileViewport();
     return () => {
       document.title = "Скачуха — хватит платить больше";
@@ -1747,7 +1747,7 @@ export function FrogPage({
       setGuestEntered(true);
       return;
     }
-    setGuestEntered(hasSeenFrogEntry(partnerSlug));
+    setGuestEntered(hasSeenMiogamesEntry(partnerSlug));
     setEntryError(null);
     setEntryBurst(false);
     setStatusSpotlight(null);
@@ -1902,7 +1902,7 @@ export function FrogPage({
   const sosRemainingMs = Math.max(0, sosReadyAt - sosTick);
   const sosRemainingSec = Math.ceil(sosRemainingMs / 1000);
   const sosCooldownRatio =
-    sosRemainingMs > 0 ? Math.min(1, sosRemainingMs / (FROG_SOS_COOLDOWN_SEC * 1000)) : 0;
+    sosRemainingMs > 0 ? Math.min(1, sosRemainingMs / (MIOGAMES_SOS_COOLDOWN_SEC * 1000)) : 0;
 
   useEffect(() => {
     if (!partnerSlug || !ready) return;
@@ -1921,7 +1921,7 @@ export function FrogPage({
     }
     let cancelled = false;
     setPartnerMissing(false);
-    void fetchFrogPartner(partnerSlug)
+    void fetchMiogamesPartner(partnerSlug)
       .then((p) => {
         if (!cancelled) {
           setPartnerMeta(p);
@@ -1940,8 +1940,8 @@ export function FrogPage({
   }, [partnerSlug]);
 
   useEffect(() => {
-    const local = loadFrogLifetime();
-    const rewards = loadFrogRewards(local.hold_ms);
+    const local = loadMiogamesLifetime();
+    const rewards = loadMiogamesRewards(local.hold_ms);
     pressCountRef.current = local.press_count;
     holdMsRef.current = local.hold_ms;
     setPressCount(local.press_count);
@@ -1952,7 +1952,7 @@ export function FrogPage({
     setPendingCredits(rewards.pending_credits);
     setGifts(rewards.gifts);
     persistRewards();
-    statusIdRef.current = resolveFrogStatus(computeFrogScore(local.press_count, local.hold_ms)).id;
+    statusIdRef.current = resolveMiogamesStatus(computeMiogamesScore(local.press_count, local.hold_ms)).id;
 
     if (!user) {
       syncedPressRef.current = local.press_count;
@@ -1962,7 +1962,7 @@ export function FrogPage({
     }
 
     let cancelled = false;
-    void Promise.all([fetchMyFrogScore(), getCredits().catch(() => null)])
+    void Promise.all([fetchMyMiogamesScore(), getCredits().catch(() => null)])
       .then(([me, credits]) => {
         if (cancelled) return;
         const presses = Math.max(local.press_count, me.press_count);
@@ -1971,7 +1971,7 @@ export function FrogPage({
         holdMsRef.current = hold;
         setPressCount(presses);
         setHoldMs(hold);
-        saveFrogLifetime(presses, hold);
+        saveMiogamesLifetime(presses, hold);
         syncedPressRef.current = me.press_count;
         syncedHoldRef.current = me.hold_ms;
         pendingPressRef.current = Math.max(0, presses - me.press_count);
@@ -1986,10 +1986,10 @@ export function FrogPage({
         syncedHoldRef.current = local.hold_ms;
       });
 
-    void fetchFrogGifts()
+    void fetchMiogamesGifts()
       .then((serverGifts) => {
         if (cancelled) return;
-        const byId = new Map<string, FrogGift>();
+        const byId = new Map<string, MiogamesGift>();
         for (const g of [...serverGifts, ...rewards.gifts]) byId.set(g.client_id, g);
         const merged = Array.from(byId.values());
         giftsStateRef.current = merged;
@@ -1998,7 +1998,7 @@ export function FrogPage({
       })
       .catch(() => undefined);
 
-    void fetchFrogFriends()
+    void fetchMiogamesFriends()
       .then((data) => {
         if (cancelled) return;
         setFriends(data);
@@ -2015,7 +2015,7 @@ export function FrogPage({
     // Wait for partner meta so we load the correct creature pack.
     if (partnerSlug && !partnerMeta && !partnerMissing) return;
     let cancelled = false;
-    const pack = FROG_SQUEEZE_THEME_PACKS[normalizeFrogSqueezeTheme(partnerMeta?.theme)];
+    const pack = MIOGAMES_SQUEEZE_THEME_PACKS[normalizeSqueezeTheme(partnerMeta?.theme)];
     squeezePackRef.current = pack;
     const keepUi = campaignTransitRef.current;
     if (!keepUi) {
@@ -2025,7 +2025,7 @@ export function FrogPage({
     setFrameIndex(0);
     frameIndexRef.current = 0;
     const urls = Array.from({ length: pack.frameCount }, (_, i) =>
-      frogSqueezeFrameUrl(pack.id, i),
+      squeezeFrameUrl(pack.id, i),
     );
     let loaded = 0;
     void Promise.all(
@@ -2075,7 +2075,7 @@ export function FrogPage({
     setPendingCredits(0);
     persistRewards();
     try {
-      const me = await syncFrogScore({
+      const me = await syncMiogamesScore({
         presses_added: presses,
         hold_ms_added: Math.round(hold),
         credits_added: credits,
@@ -2086,7 +2086,7 @@ export function FrogPage({
           promo_code: g.promo_code,
           kind: g.kind,
         })),
-        ref_code: readFrogRef(),
+        ref_code: readMiogamesRef(),
         partner_slug: partnerSlug || null,
       });
       syncedPressRef.current = me.press_count;
@@ -2097,13 +2097,13 @@ export function FrogPage({
       holdMsRef.current = mergedHold;
       setPressCount(mergedPress);
       setHoldMs(mergedHold);
-      saveFrogLifetime(mergedPress, mergedHold);
+      saveMiogamesLifetime(mergedPress, mergedHold);
       setReferralCode(me.referral_code || null);
       if (typeof me.credits_balance === "number") setWalletBalance(me.credits_balance);
-      saveFrogRewards({
+      saveMiogamesRewards({
         pending_credits: 0,
         credits_issued: creditsIssuedRef.current,
-        credit_rate_ms: FROG_CREDIT_EVERY_MS,
+        credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
         gifts: giftsStateRef.current,
       });
     } catch {
@@ -2162,10 +2162,10 @@ export function FrogPage({
       };
       try {
         if (partnerSlug) {
-          const data = await pulseFrogPartner(partnerSlug, body);
+          const data = await pulseMiogamesPartner(partnerSlug, body);
           if (!cancelled) applyLiveUpdateRef.current(fromPartnerLive(data));
         } else {
-          const data = await pulseFrog(body);
+          const data = await pulseMiogames(body);
           if (!cancelled) applyLiveUpdateRef.current(fromGlobalLive(data));
         }
       } catch {
@@ -2204,8 +2204,8 @@ export function FrogPage({
         pointer_y: null,
       };
       const stop = partnerSlug
-        ? pulseFrogPartner(partnerSlug, stopBody)
-        : pulseFrog(stopBody);
+        ? pulseMiogamesPartner(partnerSlug, stopBody)
+        : pulseMiogames(stopBody);
       void stop.catch(() => undefined);
     };
   }, [ready, user?.id, user?.display_name, partnerSlug]);
@@ -2221,9 +2221,9 @@ export function FrogPage({
           const data =
             boardTab === "game"
               ? partnerSlug
-                ? await fetchFrogPartnerLeaderboard(partnerSlug, { limit: 20 })
-                : await fetchFrogWeekLeaderboard({ limit: 20 })
-              : await fetchFrogLeaderboard({ limit: 20, sort: "score" });
+                ? await fetchMiogamesPartnerLeaderboard(partnerSlug, { limit: 20 })
+                : await fetchMiogamesWeekLeaderboard({ limit: 20 })
+              : await fetchMiogamesLeaderboard({ limit: 20, sort: "score" });
           if (!cancelled) {
             setBoard(data);
             if (boardTab === "game") setGamePlayersCount(data.global_press_count);
@@ -2233,16 +2233,16 @@ export function FrogPage({
             if (!cancelled) setFriends(null);
             return;
           }
-          const data = await fetchFrogFriends();
+          const data = await fetchMiogamesFriends();
           if (!cancelled) {
             setFriends(data);
             setReferralCode(data.referral_code);
           }
         } else if (panel === "gifts") {
           if (user) {
-            const serverGifts = await fetchFrogGifts();
+            const serverGifts = await fetchMiogamesGifts();
             if (cancelled) return;
-            const byId = new Map<string, FrogGift>();
+            const byId = new Map<string, MiogamesGift>();
             for (const g of [...serverGifts, ...giftsStateRef.current]) byId.set(g.client_id, g);
             const merged = Array.from(byId.values());
             giftsStateRef.current = merged;
@@ -2273,8 +2273,8 @@ export function FrogPage({
       try {
         const sk = sessionKeyRef.current;
         const msgs = partnerSlug
-          ? await fetchFrogPartnerChat(partnerSlug, 0, sk)
-          : await fetchFrogChat(0, sk);
+          ? await fetchMiogamesPartnerChat(partnerSlug, 0, sk)
+          : await fetchMiogamesChat(0, sk);
         if (cancelled) return;
         setChatMessages(msgs);
         chatAfterIdRef.current = msgs.length ? msgs[msgs.length - 1].id : 0;
@@ -2292,8 +2292,8 @@ export function FrogPage({
     const id = window.setInterval(() => {
       const sk = sessionKeyRef.current;
       const load = partnerSlug
-        ? fetchFrogPartnerChat(partnerSlug, chatAfterIdRef.current, sk)
-        : fetchFrogChat(chatAfterIdRef.current, sk);
+        ? fetchMiogamesPartnerChat(partnerSlug, chatAfterIdRef.current, sk)
+        : fetchMiogamesChat(chatAfterIdRef.current, sk);
       void load
         .then((msgs) => {
           if (!msgs.length) return;
@@ -2353,16 +2353,16 @@ export function FrogPage({
 
         mintHoldCredits();
 
-        while (giftAccRef.current >= FROG_GIFT_EVERY_MS) {
-          giftAccRef.current -= FROG_GIFT_EVERY_MS;
-          if (Math.random() < 0.72) addGift(rollFrogGift());
+        while (giftAccRef.current >= MIOGAMES_GIFT_EVERY_MS) {
+          giftAccRef.current -= MIOGAMES_GIFT_EVERY_MS;
+          if (Math.random() < 0.72) addGift(rollMiogamesGift());
         }
 
         if (ts - holdUiTsRef.current > 80) {
           holdUiTsRef.current = ts;
           setHoldMs(holdMsRef.current);
           setSessionHoldUi(sessionHoldRef.current);
-          saveFrogLifetime(pressCountRef.current, holdMsRef.current);
+          saveMiogamesLifetime(pressCountRef.current, holdMsRef.current);
         }
       }
 
@@ -2371,7 +2371,7 @@ export function FrogPage({
         frameIndexRef.current = nextIndex;
         setFrameIndex(nextIndex);
         const img = imgRef.current;
-        if (img) img.src = frogSqueezeFrameUrl(pack.id, nextIndex);
+        if (img) img.src = squeezeFrameUrl(pack.id, nextIndex);
       }
       rafRef.current = requestAnimationFrame(tick);
     };
@@ -2393,12 +2393,12 @@ export function FrogPage({
       const target = event.target;
       if (!(target instanceof Element)) return;
       const control = target.closest(
-        "button, a, [role='button'], .frog-menu-btn, .frog-menu-campaign, .frog-top-chip, .frog-dock-btn, .frog-actions-btn, .frog-sheet-primary, .frog-sheet-secondary, .frog-sheet-ghost, .frog-sheet-close, .frog-sheet-edit, .frog-entry-play, .frog-auth-cta-btn, .frog-invite-btn, .frog-campaign-card, .frog-tug-profile, .frog-tug-col--me, .frog-me-center",
+        "button, a, [role='button'], .miogames-menu-btn, .miogames-menu-campaign, .miogames-top-chip, .miogames-dock-btn, .miogames-actions-btn, .miogames-sheet-primary, .miogames-sheet-secondary, .miogames-sheet-ghost, .miogames-sheet-close, .miogames-sheet-edit, .miogames-entry-play, .miogames-auth-cta-btn, .miogames-invite-btn, .miogames-campaign-card, .miogames-tug-profile, .miogames-tug-col--me, .miogames-me-center",
       );
       if (!(control instanceof HTMLElement)) return;
       if (control.closest("[disabled], [aria-disabled='true']")) return;
       if ((control as HTMLButtonElement).disabled) return;
-      frogHapticTap();
+      miogamesHapticTap();
     };
 
     root.addEventListener("pointerdown", onPointerDown);
@@ -2418,11 +2418,11 @@ export function FrogPage({
       targetRef.current = 1;
       // Kill unwind momentum so re-press mid-release snaps into compression.
       velocityRef.current = Math.max(0, velocityRef.current);
-      unlockFrogAudio();
-      stopFrogRelease();
-      playFrogCompress();
-      if (opts?.combo) frogHapticCombo();
-      else frogHapticPress();
+      unlockMiogamesAudio();
+      stopMiogamesRelease();
+      playMiogamesCompress();
+      if (opts?.combo) miogamesHapticCombo();
+      else miogamesHapticPress();
       pressStartHoldRef.current = Math.max(0, liveRef.current?.my_hold_ms ?? 0);
       setPressingUi(true);
       setSessionHoldUi(0);
@@ -2433,7 +2433,7 @@ export function FrogPage({
       pressCountRef.current += 1;
       pendingPressRef.current += 1;
       setPressCount(pressCountRef.current);
-      saveFrogLifetime(pressCountRef.current, holdMsRef.current);
+      saveMiogamesLifetime(pressCountRef.current, holdMsRef.current);
       if (pointerRef.current) setCursorPos({ ...pointerRef.current });
       updateSceneMagnet(scene, pointerRef.current);
     };
@@ -2444,17 +2444,17 @@ export function FrogPage({
       targetRef.current = 0;
       velocityRef.current = 0;
       cursorCanvasRef.current?.clearComboLatch();
-      const releaseSpeed = squeezePackRef.current.releaseSpeed || FROG_RELEASE_SPEED;
+      const releaseSpeed = squeezePackRef.current.releaseSpeed || MIOGAMES_RELEASE_SPEED;
       const remainSec = pressureRef.current / releaseSpeed;
-      playFrogRelease(Math.max(0.45, Math.min(2.2, remainSec)));
-      frogHapticRelease();
+      playMiogamesRelease(Math.max(0.45, Math.min(2.2, remainSec)));
+      miogamesHapticRelease();
       setPressingUi(false);
       setSessionHoldUi(0);
       setHoldMs(holdMsRef.current);
       updateSceneMagnet(scene, null);
       syncRemotePresenceRef.current(pointerRef.current, false);
-      saveFrogLifetime(pressCountRef.current, holdMsRef.current);
-      if (sessionHoldRef.current >= FROG_SIGNIFICANT_HOLD_MS) {
+      saveMiogamesLifetime(pressCountRef.current, holdMsRef.current);
+      if (sessionHoldRef.current >= MIOGAMES_SIGNIFICANT_HOLD_MS) {
         setShareNudge(true);
       }
       void flushSync();
@@ -2486,7 +2486,7 @@ export function FrogPage({
       if (
         target instanceof Element &&
         target.closest(
-          ".frog-bottom-chrome, .frog-menu-bar, .frog-menu-btn, .frog-menu-campaign, .frog-tug-profile, button, a, input, textarea, [role='button']",
+          ".miogames-bottom-chrome, .miogames-menu-bar, .miogames-menu-btn, .miogames-menu-campaign, .miogames-tug-profile, button, a, input, textarea, [role='button']",
         )
       ) {
         return;
@@ -2597,7 +2597,7 @@ export function FrogPage({
     setResultShareBusy(false);
     setResultOpen(true);
     if (partnerSlug) {
-      void fetchFrogPartnerLeaderboard(partnerSlug, { limit: 20 })
+      void fetchMiogamesPartnerLeaderboard(partnerSlug, { limit: 20 })
         .then((data) => setBoard(data))
         .catch(() => undefined);
     }
@@ -2610,9 +2610,9 @@ export function FrogPage({
     try {
       await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
       const snap = await snapshotFrogResultCard(card);
-      const inviteUrl = frogGameShareUrl(partnerSlug, referralCode);
+      const inviteUrl = miogamesGameShareUrl(partnerSlug, referralCode);
       const gameTitle = partnerName || live?.title || "Состязание";
-      const text = frogResultShareText(gameTitle, inviteUrl);
+      const text = miogamesResultShareText(gameTitle, inviteUrl);
       const outcome = await shareFrogResultCard({
         blob: snap.blob,
         text,
@@ -2632,8 +2632,8 @@ export function FrogPage({
 
   function openInviteShare() {
     const gameTitle = partnerName || live?.title || "Состязание";
-    const inviteUrl = frogGameShareUrl(partnerSlug, referralCode);
-    setInviteShareText(frogResultShareText(gameTitle, inviteUrl));
+    const inviteUrl = miogamesGameShareUrl(partnerSlug, referralCode);
+    setInviteShareText(miogamesResultShareText(gameTitle, inviteUrl));
     setInviteLinkCopied(false);
     setInviteShareBusy(false);
     setInviteShareClosing(false);
@@ -2654,7 +2654,7 @@ export function FrogPage({
   }
 
   async function copyInviteLink() {
-    const url = frogGameShareUrl(partnerSlug, referralCode);
+    const url = miogamesGameShareUrl(partnerSlug, referralCode);
     try {
       await navigator.clipboard.writeText(url);
       setInviteLinkCopied(true);
@@ -2672,7 +2672,7 @@ export function FrogPage({
       await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
       const snap = await snapshotFrogResultCard(card);
       const gameTitle = partnerName || live?.title || "Состязание";
-      const text = inviteShareText.trim() || frogResultShareText(gameTitle, frogGameShareUrl(partnerSlug, referralCode));
+      const text = inviteShareText.trim() || miogamesResultShareText(gameTitle, miogamesGameShareUrl(partnerSlug, referralCode));
       const outcome = await shareFrogResultCard({
         blob: snap.blob,
         text,
@@ -2690,7 +2690,7 @@ export function FrogPage({
     }
   }
 
-  function openSheet(next: Exclude<FrogSheet, null>) {
+  function openSheet(next: Exclude<MiogamesSheet, null>) {
     setSheetClosing(false);
     setInfoEditing(false);
     setInfoError(null);
@@ -2703,7 +2703,7 @@ export function FrogPage({
     setSheet(next);
   }
 
-  function openPlayerSheet(player: FrogPartnerPlayer) {
+  function openPlayerSheet(player: MiogamesPartnerPlayer) {
     setSelectedPlayer(player);
     setSheetClosing(false);
     setInfoEditing(false);
@@ -2738,7 +2738,7 @@ export function FrogPage({
     setInfoSaving(true);
     setInfoError(null);
     try {
-      const updated = await updateFrogPartner(partnerSlug, {
+      const updated = await updateMiogamesPartner(partnerSlug, {
         name: nextName,
         description: infoEditDescription.replace(/\r\n/g, "\n").trim(),
         entry_fee: Math.max(0, Math.min(100_000, Math.floor(infoEditEntryFee) || 0)),
@@ -2772,14 +2772,14 @@ export function FrogPage({
         requestLogin("Войдите, чтобы оплатить вход и сыграть");
         return;
       }
-      markFrogEntrySeen(partnerSlug);
+      markMiogamesEntrySeen(partnerSlug);
       setGuestEntered(true);
       return;
     }
 
     setEntryBusy(true);
     try {
-      const result = await enterFrogPartner(partnerSlug);
+      const result = await enterMiogamesPartner(partnerSlug);
       if (result.balance != null) setWalletBalance(result.balance);
       setLive((prev) => {
         if (!prev || !user) {
@@ -2792,7 +2792,7 @@ export function FrogPage({
               }
             : prev;
         }
-        const mePart: FrogParticipant = {
+        const mePart: MiogamesParticipant = {
           user_id: user.id,
           display_name: (user.display_name || user.email || "Вы").trim().slice(0, 80) || "Вы",
           photo_url: user.telegram_photo_url || null,
@@ -2811,7 +2811,7 @@ export function FrogPage({
           ),
         };
       });
-      markFrogEntrySeen(partnerSlug);
+      markMiogamesEntrySeen(partnerSlug);
       setGuestEntered(true);
       if (result.charged > 0) {
         setEntryBurst(true);
@@ -2881,7 +2881,7 @@ export function FrogPage({
     setCatalogLoading(true);
     setCatalogError(null);
     setCatalogTab("current");
-    void listFrogPartners(false)
+    void listMiogamesPartners(false)
       .then((rows) => {
         if (!cancelled) {
           setCatalogPartners(rows);
@@ -2902,7 +2902,7 @@ export function FrogPage({
   useEffect(() => {
     if (!partnerSlug) return;
     let cancelled = false;
-    void listFrogPartners(false)
+    void listMiogamesPartners(false)
       .then((rows) => {
         if (!cancelled) setSwipePartners(rows);
       })
@@ -2935,9 +2935,9 @@ export function FrogPage({
       try {
         if (sheet === "gifts") {
           if (user) {
-            const serverGifts = await fetchFrogGifts();
+            const serverGifts = await fetchMiogamesGifts();
             if (cancelled) return;
-            const byId = new Map<string, FrogGift>();
+            const byId = new Map<string, MiogamesGift>();
             for (const g of [...serverGifts, ...giftsStateRef.current]) byId.set(g.client_id, g);
             const merged = Array.from(byId.values());
             giftsStateRef.current = merged;
@@ -2952,9 +2952,9 @@ export function FrogPage({
           const data =
             boardTab === "game"
               ? partnerSlug
-                ? await fetchFrogPartnerLeaderboard(partnerSlug, { limit: 20 })
-                : await fetchFrogWeekLeaderboard({ limit: 20 })
-              : await fetchFrogLeaderboard({ limit: 20, sort: "score" });
+                ? await fetchMiogamesPartnerLeaderboard(partnerSlug, { limit: 20 })
+                : await fetchMiogamesWeekLeaderboard({ limit: 20 })
+              : await fetchMiogamesLeaderboard({ limit: 20, sort: "score" });
           if (!cancelled) {
             setBoard(data);
             if (boardTab === "game") setGamePlayersCount(data.global_press_count);
@@ -2969,7 +2969,7 @@ export function FrogPage({
           }
           setPanelLoading(true);
           setPanelError(null);
-          const data = await fetchFrogPartnerPlayers(partnerSlug);
+          const data = await fetchMiogamesPartnerPlayers(partnerSlug);
           if (!cancelled) setPartnerPlayers(data);
         } else if (sheet === "friends") {
           if (!user) {
@@ -2978,7 +2978,7 @@ export function FrogPage({
           }
           setPanelLoading(true);
           setPanelError(null);
-          const data = await fetchFrogFriends();
+          const data = await fetchMiogamesFriends();
           if (!cancelled) {
             setFriends(data);
             setReferralCode(data.referral_code);
@@ -3007,7 +3007,7 @@ export function FrogPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSheet, partnerSlug]);
 
-  function sheetTitle(kind: Exclude<FrogSheet, null>): string {
+  function sheetTitle(kind: Exclude<MiogamesSheet, null>): string {
     switch (kind) {
       case "wallet":
         return "Кошелёк";
@@ -3276,7 +3276,7 @@ export function FrogPage({
     const next = !Boolean(live?.notify_enabled);
     setNotifyBusy(true);
     try {
-      const res = await setFrogPartnerNotify(partnerSlug, next);
+      const res = await setMiogamesPartnerNotify(partnerSlug, next);
       setLive((cur) =>
         cur
           ? {
@@ -3309,7 +3309,7 @@ export function FrogPage({
     }
     setSosBusy(true);
     try {
-      const res = await postFrogPartnerSos(partnerSlug, sessionKeyRef.current);
+      const res = await postMiogamesPartnerSos(partnerSlug, sessionKeyRef.current);
       setLive((cur) =>
         cur
           ? {
@@ -3349,12 +3349,12 @@ export function FrogPage({
 
   if (partnerSlug && partnerMissing) {
     return (
-      <div className="frog-page" data-testid="frog-page-missing">
-        <div className="frog-missing">
+      <div className="miogames-page" data-testid="miogames-page-missing">
+        <div className="miogames-missing">
           <h1>Состязание не найдено</h1>
           <p>Проверьте ссылку или выберите состязание в списке.</p>
           {onBack ? (
-            <button type="button" className="frog-auth-cta-btn" onClick={onBack}>
+            <button type="button" className="miogames-auth-cta-btn" onClick={onBack}>
               К состязаниям
             </button>
           ) : null}
@@ -3366,68 +3366,68 @@ export function FrogPage({
   return (
     <div
       ref={pageRef}
-      className={`frog-page${partnerSlug ? " frog-page--partner" : ""}${
-        showEntryGate ? " frog-page--entry-gate" : ""
-      }${contestSettled ? " frog-page--settled" : ""}${
+      className={`miogames-page${partnerSlug ? " miogames-page--partner" : ""}${
+        showEntryGate ? " miogames-page--entry-gate" : ""
+      }${contestSettled ? " miogames-page--settled" : ""}${
         settleCeremony?.phase === "announce" || settleCeremony?.phase === "fly"
-          ? " frog-page--settle-ceremony"
+          ? " miogames-page--settle-ceremony"
           : ""
-      } frog-page--ui-hidden${swipeBusy ? " is-swipe-settling" : ""}${
+      } miogames-page--ui-hidden${swipeBusy ? " is-swipe-settling" : ""}${
         partnerSlug && swipeX !== 0 ? " is-swiping" : ""
       }`}
-      style={partnerSlug ? ({ ["--frog-swipe-x"]: `${swipeX}px` } as CSSProperties) : undefined}
-      data-testid="frog-page"
+      style={partnerSlug ? ({ ["--miogames-swipe-x"]: `${swipeX}px` } as CSSProperties) : undefined}
+      data-testid="miogames-page"
     >
-      <FrogTelegramDebug />
+      <MiogamesTelegramDebug />
       {ready && partnerSlug && swipeEnabled ? (
-        <div className="frog-swipe-reveals" aria-hidden>
+        <div className="miogames-swipe-reveals" aria-hidden>
           {swipeOlder ? (
             <div
-              className={`frog-swipe-reveal frog-swipe-reveal--prev${swipeX > 12 ? " is-visible" : ""}`}
+              className={`miogames-swipe-reveal miogames-swipe-reveal--prev${swipeX > 12 ? " is-visible" : ""}`}
               style={{ opacity: swipeX > 0 ? Math.min(1, swipeX / 140) : 0 }}
             >
-              <FrogPartnerPeek partner={swipeOlder} />
+              <MiogamesPartnerPeek partner={swipeOlder} />
             </div>
           ) : null}
           {swipeNewer ? (
             <div
-              className={`frog-swipe-reveal frog-swipe-reveal--next${swipeX < -12 ? " is-visible" : ""}`}
+              className={`miogames-swipe-reveal miogames-swipe-reveal--next${swipeX < -12 ? " is-visible" : ""}`}
               style={{ opacity: swipeX < 0 ? Math.min(1, -swipeX / 140) : 0 }}
             >
-              <FrogPartnerPeek partner={swipeNewer} />
+              <MiogamesPartnerPeek partner={swipeNewer} />
             </div>
           ) : null}
         </div>
       ) : null}
       {ready && partnerSlug && live ? (
         <>
-          <div className="frog-campaign-header">
-            <div className="frog-campaign-header-slot frog-campaign-header-slot--start" />
-            <div className="frog-campaign-header-slot frog-campaign-header-slot--center">
-              <div className="frog-top-chips" aria-label="Кошелёк, друзья и подарки">
-                <div className="frog-top-chip-wrap">
+          <div className="miogames-campaign-header">
+            <div className="miogames-campaign-header-slot miogames-campaign-header-slot--start" />
+            <div className="miogames-campaign-header-slot miogames-campaign-header-slot--center">
+              <div className="miogames-top-chips" aria-label="Кошелёк, друзья и подарки">
+                <div className="miogames-top-chip-wrap">
                   {rewardToast?.type === "credit" ? (
-                    <div className="frog-top-chip-toast" role="status">
+                    <div className="miogames-top-chip-toast" role="status">
                       {rewardToast.text}
                     </div>
                   ) : null}
                   <button
                     ref={walletBtnRef}
                     type="button"
-                    className={`frog-top-chip${sheet === "wallet" ? " is-open" : ""}`}
+                    className={`miogames-top-chip${sheet === "wallet" ? " is-open" : ""}`}
                     aria-label={`Кошелёк, ${displayCredits} кредитов`}
                     onClick={() => (sheet === "wallet" ? closeSheet() : openSheet("wallet"))}
                   >
-                    <span className="frog-top-chip-emoji" aria-hidden>
+                    <span className="miogames-top-chip-emoji" aria-hidden>
                       🪙
                     </span>
                     <span>{displayCredits}</span>
                   </button>
                 </div>
-                <div className="frog-top-chip-wrap">
+                <div className="miogames-top-chip-wrap">
                   <button
                     type="button"
-                    className={`frog-top-chip frog-top-chip--friends${sheet === "friends" ? " is-open" : ""}`}
+                    className={`miogames-top-chip miogames-top-chip--friends${sheet === "friends" ? " is-open" : ""}`}
                     aria-label={`Друзья, ${friends?.friends.length ?? 0}`}
                     onClick={() => (sheet === "friends" ? closeSheet() : openSheet("friends"))}
                   >
@@ -3440,20 +3440,20 @@ export function FrogPage({
                     <span>{friends?.friends.length ?? 0}</span>
                   </button>
                 </div>
-                <div className="frog-top-chip-wrap">
+                <div className="miogames-top-chip-wrap">
                   {rewardToast?.type === "gift" ? (
-                    <div className="frog-top-chip-toast" role="status">
+                    <div className="miogames-top-chip-toast" role="status">
                       {rewardToast.text}
                     </div>
                   ) : null}
                   <button
                     ref={giftsBtnRef}
                     type="button"
-                    className={`frog-top-chip${sheet === "gifts" ? " is-open" : ""}`}
+                    className={`miogames-top-chip${sheet === "gifts" ? " is-open" : ""}`}
                     aria-label={`Подарки, ${gifts.length}`}
                     onClick={() => (sheet === "gifts" ? closeSheet() : openSheet("gifts"))}
                   >
-                    <span className="frog-top-chip-emoji" aria-hidden>
+                    <span className="miogames-top-chip-emoji" aria-hidden>
                       🎁
                     </span>
                     <span>{gifts.length}</span>
@@ -3461,15 +3461,15 @@ export function FrogPage({
                 </div>
               </div>
             </div>
-            <div className="frog-campaign-header-slot frog-campaign-header-slot--end">
+            <div className="miogames-campaign-header-slot miogames-campaign-header-slot--end">
               <button
                 type="button"
-                className={`frog-tug-profile${sheet === "profile" ? " is-open" : ""}`}
+                className={`miogames-tug-profile${sheet === "profile" ? " is-open" : ""}`}
                 aria-label="Профиль"
                 onClick={() => (sheet === "profile" ? closeSheet() : openSheet("profile"))}
               >
                 {user ? (
-                  <UserAvatar user={user} className="frog-tug-profile-avatar" size={28} />
+                  <UserAvatar user={user} className="miogames-tug-profile-avatar" size={28} />
                 ) : (
                   <UserAvatar
                     user={{
@@ -3478,7 +3478,7 @@ export function FrogPage({
                       display_name: "Гость",
                       created_at: "",
                     }}
-                    className="frog-tug-profile-avatar frog-tug-profile-avatar--guest"
+                    className="miogames-tug-profile-avatar miogames-tug-profile-avatar--guest"
                     size={28}
                   />
                 )}
@@ -3488,22 +3488,22 @@ export function FrogPage({
 
           <div
             ref={swipeViewportRef}
-            className={`frog-tug frog-swipe-layer${(live.pressers_count ?? 0) > 0 ? " is-pulling" : ""}${
+            className={`miogames-tug miogames-swipe-layer${(live.pressers_count ?? 0) > 0 ? " is-pulling" : ""}${
               atFloorNow ? " is-bar-flat is-at-floor" : ""
             }${floorHitActive ? " is-floor-hit" : ""}`}
             aria-label={`Остаток фонда ${formatCreditsExact(displayPartnerAmount)}, общий вклад ${formatCreditsExact(displayContributionAmount)} кр., вы ${displayBonusAmount}${
               campaignCountdown ? `, осталось ${campaignCountdown}` : ""
             }`}
           >
-            <div className="frog-tug-board">
+            <div className="miogames-tug-board">
               <button
                 type="button"
-                className="frog-tug-col frog-tug-col--partner"
+                className="miogames-tug-col miogames-tug-col--partner"
                 aria-label={`${partnerName || "Состязание"}, остаток фонда ${formatCreditsExact(displayPartnerAmount)} кр.`}
                 onClick={() => (sheet === "info" ? closeSheet() : openSheet("info"))}
               >
                 <div
-                  className={`frog-tug-face frog-tug-face--logo${partnerLogo ? " has-image" : ""}`}
+                  className={`miogames-tug-face miogames-tug-face--logo${partnerLogo ? " has-image" : ""}`}
                   aria-hidden
                 >
                   {partnerLogo ? (
@@ -3512,11 +3512,11 @@ export function FrogPage({
                     <span>{partnerInitial(partnerName)}</span>
                   )}
                 </div>
-                <div className="frog-tug-partner-copy">
-                  <div className="frog-tug-col-name" title={partnerName || undefined}>
+                <div className="miogames-tug-partner-copy">
+                  <div className="miogames-tug-col-name" title={partnerName || undefined}>
                     {partnerName || "Состязание"}
                   </div>
-                  <FrogMoneyOdometer
+                  <MiogamesMoneyOdometer
                     value={displayPartnerAmount}
                     trend={tugTrends.partner}
                     instant={campaignTransit}
@@ -3524,13 +3524,13 @@ export function FrogPage({
                     signStyle="none"
                     format="header"
                     suffix=""
-                    className="frog-tug-amount--bank"
+                    className="miogames-tug-amount--bank"
                   />
                 </div>
               </button>
 
               {campaignTimer ? (
-                <FrogStatusSticker
+                <MiogamesStatusSticker
                   emoji={campaignTimer.mode === "over" ? "🏁" : "⏰"}
                   text={campaignTimer.label}
                   toneColor={
@@ -3540,7 +3540,7 @@ export function FrogPage({
                         ? "#0f172a"
                         : "#15803d"
                   }
-                  className={`frog-tug-timer-sticker is-${campaignTimer.mode}`}
+                  className={`miogames-tug-timer-sticker is-${campaignTimer.mode}`}
                   label={
                     campaignTimer.mode === "over"
                       ? "Стоп"
@@ -3549,12 +3549,12 @@ export function FrogPage({
                   timer
                 />
               ) : (
-                <div className="frog-tug-timer-sticker is-spacer" aria-hidden />
+                <div className="miogames-tug-timer-sticker is-spacer" aria-hidden />
               )}
 
               <button
                 type="button"
-                className="frog-tug-col frog-tug-col--players"
+                className="miogames-tug-col miogames-tug-col--players"
                 aria-label={`Общий вклад ${formatCreditsExact(displayContributionAmount)} кр. Открыть список`}
                 onClick={() => {
                   if (sheet === "players") {
@@ -3606,9 +3606,9 @@ export function FrogPage({
                   if (count <= 0 || shown.length === 0) {
                     return (
                       <>
-                        <div className="frog-tug-players-copy">
-                          <div className="frog-tug-col-name">Общий вклад</div>
-                          <FrogMoneyOdometer
+                        <div className="miogames-tug-players-copy">
+                          <div className="miogames-tug-col-name">Общий вклад</div>
+                          <MiogamesMoneyOdometer
                             value={displayContributionAmount}
                             trend={tugTrends.players}
                             instant={campaignTransit}
@@ -3618,7 +3618,7 @@ export function FrogPage({
                             suffix=""
                           />
                         </div>
-                        <div className="frog-tug-face frog-tug-face--empty" aria-hidden>
+                        <div className="miogames-tug-face miogames-tug-face--empty" aria-hidden>
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                             <path
                               d="M16 11c1.66 0 3-1.57 3-3.5S17.66 4 16 4s-3 1.57-3 3.5 1.34 3.5 3 3.5ZM8 11c1.66 0 3-1.57 3-3.5S9.66 4 8 4 5 5.57 5 7.5 6.34 11 8 11Zm0 2c-2.33 0-7 1.17-7 3.5V20h14v-3.5C15 14.17 10.33 13 8 13Zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V20h6v-3.5c0-2.33-4.67-3.5-7-3.5Z"
@@ -3632,9 +3632,9 @@ export function FrogPage({
                   const n = Math.min(6, shown.length);
                   return (
                     <>
-                      <div className="frog-tug-players-copy">
-                        <div className="frog-tug-col-name">Общий вклад</div>
-                        <FrogMoneyOdometer
+                      <div className="miogames-tug-players-copy">
+                        <div className="miogames-tug-col-name">Общий вклад</div>
+                        <MiogamesMoneyOdometer
                           value={displayContributionAmount}
                           trend={tugTrends.players}
                           instant={campaignTransit}
@@ -3644,15 +3644,15 @@ export function FrogPage({
                           suffix=""
                         />
                       </div>
-                      <div className={`frog-tug-cluster is-n${n}`} aria-hidden>
+                      <div className={`miogames-tug-cluster is-n${n}`} aria-hidden>
                         {shown.slice(0, n).map((p) => {
                           const isMe = Boolean(
                             p.is_me || (user?.id != null && p.user_id === user.id),
                           );
                           return (
-                          <FrogUserFace
+                          <MiogamesUserFace
                             key={p.user_id}
-                            className={`frog-tug-face frog-tug-face--user${isMe ? " is-me" : ""}`}
+                            className={`miogames-tug-face miogames-tug-face--user${isMe ? " is-me" : ""}`}
                             name={p.display_name}
                             photoUrl={p.photo_url}
                             userId={p.user_id}
@@ -3667,7 +3667,7 @@ export function FrogPage({
             </div>
 
             <div
-              className={`frog-tug-bar${tugFlowing ? " is-flowing" : ""}`}
+              className={`miogames-tug-bar${tugFlowing ? " is-flowing" : ""}`}
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={campaignCap}
@@ -3677,7 +3677,7 @@ export function FrogPage({
               }`}
             >
               <div
-                className={`frog-tug-bar-track${tugFlowing ? " is-flowing" : ""}${
+                className={`miogames-tug-bar-track${tugFlowing ? " is-flowing" : ""}${
                   tugBar.floorMarkPct != null ? " has-floor" : ""
                 }${atFloorNow ? " is-at-floor" : ""}${floorHitActive ? " is-floor-hit" : ""}`}
                 style={
@@ -3687,9 +3687,9 @@ export function FrogPage({
                 }
                 aria-hidden
               >
-                <div className="frog-tug-bar-fill" style={{ width: `${visualTugPct}%` }} />
+                <div className="miogames-tug-bar-fill" style={{ width: `${visualTugPct}%` }} />
                 {tugFlowing ? (
-                  <div className="frog-tug-bar-flow">
+                  <div className="miogames-tug-bar-flow">
                     <span />
                     <span />
                     <span />
@@ -3699,7 +3699,7 @@ export function FrogPage({
               {tugMarks.map((mark) => (
                 <span
                   key={mark.key}
-                  className={`frog-tug-mark${
+                  className={`miogames-tug-mark${
                     mark.key === "floor" && atFloorNow ? " is-at-floor" : ""
                   }${mark.key === "floor" && floorHitActive ? " is-floor-hit" : ""}`}
                   style={{ left: `${mark.pct}%` }}
@@ -3711,7 +3711,7 @@ export function FrogPage({
               ))}
               <div
                 ref={tugCoinRef}
-                className={`frog-tug-coin${tugFlowing ? " is-flowing" : ""}${
+                className={`miogames-tug-coin${tugFlowing ? " is-flowing" : ""}${
                   tugFlowLabel ? " has-rate" : ""
                 }${atFloorNow ? " is-at-floor" : ""}`}
                 style={{
@@ -3722,9 +3722,9 @@ export function FrogPage({
                 }}
                 aria-hidden
               >
-                <span className="frog-tug-coin-emoji">{tugThumbEmoji}</span>
+                <span className="miogames-tug-coin-emoji">{tugThumbEmoji}</span>
                 {tugFlowLabel ? (
-                  <span className="frog-tug-flow-rate">{tugFlowLabel}</span>
+                  <span className="miogames-tug-flow-rate">{tugFlowLabel}</span>
                 ) : null}
               </div>
             </div>
@@ -3733,10 +3733,10 @@ export function FrogPage({
       ) : null}
 
       {showEntryGate ? (
-        <div className="frog-sheet-root frog-sheet-root--entry" role="presentation">
-          <div className="frog-sheet-backdrop frog-sheet-backdrop--entry" aria-hidden />
+        <div className="miogames-sheet-root miogames-sheet-root--entry" role="presentation">
+          <div className="miogames-sheet-backdrop miogames-sheet-backdrop--entry" aria-hidden />
           <div
-            className="frog-sheet frog-sheet--entry frog-swipe-layer"
+            className="miogames-sheet miogames-sheet--entry miogames-swipe-layer"
             role="dialog"
             aria-modal="true"
             aria-label="Правила и вход. Свайп влево или вправо — другое состязание"
@@ -3745,29 +3745,29 @@ export function FrogPage({
             onPointerUp={onBannerSwipePointerUp}
             onPointerCancel={onBannerSwipePointerUp}
           >
-            <div className="frog-sheet-handle" aria-hidden />
-            <div className="frog-sheet-head">
+            <div className="miogames-sheet-handle" aria-hidden />
+            <div className="miogames-sheet-head">
               <h2>{partnerName || "Состязание"}</h2>
             </div>
-            <div className="frog-sheet-body frog-entry-body">
-              <div className="frog-entry-scroll">
+            <div className="miogames-sheet-body miogames-entry-body">
+              <div className="miogames-entry-scroll">
                 {partnerDescription.trim() ? (
-                  <div className="frog-entry-messages">
+                  <div className="miogames-entry-messages">
                     <PartnerRichText text={partnerDescription} />
                   </div>
                 ) : (
-                  <p className="frog-entry-messages frog-entry-messages--empty">
+                  <p className="miogames-entry-messages miogames-entry-messages--empty">
                     Сообщения от организатора появятся здесь.
                   </p>
                 )}
                 {contestTerms}
                 {entryError ? <p className="error-message">{entryError}</p> : null}
               </div>
-              <div className="frog-entry-footer">
+              <div className="miogames-entry-footer">
                 <button
                   ref={entryPlayBtnRef}
                   type="button"
-                  className="primary-button frog-entry-play"
+                  className="primary-button miogames-entry-play"
                   disabled={entryBusy || entryBurst}
                   onClick={() => void confirmEntry()}
                 >
@@ -3787,7 +3787,7 @@ export function FrogPage({
         </div>
       ) : null}
 
-      <FrogWalletCoinBurst
+      <MiogamesWalletCoinBurst
         active={entryBurst}
         sourceRef={walletBtnRef}
         targetRef={entryPlayBtnRef}
@@ -3795,7 +3795,7 @@ export function FrogPage({
         onDone={() => setEntryBurst(false)}
       />
 
-      <FrogRewardFlyToChip
+      <MiogamesRewardFlyToChip
         burst={rewardFly}
         targetRef={rewardFly?.type === "gift" ? giftsBtnRef : walletBtnRef}
         sourceRef={
@@ -3811,33 +3811,33 @@ export function FrogPage({
 
       {sheet ? (
         <div
-          className={`frog-sheet-root${sheetClosing ? " is-closing" : ""}`}
+          className={`miogames-sheet-root${sheetClosing ? " is-closing" : ""}`}
           role="presentation"
         >
           <button
             type="button"
-            className="frog-sheet-backdrop"
+            className="miogames-sheet-backdrop"
             aria-label="Закрыть"
             onClick={closeSheet}
           />
           <div
-            id="frog-sheet"
-            className={`frog-sheet${
-              sheet === "chat" || sheet === "partners" ? " frog-sheet--tall" : ""
+            id="miogames-sheet"
+            className={`miogames-sheet${
+              sheet === "chat" || sheet === "partners" ? " miogames-sheet--tall" : ""
             }`}
             role="dialog"
             aria-modal="true"
             aria-label={sheetTitle(sheet)}
             onAnimationEnd={onSheetAnimEnd}
           >
-            <div className="frog-sheet-handle" aria-hidden />
-            <div className="frog-sheet-head">
+            <div className="miogames-sheet-handle" aria-hidden />
+            <div className="miogames-sheet-head">
               <h2>{sheetTitle(sheet)}</h2>
-              <div className="frog-sheet-head-actions">
+              <div className="miogames-sheet-head-actions">
                 {sheet === "info" && isContestOwner && !infoEditing ? (
                   <button
                     type="button"
-                    className="frog-sheet-edit"
+                    className="miogames-sheet-edit"
                     aria-label="Редактировать"
                     title="Редактировать"
                     onClick={startInfoEdit}
@@ -3855,7 +3855,7 @@ export function FrogPage({
                 ) : null}
                 <button
                   type="button"
-                  className="frog-sheet-close"
+                  className="miogames-sheet-close"
                   aria-label="Закрыть"
                   onClick={closeSheet}
                 >
@@ -3863,11 +3863,11 @@ export function FrogPage({
                 </button>
               </div>
             </div>
-            <div className="frog-sheet-body">
+            <div className="miogames-sheet-body">
               {sheet === "info" ? (
                 infoEditing ? (
                   <form
-                    className="frog-info-edit"
+                    className="miogames-info-edit"
                     onSubmit={(e) => {
                       e.preventDefault();
                       void saveInfoEdit();
@@ -3907,7 +3907,7 @@ export function FrogPage({
                       />
                     </label>
                     {infoError ? <p className="error-message">{infoError}</p> : null}
-                    <div className="frog-info-edit-actions">
+                    <div className="miogames-info-edit-actions">
                       <button
                         type="button"
                         className="secondary-button"
@@ -3927,7 +3927,7 @@ export function FrogPage({
                         {infoSaving ? "Сохраняем…" : "Сохранить"}
                       </button>
                     </div>
-                    <FrogContestTerms
+                    <MiogamesContestTerms
                       entryFee={infoEditEntryFee}
                       poolSize={live?.pool_cap ?? partnerMeta?.pool_size}
                       guaranteed={live?.guaranteed ?? partnerMeta?.guaranteed_amount}
@@ -3947,10 +3947,10 @@ export function FrogPage({
                 )
               ) : null}
               {sheet === "wallet" ? (
-                <div className="frog-wallet-sheet">
-                  <div className="frog-wallet-summary">
-                    <span className="frog-wallet-summary-label">Общая сумма</span>
-                    <div className="frog-wallet-balance">
+                <div className="miogames-wallet-sheet">
+                  <div className="miogames-wallet-summary">
+                    <span className="miogames-wallet-summary-label">Общая сумма</span>
+                    <div className="miogames-wallet-balance">
                       <span className="credit-coin-icon is-emoji" aria-hidden>
                         🪙
                       </span>
@@ -3958,22 +3958,22 @@ export function FrogPage({
                       <span>кр.</span>
                     </div>
                     {user && walletLifetime > 0 ? (
-                      <p className="frog-wallet-meta">Всего получено: {walletLifetime} кр.</p>
+                      <p className="miogames-wallet-meta">Всего получено: {walletLifetime} кр.</p>
                     ) : null}
                   </div>
-                  <p className="frog-wallet-note">
+                  <p className="miogames-wallet-note">
                     1 кредит = 5 минут удержания лягушки. До следующего кредита:{" "}
                     {creditRemainLabel}.
                   </p>
-                  {walletMsg ? <p className="frog-wallet-msg">{walletMsg}</p> : null}
+                  {walletMsg ? <p className="miogames-wallet-msg">{walletMsg}</p> : null}
                   {!user ? (
                     <>
                       {pendingCredits > 0 ? (
-                        <p className="frog-wallet-note">
+                        <p className="miogames-wallet-note">
                           У вас есть незарегистрированные кредиты —{" "}
                           <button
                             type="button"
-                            className="frog-board-link"
+                            className="miogames-board-link"
                             onClick={() => requestLogin("Войдите, чтобы сохранить кредиты")}
                           >
                             войдите
@@ -3983,17 +3983,17 @@ export function FrogPage({
                       ) : null}
                       <button
                         type="button"
-                        className="frog-sheet-primary"
+                        className="miogames-sheet-primary"
                         onClick={() => requestLogin()}
                       >
                         Войти
                       </button>
                     </>
                   ) : walletPanel === "deposit" ? (
-                    <div className="frog-wallet-panel">
+                    <div className="miogames-wallet-panel">
                       <button
                         type="button"
-                        className="frog-wallet-back"
+                        className="miogames-wallet-back"
                         onClick={() => {
                           setWalletPanel("main");
                           setWalletMsg(null);
@@ -4001,13 +4001,13 @@ export function FrogPage({
                       >
                         ← Назад
                       </button>
-                      <p className="frog-wallet-note">Пополнение (демо) — кредиты зачисляются сразу.</p>
-                      <div className="frog-wallet-packs">
+                      <p className="miogames-wallet-note">Пополнение (демо) — кредиты зачисляются сразу.</p>
+                      <div className="miogames-wallet-packs">
                         {walletPacks.map((pack) => (
                           <button
                             key={pack.id}
                             type="button"
-                            className="frog-wallet-pack"
+                            className="miogames-wallet-pack"
                             disabled={walletBusy}
                             onClick={() => void onWalletBuy(pack.id)}
                           >
@@ -4019,10 +4019,10 @@ export function FrogPage({
                       </div>
                     </div>
                   ) : walletPanel === "withdraw" ? (
-                    <div className="frog-wallet-panel">
+                    <div className="miogames-wallet-panel">
                       <button
                         type="button"
-                        className="frog-wallet-back"
+                        className="miogames-wallet-back"
                         onClick={() => {
                           setWalletPanel("main");
                           setWalletMsg(null);
@@ -4030,10 +4030,10 @@ export function FrogPage({
                       >
                         ← Назад
                       </button>
-                      <p className="frog-wallet-note">
+                      <p className="miogames-wallet-note">
                         Вывод пока обрабатывается вручную. Кредиты останутся на балансе до выплаты.
                       </p>
-                      <label className="frog-wallet-field">
+                      <label className="miogames-wallet-field">
                         <span>Сумма, кр.</span>
                         <input
                           type="number"
@@ -4045,7 +4045,7 @@ export function FrogPage({
                       </label>
                       <button
                         type="button"
-                        className="frog-sheet-primary"
+                        className="miogames-sheet-primary"
                         disabled={walletBusy}
                         onClick={() => void onWalletWithdraw()}
                       >
@@ -4053,10 +4053,10 @@ export function FrogPage({
                       </button>
                     </div>
                   ) : walletPanel === "donate" ? (
-                    <div className="frog-wallet-panel">
+                    <div className="miogames-wallet-panel">
                       <button
                         type="button"
-                        className="frog-wallet-back"
+                        className="miogames-wallet-back"
                         onClick={() => {
                           setWalletPanel("main");
                           setWalletMsg(null);
@@ -4064,10 +4064,10 @@ export function FrogPage({
                       >
                         ← Назад
                       </button>
-                      <p className="frog-wallet-note">
+                      <p className="miogames-wallet-note">
                         Кредиты спишутся с баланса и пойдут на развитие Скачухи.
                       </p>
-                      <label className="frog-wallet-field">
+                      <label className="miogames-wallet-field">
                         <span>Сумма, кр.</span>
                         <input
                           type="number"
@@ -4077,12 +4077,12 @@ export function FrogPage({
                           onChange={(e) => setWalletAmount(e.target.value)}
                         />
                       </label>
-                      <div className="frog-wallet-quick-amounts">
+                      <div className="miogames-wallet-quick-amounts">
                         {[5, 10, 25, 50].map((n) => (
                           <button
                             key={n}
                             type="button"
-                            className="frog-wallet-chip"
+                            className="miogames-wallet-chip"
                             onClick={() => setWalletAmount(String(n))}
                           >
                             {n}
@@ -4091,7 +4091,7 @@ export function FrogPage({
                       </div>
                       <button
                         type="button"
-                        className="frog-sheet-primary"
+                        className="miogames-sheet-primary"
                         disabled={walletBusy}
                         onClick={() => void onWalletDonate()}
                       >
@@ -4100,10 +4100,10 @@ export function FrogPage({
                     </div>
                   ) : (
                     <>
-                      <div className="frog-wallet-actions">
+                      <div className="miogames-wallet-actions">
                         <button
                           type="button"
-                          className="frog-sheet-primary"
+                          className="miogames-sheet-primary"
                           onClick={() => {
                             setWalletMsg(null);
                             setWalletPanel("deposit");
@@ -4113,7 +4113,7 @@ export function FrogPage({
                         </button>
                         <button
                           type="button"
-                          className="frog-sheet-secondary"
+                          className="miogames-sheet-secondary"
                           onClick={() => {
                             setWalletMsg(null);
                             setWalletAmount("10");
@@ -4125,7 +4125,7 @@ export function FrogPage({
                       </div>
                       <button
                         type="button"
-                        className="frog-sheet-ghost"
+                        className="miogames-sheet-ghost"
                         onClick={() => {
                           setWalletMsg(null);
                           setWalletAmount("10");
@@ -4134,14 +4134,14 @@ export function FrogPage({
                       >
                         На развитие сервиса
                       </button>
-                      <div className="frog-wallet-history">
+                      <div className="miogames-wallet-history">
                         <h3>История</h3>
                         {walletLoading ? (
-                          <p className="frog-wallet-note">Загружаем…</p>
+                          <p className="miogames-wallet-note">Загружаем…</p>
                         ) : walletTxs.length === 0 ? (
-                          <p className="frog-wallet-note">Пока нет операций.</p>
+                          <p className="miogames-wallet-note">Пока нет операций.</p>
                         ) : (
-                          <ul className="frog-wallet-tx-list">
+                          <ul className="miogames-wallet-tx-list">
                             {walletTxs.slice(0, 12).map((tx) => (
                               <li key={tx.id}>
                                 <div>
@@ -4167,7 +4167,7 @@ export function FrogPage({
                 gifts.length === 0 ? (
                   <p>Пока пусто — подержите лягушку подольше.</p>
                 ) : (
-                  <ul className="frog-gift-list">
+                  <ul className="miogames-gift-list">
                     {gifts.map((gift) => (
                       <li key={gift.client_id}>
                         <strong>
@@ -4181,34 +4181,34 @@ export function FrogPage({
                 )
               ) : null}
               {sheet === "chat" ? (
-                <div className="frog-sheet-chat">
-                  <div className="frog-chat-log" ref={chatLogRef}>
+                <div className="miogames-sheet-chat">
+                  <div className="miogames-chat-log" ref={chatLogRef}>
                     {chatMessages.length === 0 ? (
-                      <p className="frog-board-note">Пока тихо — напишите первым.</p>
+                      <p className="miogames-board-note">Пока тихо — напишите первым.</p>
                     ) : (
                       chatMessages.map((m) => {
                         const mine = user?.id != null && m.user_id === user.id;
                         return (
                           <div
                             key={m.id}
-                            className={`frog-chat-row${mine ? " is-mine" : ""}`}
+                            className={`miogames-chat-row${mine ? " is-mine" : ""}`}
                           >
                             {!mine ? (
-                              <FrogUserFace
-                                className="frog-chat-avatar"
+                              <MiogamesUserFace
+                                className="miogames-chat-avatar"
                                 name={m.display_name}
                                 photoUrl={resolveChatPhoto(m)}
                                 userId={m.user_id ?? m.display_name}
                               />
                             ) : null}
-                            <div className="frog-chat-col">
+                            <div className="miogames-chat-col">
                               {!mine ? (
-                                <div className="frog-chat-name">{m.display_name}</div>
+                                <div className="miogames-chat-name">{m.display_name}</div>
                               ) : null}
-                              <FrogStatusSticker
+                              <MiogamesStatusSticker
                                 text={m.text}
                                 toneColor={mine ? "#5fe08a" : "#ffffff"}
-                                className="frog-chat-sticker"
+                                className="miogames-chat-sticker"
                                 label={m.text}
                                 compact
                               />
@@ -4218,12 +4218,12 @@ export function FrogPage({
                       })
                     )}
                   </div>
-                  <div className="frog-chat-quick" aria-label="Быстрые ответы">
-                    {FROG_CHAT_QUICK_REPLIES.map((reply) => (
+                  <div className="miogames-chat-quick" aria-label="Быстрые ответы">
+                    {MIOGAMES_CHAT_QUICK_REPLIES.map((reply) => (
                       <button
                         key={reply}
                         type="button"
-                        className="frog-chat-quick-chip"
+                        className="miogames-chat-quick-chip"
                         disabled={chatSending}
                         onClick={() => sendChatMessage(reply)}
                       >
@@ -4232,7 +4232,7 @@ export function FrogPage({
                     ))}
                   </div>
                   <form
-                    className="frog-chat-form"
+                    className="miogames-chat-form"
                     onSubmit={(event) => {
                       event.preventDefault();
                       sendChatMessage(chatText);
@@ -4253,12 +4253,12 @@ export function FrogPage({
               ) : null}
               {sheet === "board" ? (
                 <>
-                  <div className="frog-partners-tabs" role="tablist" aria-label="Топ">
+                  <div className="miogames-partners-tabs" role="tablist" aria-label="Топ">
                     <button
                       type="button"
                       role="tab"
                       aria-selected={boardTab === "game"}
-                      className={`frog-partners-tab${boardTab === "game" ? " is-active" : ""}`}
+                      className={`miogames-partners-tab${boardTab === "game" ? " is-active" : ""}`}
                       onClick={() => {
                         if (boardTab === "game") return;
                         setBoard(null);
@@ -4272,7 +4272,7 @@ export function FrogPage({
                       type="button"
                       role="tab"
                       aria-selected={boardTab === "global"}
-                      className={`frog-partners-tab${boardTab === "global" ? " is-active" : ""}`}
+                      className={`miogames-partners-tab${boardTab === "global" ? " is-active" : ""}`}
                       onClick={() => {
                         if (boardTab === "global") return;
                         setBoard(null);
@@ -4282,12 +4282,12 @@ export function FrogPage({
                       Общий
                     </button>
                   </div>
-                  {panelLoading ? <p className="frog-board-note">Загружаем…</p> : null}
-                  {panelError ? <p className="frog-board-error">{panelError}</p> : null}
+                  {panelLoading ? <p className="miogames-board-note">Загружаем…</p> : null}
+                  {panelError ? <p className="miogames-board-error">{panelError}</p> : null}
                   {!user ? (
-                    <p className="frog-board-note">
+                    <p className="miogames-board-note">
                       Войдите, чтобы попасть в рейтинг.{" "}
-                      <button type="button" className="frog-board-link" onClick={() => requestLogin()}>
+                      <button type="button" className="miogames-board-link" onClick={() => requestLogin()}>
                         Войти
                       </button>
                     </p>
@@ -4295,37 +4295,37 @@ export function FrogPage({
                   {board ? (
                     <>
                       {boardTab === "global" ? (
-                        <p className="frog-board-global">
+                        <p className="miogames-board-global">
                           Всего: {board.global_press_count} нажатий ·{" "}
                           {formatHold(board.global_hold_ms)}
                         </p>
                       ) : null}
                       {board.entries.length === 0 ? (
-                        <p className="frog-board-note">
+                        <p className="miogames-board-note">
                           {boardTab === "game"
                             ? "Пока никто не давил в этой игре"
                             : "Пока пусто"}
                         </p>
                       ) : (
-                        <ol className="frog-board-list">
+                        <ol className="miogames-board-list">
                           {board.entries.map((entry) => (
                             <li
                               key={entry.user_id}
                               className={entry.is_me ? "is-me" : undefined}
                             >
-                              <span className="frog-board-rank">{entry.rank}</span>
-                              <FrogBoardAvatar
+                              <span className="miogames-board-rank">{entry.rank}</span>
+                              <MiogamesBoardAvatar
                                 name={entry.display_name}
                                 photoUrl={entry.photo_url}
                                 userId={entry.user_id}
                               />
-                              <span className="frog-board-name">
+                              <span className="miogames-board-name">
                                 {entry.display_name}
                                 <small>{entry.status.title}</small>
                               </span>
                               {board.sort === "hold" ? (
-                                <span className="frog-board-metrics">
-                                  <span className="frog-board-score">
+                                <span className="miogames-board-metrics">
+                                  <span className="miogames-board-score">
                                     {formatHold(entry.hold_ms)}
                                     {typeof entry.contribution_pct === "number" ? (
                                       <small>
@@ -4335,7 +4335,7 @@ export function FrogPage({
                                       <small>вклад</small>
                                     )}
                                   </span>
-                                  <span className="frog-board-score frog-board-score--reward">
+                                  <span className="miogames-board-score miogames-board-score--reward">
                                     {typeof entry.estimated_share === "number" &&
                                     entry.estimated_share > 0
                                       ? `${formatCreditsExact(entry.estimated_share)}\u00a0кр.`
@@ -4344,7 +4344,7 @@ export function FrogPage({
                                   </span>
                                 </span>
                               ) : (
-                                <span className="frog-board-score">
+                                <span className="miogames-board-score">
                                   {entry.score}
                                   <small>
                                     {entry.press_count} · {formatHold(entry.hold_ms)}
@@ -4360,36 +4360,36 @@ export function FrogPage({
                 </>
               ) : null}
               {sheet === "players" ? (
-                <div className="frog-players-sheet">
-                  <button type="button" className="frog-invite-btn" onClick={openShareModal}>
+                <div className="miogames-players-sheet">
+                  <button type="button" className="miogames-invite-btn" onClick={openShareModal}>
                     Пригласить
                   </button>
-                  {panelLoading ? <p className="frog-board-note">Загружаем…</p> : null}
-                  {panelError ? <p className="frog-board-error">{panelError}</p> : null}
+                  {panelLoading ? <p className="miogames-board-note">Загружаем…</p> : null}
+                  {panelError ? <p className="miogames-board-error">{panelError}</p> : null}
                   {!panelLoading && partnerPlayers && partnerPlayers.players.length === 0 ? (
-                    <p className="frog-board-note">Пока никто не вошёл в состязание.</p>
+                    <p className="miogames-board-note">Пока никто не вошёл в состязание.</p>
                   ) : null}
                   {partnerPlayers && partnerPlayers.players.length > 0 ? (
-                    <ol className="frog-players-list">
+                    <ol className="miogames-players-list">
                       {partnerPlayers.players.map((p, idx) => (
                         <li key={p.user_id} className={p.is_me ? "is-me" : undefined}>
                           <button
                             type="button"
-                            className="frog-players-row"
+                            className="miogames-players-row"
                             onClick={() => openPlayerSheet(p)}
                           >
-                            <span className="frog-players-rank">{idx + 1}</span>
-                            <FrogUserFace
-                              className="frog-players-avatar"
+                            <span className="miogames-players-rank">{idx + 1}</span>
+                            <MiogamesUserFace
+                              className="miogames-players-avatar"
                               name={p.display_name}
                               photoUrl={p.photo_url}
                               userId={p.user_id}
                             />
-                            <span className="frog-players-meta">
+                            <span className="miogames-players-meta">
                               <strong>
                                 {p.display_name}
-                                {p.is_bot ? <em className="frog-players-bot">бот</em> : null}
-                                {p.is_me ? <em className="frog-players-you">вы</em> : null}
+                                {p.is_bot ? <em className="miogames-players-bot">бот</em> : null}
+                                {p.is_me ? <em className="miogames-players-you">вы</em> : null}
                               </strong>
                               <small>
                                 {formatHold(p.hold_ms)}
@@ -4398,7 +4398,7 @@ export function FrogPage({
                                   : ""}
                               </small>
                             </span>
-                            <span className="frog-players-reward">
+                            <span className="miogames-players-reward">
                               {typeof p.estimated_share === "number" && p.estimated_share > 0
                                 ? `${formatCreditsExact(p.estimated_share)}\u00a0кр.`
                                 : "—"}
@@ -4414,18 +4414,18 @@ export function FrogPage({
               {sheet === "friends" ? (
                 <>
                   {!user ? (
-                    <p className="frog-board-note">
+                    <p className="miogames-board-note">
                       После регистрации здесь появятся ваши рефералы.{" "}
-                      <button type="button" className="frog-board-link" onClick={() => requestLogin()}>
+                      <button type="button" className="miogames-board-link" onClick={() => requestLogin()}>
                         Войти
                       </button>
                     </p>
                   ) : null}
-                  {panelLoading ? <p className="frog-board-note">Загружаем…</p> : null}
-                  {panelError ? <p className="frog-board-error">{panelError}</p> : null}
+                  {panelLoading ? <p className="miogames-board-note">Загружаем…</p> : null}
+                  {panelError ? <p className="miogames-board-error">{panelError}</p> : null}
                   {user && friends ? (
                     <>
-                      <p className="frog-board-global">
+                      <p className="miogames-board-global">
                         Ваша ссылка · {friends.referral_percent}% с заработков друзей
                         {friends.partner_referral_percent
                           ? ` · ${friends.partner_referral_percent}% с пула состязания`
@@ -4434,23 +4434,23 @@ export function FrogPage({
                       </p>
                       <button
                         type="button"
-                        className="frog-invite-btn"
+                        className="miogames-invite-btn"
                         onClick={() => (partnerSlug ? openInviteShare() : openShareModal())}
                       >
                         Пригласить друга
                       </button>
                       {friends.friends.length === 0 ? (
-                        <p className="frog-board-note">Пока никого — поделитесь ссылкой.</p>
+                        <p className="miogames-board-note">Пока никого — поделитесь ссылкой.</p>
                       ) : (
-                        <ol className="frog-board-list">
+                        <ol className="miogames-board-list">
                           {friends.friends.map((friend, idx) => (
                             <li key={friend.user_id}>
-                              <span className="frog-board-rank">{idx + 1}</span>
-                              <span className="frog-board-name">
+                              <span className="miogames-board-rank">{idx + 1}</span>
+                              <span className="miogames-board-name">
                                 {friend.display_name}
                                 <small>{friend.status.title}</small>
                               </span>
-                              <span className="frog-board-score">
+                              <span className="miogames-board-score">
                                 {friend.score}
                                 <small>
                                   {friend.press_count} · {formatHold(friend.hold_ms)}
@@ -4465,21 +4465,21 @@ export function FrogPage({
                 </>
               ) : null}
               {sheet === "partners" ? (
-                <div className="frog-partners-sheet">
-                  {catalogLoading ? <p className="frog-wallet-note">Загружаем…</p> : null}
-                  {catalogError ? <p className="frog-wallet-note">{catalogError}</p> : null}
+                <div className="miogames-partners-sheet">
+                  {catalogLoading ? <p className="miogames-wallet-note">Загружаем…</p> : null}
+                  {catalogError ? <p className="miogames-wallet-note">{catalogError}</p> : null}
                   {!catalogLoading && !catalogError ? (
                     <>
-                      <div className="frog-partners-tabs" role="tablist" aria-label="Состязания">
+                      <div className="miogames-partners-tabs" role="tablist" aria-label="Состязания">
                         <button
                           type="button"
                           role="tab"
                           aria-selected={catalogTab === "current"}
-                          className={`frog-partners-tab${catalogTab === "current" ? " is-active" : ""}`}
+                          className={`miogames-partners-tab${catalogTab === "current" ? " is-active" : ""}`}
                           onClick={() => setCatalogTab("current")}
                         >
                           Текущие
-                          <span className="frog-partners-tab-count">
+                          <span className="miogames-partners-tab-count">
                             {catalogPartners.filter((p) => p.status === "active").length}
                           </span>
                         </button>
@@ -4487,11 +4487,11 @@ export function FrogPage({
                           type="button"
                           role="tab"
                           aria-selected={catalogTab === "past"}
-                          className={`frog-partners-tab${catalogTab === "past" ? " is-active" : ""}`}
+                          className={`miogames-partners-tab${catalogTab === "past" ? " is-active" : ""}`}
                           onClick={() => setCatalogTab("past")}
                         >
                           Прошедшие
-                          <span className="frog-partners-tab-count">
+                          <span className="miogames-partners-tab-count">
                             {catalogPartners.filter((p) => p.status !== "active").length}
                           </span>
                         </button>
@@ -4503,7 +4503,7 @@ export function FrogPage({
                             : catalogPartners.filter((p) => p.status !== "active");
                         if (rows.length === 0) {
                           return (
-                            <p className="frog-wallet-note">
+                            <p className="miogames-wallet-note">
                               {catalogTab === "current"
                                 ? "Сейчас нет активных состязаний"
                                 : "Пока нет завершённых состязаний"}
@@ -4511,12 +4511,12 @@ export function FrogPage({
                           );
                         }
                         return (
-                          <ul className="frog-partners-sheet-list" role="tabpanel">
+                          <ul className="miogames-partners-sheet-list" role="tabpanel">
                             {rows.map((p) => (
                               <li key={p.id}>
                                 <button
                                   type="button"
-                                  className={`frog-partners-sheet-item${
+                                  className={`miogames-partners-sheet-item${
                                     catalogTab === "past" ? " is-past" : ""
                                   }`}
                                   onClick={() => {
@@ -4525,14 +4525,14 @@ export function FrogPage({
                                     else if (onOpenPartners) onOpenPartners();
                                   }}
                                 >
-                                  <span className="frog-partners-sheet-logo" aria-hidden>
+                                  <span className="miogames-partners-sheet-logo" aria-hidden>
                                     {p.logo_url ? (
                                       <img src={p.logo_url} alt="" />
                                     ) : (
                                       partnerInitial(p.name)
                                     )}
                                   </span>
-                                  <span className="frog-partners-sheet-meta">
+                                  <span className="miogames-partners-sheet-meta">
                                     <strong>{p.name}</strong>
                                     <span>
                                       {catalogTab === "current" ? (
@@ -4557,7 +4557,7 @@ export function FrogPage({
                       {onOpenPartners ? (
                         <button
                           type="button"
-                          className="frog-sheet-secondary"
+                          className="miogames-sheet-secondary"
                           onClick={() => {
                             closeSheet();
                             onOpenPartners();
@@ -4571,10 +4571,10 @@ export function FrogPage({
                 </div>
               ) : null}
               {sheet === "player" && selectedPlayer ? (
-                <div className="frog-player-sheet">
-                  <div className="frog-profile-sheet-row">
+                <div className="miogames-player-sheet">
+                  <div className="miogames-profile-sheet-row">
                     <span
-                      className="frog-players-avatar frog-players-avatar--lg"
+                      className="miogames-players-avatar miogames-players-avatar--lg"
                       style={selectedPlayer.photo_url ? undefined : { background: "#ff7a18" }}
                     >
                       {selectedPlayer.photo_url ? (
@@ -4591,16 +4591,16 @@ export function FrogPage({
                       <strong>
                         {selectedPlayer.display_name}
                         {selectedPlayer.is_bot ? (
-                          <em className="frog-players-bot">бот</em>
+                          <em className="miogames-players-bot">бот</em>
                         ) : null}
                         {selectedPlayer.is_me ? (
-                          <em className="frog-players-you">вы</em>
+                          <em className="miogames-players-you">вы</em>
                         ) : null}
                       </strong>
-                      <p className="frog-wallet-note">В этом состязании</p>
+                      <p className="miogames-wallet-note">В этом состязании</p>
                     </div>
                   </div>
-                  <dl className="frog-player-stats">
+                  <dl className="miogames-player-stats">
                     <div>
                       <dt>Удержание</dt>
                       <dd>{formatHold(selectedPlayer.hold_ms)}</dd>
@@ -4625,7 +4625,7 @@ export function FrogPage({
                   </dl>
                   <button
                     type="button"
-                    className="frog-sheet-secondary"
+                    className="miogames-sheet-secondary"
                     onClick={() => openSheet("players")}
                   >
                     ← К участникам
@@ -4633,7 +4633,7 @@ export function FrogPage({
                   {!selectedPlayer.is_bot && onOpenUserProfile ? (
                     <button
                       type="button"
-                      className="frog-board-link frog-player-site-link"
+                      className="miogames-board-link miogames-player-site-link"
                       onClick={() => {
                         closeSheet();
                         onOpenUserProfile(selectedPlayer.user_id);
@@ -4645,17 +4645,17 @@ export function FrogPage({
                 </div>
               ) : null}
               {sheet === "profile" ? (
-                <div className="frog-wallet-sheet">
+                <div className="miogames-wallet-sheet">
                   {user ? (
                     <>
-                      <div className="frog-profile-sheet-row">
+                      <div className="miogames-profile-sheet-row">
                         <UserAvatar user={user} className="site-header-avatar" size={48} />
                         <div>
                           <strong>{user.display_name || user.email}</strong>
-                          <p className="frog-wallet-note">{user.email}</p>
+                          <p className="miogames-wallet-note">{user.email}</p>
                         </div>
                       </div>
-                      <div className="frog-wallet-balance">
+                      <div className="miogames-wallet-balance">
                         <span className="credit-coin-icon is-emoji" aria-hidden>
                           🪙
                         </span>
@@ -4665,7 +4665,7 @@ export function FrogPage({
                       {onOpenProfile ? (
                         <button
                           type="button"
-                          className="frog-sheet-primary"
+                          className="miogames-sheet-primary"
                           onClick={() => {
                             closeSheet();
                             onOpenProfile();
@@ -4677,12 +4677,12 @@ export function FrogPage({
                     </>
                   ) : (
                     <>
-                      <p className="frog-wallet-note">
+                      <p className="miogames-wallet-note">
                         Войдите, чтобы сохранить кредиты, подарки и место в топе.
                       </p>
                       <button
                         type="button"
-                        className="frog-sheet-primary"
+                        className="miogames-sheet-primary"
                         onClick={() => {
                           closeSheet();
                           requestLogin();
@@ -4700,43 +4700,43 @@ export function FrogPage({
       ) : null}
 
       {ready && !partnerSlug ? (
-        <nav className="frog-actions-bar" aria-label="Кошелёк и подарки">
-          <div className="frog-actions-slot">
+        <nav className="miogames-actions-bar" aria-label="Кошелёк и подарки">
+          <div className="miogames-actions-slot">
             {rewardToast?.type === "credit" ? (
-              <div className="frog-actions-toast" role="status">
+              <div className="miogames-actions-toast" role="status">
                 {rewardToast.text}
               </div>
             ) : null}
             <button
               ref={walletBtnRef}
               type="button"
-              className={`frog-actions-btn${sheet === "wallet" ? " is-open" : ""}`}
+              className={`miogames-actions-btn${sheet === "wallet" ? " is-open" : ""}`}
               aria-label={`Кошелёк, ${displayCredits} кредитов`}
               onClick={() => (sheet === "wallet" ? closeSheet() : openSheet("wallet"))}
             >
-              <span className="frog-actions-icon" aria-hidden>
+              <span className="miogames-actions-icon" aria-hidden>
                 🪙
               </span>
-              <span className="frog-actions-label">{displayCredits}</span>
+              <span className="miogames-actions-label">{displayCredits}</span>
             </button>
           </div>
-          <div className="frog-actions-slot">
+          <div className="miogames-actions-slot">
             {rewardToast?.type === "gift" ? (
-              <div className="frog-actions-toast" role="status">
+              <div className="miogames-actions-toast" role="status">
                 {rewardToast.text}
               </div>
             ) : null}
             <button
               ref={giftsBtnRef}
               type="button"
-              className={`frog-actions-btn${sheet === "gifts" ? " is-open" : ""}`}
+              className={`miogames-actions-btn${sheet === "gifts" ? " is-open" : ""}`}
               aria-label={`Подарки, ${gifts.length}`}
               onClick={() => (sheet === "gifts" ? closeSheet() : openSheet("gifts"))}
             >
-              <span className="frog-actions-icon" aria-hidden>
+              <span className="miogames-actions-icon" aria-hidden>
                 🎁
               </span>
-              <span className="frog-actions-label">{gifts.length}</span>
+              <span className="miogames-actions-label">{gifts.length}</span>
             </button>
           </div>
         </nav>
@@ -4744,12 +4744,12 @@ export function FrogPage({
 
       {ready ? (
         <>
-          <header className="frog-zone-header">
-            <div className="frog-zone-header-row">
-              <div className="frog-zone-header-brand">
+          <header className="miogames-zone-header">
+            <div className="miogames-zone-header-row">
+              <div className="miogames-zone-header-brand">
                 {partnerSlug && partnerLogo ? (
                   <img
-                    className="frog-partner-logo-corner"
+                    className="miogames-partner-logo-corner"
                     src={partnerLogo}
                     alt=""
                     width={40}
@@ -4757,16 +4757,16 @@ export function FrogPage({
                   />
                 ) : null}
                 {partnerSlug && partnerName ? (
-                  <h1 className="frog-partner-brand-name frog-partner-brand-name--compact">
+                  <h1 className="miogames-partner-brand-name miogames-partner-brand-name--compact">
                     {partnerName}
                   </h1>
                 ) : null}
               </div>
-              <div className="frog-topbar">
+              <div className="miogames-topbar">
                 <button
                   type="button"
-                  className="frog-credits-chip header-balance"
-                  data-testid="frog-credits-chip"
+                  className="miogames-credits-chip header-balance"
+                  data-testid="miogames-credits-chip"
                   title={
                     user
                       ? `Баланс кредитов. 1 кр. = 5 мин удержания. До следующего: ${creditRemainLabel}`
@@ -4784,8 +4784,8 @@ export function FrogPage({
                 {user ? (
                   <button
                     type="button"
-                    className="frog-topbar-profile site-header-profile"
-                    data-testid="frog-user-avatar"
+                    className="miogames-topbar-profile site-header-profile"
+                    data-testid="miogames-user-avatar"
                     title={user.display_name || user.email}
                     aria-label="Профиль"
                     onClick={() => (onOpenProfile ?? onBack)?.()}
@@ -4795,40 +4795,40 @@ export function FrogPage({
                 ) : null}
               </div>
             </div>
-            <div className="frog-credit-hint" aria-hidden>
+            <div className="miogames-credit-hint" aria-hidden>
               до кр. {creditRemainLabel}
             </div>
 
-            <div className="frog-stats" aria-live="polite">
-              <div className="frog-stat">
-                <span className="frog-stat-value">{pressCount}</span>
-                <span className="frog-stat-label">нажатий</span>
+            <div className="miogames-stats" aria-live="polite">
+              <div className="miogames-stat">
+                <span className="miogames-stat-value">{pressCount}</span>
+                <span className="miogames-stat-label">нажатий</span>
               </div>
-              <div className="frog-stat">
-                <span className="frog-stat-value">{formatHold(holdMs)}</span>
-                <span className="frog-stat-label">удержание</span>
+              <div className="miogames-stat">
+                <span className="miogames-stat-value">{formatHold(holdMs)}</span>
+                <span className="miogames-stat-label">удержание</span>
               </div>
             </div>
 
             {partnerSlug && partnerName ? (
               <div
-                className={`frog-partner-brand${brandExpanded ? " is-expanded" : ""}`}
+                className={`miogames-partner-brand${brandExpanded ? " is-expanded" : ""}`}
                 onPointerDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
               >
-                <div className="frog-partner-brand-text">
-                  <h1 className="frog-partner-brand-name frog-partner-brand-name--overlay">
+                <div className="miogames-partner-brand-text">
+                  <h1 className="miogames-partner-brand-name miogames-partner-brand-name--overlay">
                     {partnerName}
                   </h1>
                   {partnerDescription ? (
                     <>
-                      <div className="frog-partner-brand-desc">
+                      <div className="miogames-partner-brand-desc">
                         <PartnerRichText text={partnerDescription} />
                       </div>
                       {partnerDescription.trim().length > 90 ? (
                         <button
                           type="button"
-                          className="frog-partner-brand-more"
+                          className="miogames-partner-brand-more"
                           onClick={() => setBrandExpanded((v) => !v)}
                         >
                           {brandExpanded ? "Свернуть" : "Ещё"}
@@ -4839,44 +4839,44 @@ export function FrogPage({
                 </div>
               </div>
             ) : (
-              <div className="frog-status-card">
-                <div className="frog-status-title">{status.title}</div>
-                <div className="frog-status-desc">{status.description}</div>
+              <div className="miogames-status-card">
+                <div className="miogames-status-title">{status.title}</div>
+                <div className="miogames-status-desc">{status.description}</div>
                 {status.next_title ? (
-                  <div className="frog-status-bar" aria-hidden>
+                  <div className="miogames-status-bar" aria-hidden>
                     <span style={{ width: `${Math.round(status.progress * 100)}%` }} />
                   </div>
                 ) : null}
                 {status.next_title ? (
-                  <div className="frog-status-next">
+                  <div className="miogames-status-next">
                     до «{status.next_title}»: {Math.max(0, (status.next_min_score ?? 0) - score)}
                   </div>
                 ) : (
-                  <div className="frog-status-next">максимум достигнут</div>
+                  <div className="miogames-status-next">максимум достигнут</div>
                 )}
               </div>
             )}
 
-            <div className="frog-dock">
-              {shareNudge ? <p className="frog-share-nudge">Рассказать друзьям</p> : null}
-              <div className="frog-dock-row">
-                <button type="button" className="frog-dock-btn" onClick={() => togglePanel("board")}>
+            <div className="miogames-dock">
+              {shareNudge ? <p className="miogames-share-nudge">Рассказать друзьям</p> : null}
+              <div className="miogames-dock-row">
+                <button type="button" className="miogames-dock-btn" onClick={() => togglePanel("board")}>
                   Топ
                 </button>
-                <button type="button" className="frog-dock-btn" onClick={() => togglePanel("gifts")}>
+                <button type="button" className="miogames-dock-btn" onClick={() => togglePanel("gifts")}>
                   Подарки{gifts.length ? ` · ${gifts.length}` : ""}
                 </button>
-                <button type="button" className="frog-dock-btn" onClick={() => togglePanel("friends")}>
+                <button type="button" className="miogames-dock-btn" onClick={() => togglePanel("friends")}>
                   Друзья
                 </button>
                 {onOpenPartners ? (
-                  <button type="button" className="frog-dock-btn" onClick={onOpenPartners}>
+                  <button type="button" className="miogames-dock-btn" onClick={onOpenPartners}>
                     Состязания
                   </button>
                 ) : null}
                 <button
                   type="button"
-                  className="frog-dock-btn frog-dock-btn--share"
+                  className="miogames-dock-btn miogames-dock-btn--share"
                   onClick={openShareModal}
                 >
                   Поделиться
@@ -4885,15 +4885,15 @@ export function FrogPage({
             </div>
           </header>
 
-          <section className="frog-zone-panels">
+          <section className="miogames-zone-panels">
           <aside
-            className="frog-side-stack"
+            className="miogames-side-stack"
             onPointerDown={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
           >
             {live ? (
-              <div className="frog-live-rank" aria-label="Сейчас жмут">
-                <div className="frog-live-rank-head">
+              <div className="miogames-live-rank" aria-label="Сейчас жмут">
+                <div className="miogames-live-rank-head">
                   <strong>Сейчас жмут</strong>
                   <span>
                     {live.pressers_count > 0
@@ -4902,29 +4902,29 @@ export function FrogPage({
                   </span>
                 </div>
                 {live.pressers.length > 0 ? (
-                  <ol className="frog-live-rank-list">
+                  <ol className="miogames-live-rank-list">
                     {live.pressers.map((p, idx) => (
                       <li key={p.session_key} className={p.is_me ? "is-me" : undefined}>
-                        <span className="frog-live-rank-pos">{idx + 1}</span>
-                        <span className="frog-live-rank-name">
+                        <span className="miogames-live-rank-pos">{idx + 1}</span>
+                        <span className="miogames-live-rank-name">
                           {p.display_name}
                           {p.is_me ? " · вы" : ""}
                         </span>
-                        <span className="frog-live-rank-hold">{formatHold(p.hold_ms ?? 0)}</span>
+                        <span className="miogames-live-rank-hold">{formatHold(p.hold_ms ?? 0)}</span>
                       </li>
                     ))}
                   </ol>
                 ) : (
-                  <p className="frog-live-rank-empty">Зажмите лягушку — попадёте в список</p>
+                  <p className="miogames-live-rank-empty">Зажмите лягушку — попадёте в список</p>
                 )}
               </div>
             ) : null}
 
-            <div className="frog-chat-block" aria-label="Чат пруда">
-              <div className="frog-chat-block-head">Чат</div>
-              <div className="frog-chat-log" ref={chatLogRef}>
+            <div className="miogames-chat-block" aria-label="Чат пруда">
+              <div className="miogames-chat-block-head">Чат</div>
+              <div className="miogames-chat-log" ref={chatLogRef}>
                 {chatMessages.length === 0 ? (
-                  <p className="frog-board-note">Пока тихо — напишите первым.</p>
+                  <p className="miogames-board-note">Пока тихо — напишите первым.</p>
                 ) : (
                   chatMessages.map((m) => {
                     const mine =
@@ -4935,31 +4935,31 @@ export function FrogPage({
                     return (
                       <div
                         key={m.id}
-                        className={`frog-chat-row${mine ? " is-mine" : ""}`}
+                        className={`miogames-chat-row${mine ? " is-mine" : ""}`}
                       >
                         {!mine ? (
-                          <FrogUserFace
-                            className="frog-chat-avatar"
+                          <MiogamesUserFace
+                            className="miogames-chat-avatar"
                             name={m.display_name}
                             photoUrl={resolveChatPhoto(m)}
                             userId={m.user_id ?? m.display_name}
                           />
                         ) : null}
-                        <div className="frog-chat-col">
+                        <div className="miogames-chat-col">
                           {!mine ? (
-                            <div className="frog-chat-name">{m.display_name}</div>
+                            <div className="miogames-chat-name">{m.display_name}</div>
                           ) : null}
-                          <div className="frog-chat-bubble-row">
-                            <FrogStatusSticker
+                          <div className="miogames-chat-bubble-row">
+                            <MiogamesStatusSticker
                               text={m.text}
                               toneColor={mine ? "#5fe08a" : "#ffffff"}
-                              className="frog-chat-sticker"
+                              className="miogames-chat-sticker"
                               label={m.text}
                               compact
                             />
                             <button
                               type="button"
-                              className={`frog-chat-like${liked ? " is-liked" : ""}`}
+                              className={`miogames-chat-like${liked ? " is-liked" : ""}`}
                               aria-label={liked ? "Убрать лайк" : "Лайкнуть"}
                               aria-pressed={liked}
                               disabled={likingIds.has(m.id)}
@@ -4968,8 +4968,8 @@ export function FrogPage({
                                 setLikingIds((prev) => new Set(prev).add(m.id));
                                 const sk = sessionKeyRef.current;
                                 const req = partnerSlug
-                                  ? likeFrogPartnerChat(partnerSlug, m.id, sk)
-                                  : likeFrogChat(m.id, sk);
+                                  ? likeMiogamesPartnerChat(partnerSlug, m.id, sk)
+                                  : likeMiogamesChat(m.id, sk);
                                 void req
                                   .then((updated) => {
                                     setChatMessages((prev) =>
@@ -5001,19 +5001,19 @@ export function FrogPage({
                 )}
               </div>
               <form
-                className="frog-chat-form"
+                className="miogames-chat-form"
                 onSubmit={(event) => {
                   event.preventDefault();
                   const text = chatText.trim();
                   if (!text || chatSending) return;
                   setChatSending(true);
                   const send = partnerSlug
-                    ? postFrogPartnerChat(partnerSlug, {
+                    ? postMiogamesPartnerChat(partnerSlug, {
                         text,
                         session_key: sessionKeyRef.current,
                         display_name: user?.display_name || undefined,
                       })
-                    : postFrogChat({
+                    : postMiogamesChat({
                         text,
                         session_key: sessionKeyRef.current,
                         display_name: user?.display_name || undefined,
@@ -5050,10 +5050,10 @@ export function FrogPage({
           </aside>
 
           {live ? (
-            <div className={`frog-pool${partnerSlug ? " frog-pool--partner" : ""}`}>
+            <div className={`miogames-pool${partnerSlug ? " miogames-pool--partner" : ""}`}>
               {partnerSlug ? (
                 <>
-                  <div className="frog-pool-label">
+                  <div className="miogames-pool-label">
                     {live.status === "settled"
                       ? `Бонусный фонд ${partnerName || live.title || ""}`.trim()
                       : live.status === "cancelled"
@@ -5064,39 +5064,39 @@ export function FrogPage({
                     const cap = Math.max(1, live.pool_cap ?? (Math.floor(live.pool_value) || 1));
                     const value = cap;
                     const pct = 100;
-                    const floor = frogEffectiveGuaranteed(live.guaranteed);
+                    const floor = miogamesEffectiveGuaranteed(live.guaranteed);
                     const floorPct =
                       floor > 0 ? Math.min(100, Math.round((floor / cap) * 1000) / 10) : null;
                     return (
                       <>
                       <div
-                        className="frog-pool-meter"
+                        className="miogames-pool-meter"
                         role="progressbar"
                         aria-valuemin={0}
                         aria-valuemax={cap}
                         aria-valuenow={value}
                         aria-label={`Бонусный фонд ${cap} кр.`}
                       >
-                        <div className="frog-pool-meter-track">
-                          <div className="frog-pool-meter-fill" style={{ width: `${pct}%` }} />
+                        <div className="miogames-pool-meter-track">
+                          <div className="miogames-pool-meter-fill" style={{ width: `${pct}%` }} />
                           {floorPct != null ? (
                             <span
-                              className="frog-pool-meter-floor"
+                              className="miogames-pool-meter-floor"
                               style={{ left: `${floorPct}%` }}
                               title={`Из них ${floor} кр. — несгораемая часть`}
                             />
                           ) : null}
                         </div>
-                        <div className="frog-pool-meter-readout">
+                        <div className="miogames-pool-meter-readout">
                           <span className="credit-coin-icon is-emoji" aria-hidden>
                             🪙
                           </span>
                           <strong>{formatCreditsAmount(value)}</strong>
-                          <span className="frog-pool-meter-cap">кр.</span>
+                          <span className="miogames-pool-meter-cap">кр.</span>
                         </div>
                       </div>
                       {floor > 0 ? (
-                        <div className="frog-pool-meta frog-pool-campaign-line">
+                        <div className="miogames-pool-meta miogames-pool-campaign-line">
                           Из них {formatCreditsAmount(floor)} кр. — несгораемая часть
                         </div>
                       ) : null}
@@ -5104,44 +5104,44 @@ export function FrogPage({
                     );
                   })()}
                   {live.status === "settled" ? (
-                    <div className="frog-pool-meta frog-pool-campaign-line">
+                    <div className="miogames-pool-meta miogames-pool-campaign-line">
                       Распределено: {formatCreditsAmount(Math.floor(live.pool_value))} кр.
                     </div>
                   ) : null}
                   {live.status === "cancelled" ? (
-                    <div className="frog-pool-meta frog-pool-campaign-line">
+                    <div className="miogames-pool-meta miogames-pool-campaign-line">
                       Игра не состоялась — фонд возвращён владельцу.
                     </div>
                   ) : null}
                   {campaignPoolLines(live, Date.now()).map((line) => (
-                    <div key={line} className="frog-pool-meta frog-pool-campaign-line">
+                    <div key={line} className="miogames-pool-meta miogames-pool-campaign-line">
                       {line}
                     </div>
                   ))}
                   {live.status === "settled" ? (
-                    <div className="frog-pool-payouts">
+                    <div className="miogames-pool-payouts">
                       {(live.payouts?.length ?? 0) > 0 ? (
                         live.payouts!.map((row) => (
                           <div
                             key={row.user_id}
-                            className={`frog-pool-payout${row.is_me ? " is-me" : ""}`}
+                            className={`miogames-pool-payout${row.is_me ? " is-me" : ""}`}
                           >
-                            <span className="frog-pool-payout-name">{row.display_name}</span>
-                            <span className="frog-pool-payout-amount">
+                            <span className="miogames-pool-payout-name">{row.display_name}</span>
+                            <span className="miogames-pool-payout-amount">
                               +{formatCreditsAmount(row.payout_credits)} кр.
                             </span>
                           </div>
                         ))
                       ) : (
-                        <div className="frog-pool-meta frog-pool-campaign-line">
+                        <div className="miogames-pool-meta miogames-pool-campaign-line">
                           Начисление завершено — бонусы уже у участников.
                         </div>
                       )}
-                      <div className="frog-pool-legal">
+                      <div className="miogames-pool-legal">
                         Бонусы нельзя вывести деньгами. Их можно использовать только для
                         покупок у партнёров платформы.
                       </div>
-                      <a className="frog-pool-spend-cta" href="/partners">
+                      <a className="miogames-pool-spend-cta" href="/partners">
                         Потратить бонусы у партнёров
                       </a>
                     </div>
@@ -5149,16 +5149,16 @@ export function FrogPage({
                 </>
               ) : (
                 <>
-                  <div className="frog-pool-value">
+                  <div className="miogames-pool-value">
                     {Math.floor(live.pool_value)}
                     {live.pool_cap != null ? (
-                      <span className="frog-pool-cap">/{live.pool_cap}</span>
+                      <span className="miogames-pool-cap">/{live.pool_cap}</span>
                     ) : null}
                   </div>
-                  <div className="frog-pool-label">{live.title}</div>
-                  <div className="frog-pool-meta">{live.subtitle}</div>
-                  <div className="frog-pool-meta">{poolActivityText(live)}</div>
-                  <div className="frog-pool-week">{poolHoldText(live)}</div>
+                  <div className="miogames-pool-label">{live.title}</div>
+                  <div className="miogames-pool-meta">{live.subtitle}</div>
+                  <div className="miogames-pool-meta">{poolActivityText(live)}</div>
+                  <div className="miogames-pool-week">{poolHoldText(live)}</div>
                 </>
               )}
             </div>
@@ -5169,13 +5169,13 @@ export function FrogPage({
 
 
       {showAuthCta ? (
-        <div className="frog-auth-cta">
+        <div className="miogames-auth-cta">
           <p>
             У вас уже {pendingCredits} кр. и {gifts.length} подарков — сохраните их в аккаунте.
           </p>
           <button
             type="button"
-            className="frog-auth-cta-btn"
+            className="miogames-auth-cta-btn"
             onClick={() => requestLogin("Зарегистрируйтесь, чтобы сохранить награды")}
           >
             Зарегистрироваться
@@ -5184,15 +5184,15 @@ export function FrogPage({
       ) : null}
 
       {!ready || campaignTransit ? (
-        <div className="frog-page-loader" role="status" aria-live="polite">
-          <div className="frog-page-loader-bar" style={{ width: `${Math.round(loadProgress * 100)}%` }} />
+        <div className="miogames-page-loader" role="status" aria-live="polite">
+          <div className="miogames-page-loader-bar" style={{ width: `${Math.round(loadProgress * 100)}%` }} />
           <p>{partnerSlug ? "Скоро начнётся…" : "Загружаем игру…"}</p>
         </div>
       ) : null}
 
       <section
         ref={sceneRef}
-        className={`frog-scene frog-scene--${squeezeTheme}${ready ? " frog-scene--ready" : ""}${partnerSlug ? " frog-swipe-layer" : ""}`}
+        className={`miogames-scene miogames-scene--${squeezeTheme}${ready ? " miogames-scene--ready" : ""}${partnerSlug ? " miogames-swipe-layer" : ""}`}
         tabIndex={0}
         role="application"
         aria-label="Интерактивная лягушка-антистресс. Зажмите, чтобы сжать."
@@ -5201,10 +5201,10 @@ export function FrogPage({
           <button
             ref={tugMeRef}
             type="button"
-            className={`frog-me-center${
+            className={`miogames-me-center${
               settleCeremony?.phase === "fly" ? " is-draining" : ""
             }${tugMeCashed ? " is-cashed" : ""}`}
-            data-frog-magnet
+            data-miogames-magnet
             aria-label={
               scoreIdleCta
                 ? scoreIdleCtaText
@@ -5220,11 +5220,11 @@ export function FrogPage({
             onPointerDown={(e) => e.stopPropagation()}
           >
             {scoreIdleCta ? (
-              <span className="frog-me-center-cta">{scoreIdleCtaText}</span>
+              <span className="miogames-me-center-cta">{scoreIdleCtaText}</span>
             ) : (
               <>
-            <span ref={prelimScoreRef} className="frog-me-center-score">
-              <FrogMoneyOdometer
+            <span ref={prelimScoreRef} className="miogames-me-center-score">
+              <MiogamesMoneyOdometer
                 value={displayBonusAmount}
                 trend={prelimTone}
                 instant={campaignTransit || scoreInstant}
@@ -5232,19 +5232,19 @@ export function FrogPage({
                 signStyle={scoreEarly ? "reward" : "none"}
                 format="score"
                 suffix="кр."
-                className={`frog-odometer--fixed${tugMeCashed ? " is-cashed-amount" : ""}`}
+                className={`miogames-odometer--fixed${tugMeCashed ? " is-cashed-amount" : ""}`}
               />
             </span>
-            <div className="frog-me-center-meta">
-              <span className="frog-me-center-hold">{formatHold(rewardHoldMs)}</span>
-              <span className="frog-me-center-pct">
+            <div className="miogames-me-center-meta">
+              <span className="miogames-me-center-hold">{formatHold(rewardHoldMs)}</span>
+              <span className="miogames-me-center-pct">
                 {liveContributionPct != null
                   ? `${liveContributionPct.toFixed(1).replace(/\.0$/, "")}%`
                   : "—"}
               </span>
               {scoreOrientLabel ? (
                 <span
-                  className={`frog-me-center-orient${
+                  className={`miogames-me-center-orient${
                     scoreEarly && (pressingUi || prelimTone === "up") ? " is-growing" : ""
                   }`}
                 >
@@ -5257,14 +5257,14 @@ export function FrogPage({
           </button>
         ) : null}
         {pressingUi ? (
-          <FrogCoinFountain
+          <MiogamesCoinFountain
             targetRef={scoreIdleCta ? tugMeRef : prelimScoreRef}
             sceneRef={sceneRef}
             fingerPoint={cursorPos}
           />
         ) : null}
         {pressingUi ? (
-          <FrogFloatPops
+          <MiogamesFloatPops
             sceneRef={sceneRef}
             point={cursorPos ?? { x: 0.5, y: 0.52 }}
             rewardLabel={cursorReward > 0 ? `+${cursorReward.toFixed(2)}` : ""}
@@ -5280,19 +5280,19 @@ export function FrogPage({
         ) : null}
         <img
           ref={imgRef}
-          className="frog-frame"
-          src={frogSqueezeFrameUrl(squeezeTheme, frameIndex)}
+          className="miogames-frame"
+          src={squeezeFrameUrl(squeezeTheme, frameIndex)}
           alt=""
           draggable={false}
           decoding="sync"
         />
         {contestSettled ? (
-          <div className="frog-settled-cross" aria-hidden>
-            <span className="frog-settled-cross-flag">🏁</span>
+          <div className="miogames-settled-cross" aria-hidden>
+            <span className="miogames-settled-cross-flag">🏁</span>
           </div>
         ) : null}
         {live ? (
-          <FrogCursorCanvas
+          <MiogamesCursorCanvas
             ref={cursorCanvasRef}
             onComboChange={(next) => {
               if (next.sig === comboUiRef.current.sig) return;
@@ -5303,17 +5303,17 @@ export function FrogPage({
         ) : null}
         {pressingUi && cursorPos ? (
           <div
-            className={`frog-press-ring is-${pressRingTone}`}
+            className={`miogames-press-ring is-${pressRingTone}`}
             style={{ left: `${cursorPos.x * 100}%`, top: `${cursorPos.y * 100}%` }}
             aria-hidden
           />
         ) : null}
         {partnerSlug && live ? (
-          <div className="frog-status-dock" data-frog-magnet aria-live="polite">
-            <div className="frog-cursor-stack is-dock">
+          <div className="miogames-status-dock" data-miogames-magnet aria-live="polite">
+            <div className="miogames-cursor-stack is-dock">
               <div
                 ref={cursorChipRef}
-                className={`frog-cursor-chip${liveStatus ? ` is-${liveStatus.tone}` : ""}${
+                className={`miogames-cursor-chip${liveStatus ? ` is-${liveStatus.tone}` : ""}${
                   pressingUi ? " is-pressing" : ""
                 }${comboActive ? " is-combo" : ""}${
                   holdCoachPhaseNow === "half" || holdCoachPhaseNow === "last10"
@@ -5322,7 +5322,7 @@ export function FrogPage({
                 }${holdCoachPhaseNow === "unlocked" ? " is-hold-unlocked" : ""}`}
               >
                 {comboActive ? (
-                  <div className="frog-combo-badge frog-combo-badge--chip" key={comboPopKey} aria-hidden>
+                  <div className="miogames-combo-badge miogames-combo-badge--chip" key={comboPopKey} aria-hidden>
                     <strong>×{comboMult}</strong>
                     <span>буст</span>
                   </div>
@@ -5331,7 +5331,7 @@ export function FrogPage({
                   <button
                     type="button"
                     ref={liveStatusRef}
-                    className="frog-cursor-chip-status frog-status-sticker"
+                    className="miogames-cursor-chip-status miogames-status-sticker"
                     data-tone={liveStatus.tone}
                     aria-label="Открыть сообщения"
                     onClick={(e) => {
@@ -5344,7 +5344,7 @@ export function FrogPage({
                     {liveStatus.photoUrl || liveStatus.avatarName ? (
                       <>
                         <span
-                          className="frog-live-status-emoji frog-live-status-avatar frog-sticker-face"
+                          className="miogames-live-status-emoji miogames-live-status-avatar miogames-sticker-face"
                           style={
                             liveStatus.photoUrl
                               ? undefined
@@ -5363,30 +5363,30 @@ export function FrogPage({
                               referrerPolicy="no-referrer"
                             />
                           ) : (
-                            frogAvatarInitials(liveStatus.avatarName || "Гость")
+                            miogamesAvatarInitials(liveStatus.avatarName || "Гость")
                           )}
                         </span>
-                        <FrogStatusSticker
+                        <MiogamesStatusSticker
                           text={liveStatus.text}
                           toneColor={stickerToneColor(liveStatus.tone)}
-                          className="frog-status-sticker-img frog-live-status-chat-sticker"
+                          className="miogames-status-sticker-img miogames-live-status-chat-sticker"
                           label={liveStatus.text}
                           compact
                         />
                       </>
                     ) : liveStatus.emoji ? (
-                      <FrogStatusSticker
+                      <MiogamesStatusSticker
                         emoji={liveStatus.emoji}
                         text={liveStatus.text}
                         toneColor={stickerToneColor(liveStatus.tone)}
-                        className="frog-live-status-emoji frog-status-sticker-img"
+                        className="miogames-live-status-emoji miogames-status-sticker-img"
                         label={liveStatus.text}
                       />
                     ) : (
-                      <FrogStatusSticker
+                      <MiogamesStatusSticker
                         text={liveStatus.text}
                         toneColor={stickerToneColor(liveStatus.tone)}
-                        className="frog-status-sticker-img"
+                        className="miogames-status-sticker-img"
                         label={liveStatus.text}
                       />
                     )}
@@ -5396,17 +5396,17 @@ export function FrogPage({
             </div>
           </div>
         ) : null}
-        {ready && hintVisible ? <p className="frog-hint">Зажми</p> : null}
+        {ready && hintVisible ? <p className="miogames-hint">Зажми</p> : null}
         {ready && partnerSlug && swipeOlder ? (
           <button
             type="button"
-            className={`frog-menu-campaign frog-menu-campaign--prev${
+            className={`miogames-menu-campaign miogames-menu-campaign--prev${
               edgePull.side === "older" ? " is-pulling" : ""
             }`}
-            data-frog-magnet
+            data-miogames-magnet
             style={
               edgePull.side === "older"
-                ? ({ ["--frog-edge-pull"]: `${edgePull.px}px` } as CSSProperties)
+                ? ({ ["--miogames-edge-pull"]: `${edgePull.px}px` } as CSSProperties)
                 : undefined
             }
             aria-label={`Потяните, чтобы открыть ${swipeOlder.name}`}
@@ -5426,13 +5426,13 @@ export function FrogPage({
         {ready && partnerSlug && swipeNewer ? (
           <button
             type="button"
-            className={`frog-menu-campaign frog-menu-campaign--next${
+            className={`miogames-menu-campaign miogames-menu-campaign--next${
               edgePull.side === "newer" ? " is-pulling" : ""
             }`}
-            data-frog-magnet
+            data-miogames-magnet
             style={
               edgePull.side === "newer"
-                ? ({ ["--frog-edge-pull"]: `${edgePull.px}px` } as CSSProperties)
+                ? ({ ["--miogames-edge-pull"]: `${edgePull.px}px` } as CSSProperties)
                 : undefined
             }
             aria-label={`Потяните, чтобы открыть ${swipeNewer.name}`}
@@ -5451,8 +5451,8 @@ export function FrogPage({
         ) : ready && partnerSlug && onOpenPartners ? (
           <button
             type="button"
-            className="frog-menu-campaign frog-menu-campaign--next frog-menu-campaign--create"
-            data-frog-magnet
+            className="miogames-menu-campaign miogames-menu-campaign--next miogames-menu-campaign--create"
+            data-miogames-magnet
             aria-label="Создать состязание"
             disabled={swipeBusy || campaignTransit}
             onClick={(e) => {
@@ -5467,18 +5467,18 @@ export function FrogPage({
       </section>
 
       {ready ? (
-            <div className={`frog-bottom-chrome${partnerSlug ? " frog-swipe-layer" : ""}`}>
-            <nav className="frog-menu-bar" aria-label="Меню">
+            <div className={`miogames-bottom-chrome${partnerSlug ? " miogames-swipe-layer" : ""}`}>
+            <nav className="miogames-menu-bar" aria-label="Меню">
               <button
                 type="button"
-                className={`frog-menu-btn frog-menu-btn--chat${sheet === "chat" ? " is-open" : ""}`}
+                className={`miogames-menu-btn miogames-menu-btn--chat${sheet === "chat" ? " is-open" : ""}`}
                 aria-label="Чат"
                 onClick={() => {
                   if (sheet === "chat") closeSheet();
                   else openSheet("chat");
                 }}
               >
-                <span className="frog-menu-icon" aria-hidden>
+                <span className="miogames-menu-icon" aria-hidden>
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 3c4.75 0 8.6 3.15 8.6 7.05S16.75 17.1 12 17.1c-.85 0-1.65-.1-2.4-.28l-3.75 1.95a.85.85 0 0 1-1.2-1.05l1.2-3.05A6.7 6.7 0 0 1 3.4 10.05C3.4 6.15 7.25 3 12 3Zm-3.35 6.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm3.35 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm3.35 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z" />
                   </svg>
@@ -5487,7 +5487,7 @@ export function FrogPage({
               {partnerSlug ? (
                 <button
                   type="button"
-                  className={`frog-menu-btn frog-menu-btn--sos${sosBusy ? " is-busy" : ""}${
+                  className={`miogames-menu-btn miogames-menu-btn--sos${sosBusy ? " is-busy" : ""}${
                     sosCooldownRatio > 0 ? " is-cooling" : ""
                   }`}
                   aria-label={
@@ -5499,24 +5499,24 @@ export function FrogPage({
                   onClick={() => void sendPartnerSos()}
                 >
                   {sosCooldownRatio > 0 ? (
-                    <svg className="frog-sos-ring" viewBox="0 0 56 56" aria-hidden>
+                    <svg className="miogames-sos-ring" viewBox="0 0 56 56" aria-hidden>
                       <circle
-                        className="frog-sos-ring-track"
+                        className="miogames-sos-ring-track"
                         cx="28"
                         cy="28"
-                        r={FROG_SOS_RING_R}
+                        r={MIOGAMES_SOS_RING_R}
                       />
                       <circle
-                        className="frog-sos-ring-progress"
+                        className="miogames-sos-ring-progress"
                         cx="28"
                         cy="28"
-                        r={FROG_SOS_RING_R}
-                        strokeDasharray={FROG_SOS_RING_C}
-                        strokeDashoffset={FROG_SOS_RING_C * (1 - sosCooldownRatio)}
+                        r={MIOGAMES_SOS_RING_R}
+                        strokeDasharray={MIOGAMES_SOS_RING_C}
+                        strokeDashoffset={MIOGAMES_SOS_RING_C * (1 - sosCooldownRatio)}
                       />
                     </svg>
                   ) : null}
-                  <span className="frog-menu-icon frog-menu-icon--sos-label" aria-hidden>
+                  <span className="miogames-menu-icon miogames-menu-icon--sos-label" aria-hidden>
                     sos
                   </span>
                 </button>
@@ -5524,7 +5524,7 @@ export function FrogPage({
               {partnerSlug ? (
                 <button
                   type="button"
-                  className={`frog-menu-btn frog-menu-btn--notify${
+                  className={`miogames-menu-btn miogames-menu-btn--notify${
                     live?.notify_enabled ? " is-on" : " is-off"
                   }${notifyBusy ? " is-busy" : ""}`}
                   aria-label={
@@ -5534,7 +5534,7 @@ export function FrogPage({
                   disabled={notifyBusy}
                   onClick={() => void togglePartnerNotify()}
                 >
-                  <span className="frog-menu-icon" aria-hidden>
+                  <span className="miogames-menu-icon" aria-hidden>
                     {live?.notify_enabled ? (
                       <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 22a2.4 2.4 0 0 0 2.35-1.9h-4.7A2.4 2.4 0 0 0 12 22Zm7.2-6.35V11a7.2 7.2 0 1 0-14.4 0v4.65L3 17.5V19h18v-1.5l-1.8-1.85Z" />
@@ -5552,8 +5552,8 @@ export function FrogPage({
         ) : null}
 
       {panel ? (
-        <aside className="frog-board" aria-label="Панель лягушки">
-          <div className="frog-board-head">
+        <aside className="miogames-board" aria-label="Панель лягушки">
+          <div className="miogames-board-head">
             <h2>
               {panel === "board"
                 ? "Топ давильщиков"
@@ -5561,42 +5561,42 @@ export function FrogPage({
                   ? "Мои подарки"
                   : "Мои друзья"}
             </h2>
-            <button type="button" className="frog-board-close" onClick={() => setPanel(null)}>
+            <button type="button" className="miogames-board-close" onClick={() => setPanel(null)}>
               ✕
             </button>
           </div>
 
           {panel !== "gifts" && !user ? (
-            <p className="frog-board-note">
+            <p className="miogames-board-note">
               Войдите, чтобы сохранить прогресс и попасть в рейтинг.{" "}
-              <button type="button" className="frog-board-link" onClick={() => requestLogin()}>
+              <button type="button" className="miogames-board-link" onClick={() => requestLogin()}>
                 Войти
               </button>
             </p>
           ) : null}
 
-          {panelLoading ? <p className="frog-board-note">Загружаем…</p> : null}
-          {panelError ? <p className="frog-board-error">{panelError}</p> : null}
+          {panelLoading ? <p className="miogames-board-note">Загружаем…</p> : null}
+          {panelError ? <p className="miogames-board-error">{panelError}</p> : null}
 
           {panel === "board" && board ? (
             <>
-              <p className="frog-board-global">
+              <p className="miogames-board-global">
                 Всего: {board.global_press_count} нажатий · {formatHold(board.global_hold_ms)}
               </p>
-              <ol className="frog-board-list">
+              <ol className="miogames-board-list">
                 {board.entries.map((entry) => (
                   <li key={entry.user_id} className={entry.is_me ? "is-me" : undefined}>
-                    <span className="frog-board-rank">{entry.rank}</span>
-                    <FrogBoardAvatar
+                    <span className="miogames-board-rank">{entry.rank}</span>
+                    <MiogamesBoardAvatar
                       name={entry.display_name}
                       photoUrl={entry.photo_url}
                       userId={entry.user_id}
                     />
-                    <span className="frog-board-name">
+                    <span className="miogames-board-name">
                       {entry.display_name}
                       <small>{entry.status.title}</small>
                     </span>
-                    <span className="frog-board-score">
+                    <span className="miogames-board-score">
                       {entry.score}
                       <small>
                         {entry.press_count} · {formatHold(entry.hold_ms)}
@@ -5610,9 +5610,9 @@ export function FrogPage({
 
           {panel === "gifts" ? (
             gifts.length === 0 ? (
-              <p className="frog-board-note">Пока пусто — подержите лягушку подольше.</p>
+              <p className="miogames-board-note">Пока пусто — подержите лягушку подольше.</p>
             ) : (
-              <ul className="frog-gift-list">
+              <ul className="miogames-gift-list">
                 {gifts.map((gift) => (
                   <li key={gift.client_id}>
                     <strong>
@@ -5628,29 +5628,29 @@ export function FrogPage({
 
           {panel === "friends" && user && friends ? (
             <>
-              <p className="frog-board-global">
+              <p className="miogames-board-global">
                 Ваша ссылка · {friends.referral_percent}% с заработков друзей
                 {friends.partner_referral_percent
                   ? ` · ${friends.partner_referral_percent}% с пула состязания`
                   : ""}{" "}
                 · всего {friends.total_referral_credits} кр.
               </p>
-              <button type="button" className="frog-invite-btn" onClick={openShareModal}>
+              <button type="button" className="miogames-invite-btn" onClick={openShareModal}>
                 Пригласить друга
               </button>
               {friends.friends.length === 0 ? (
-                <p className="frog-board-note">Пока никого — поделитесь ссылкой.</p>
+                <p className="miogames-board-note">Пока никого — поделитесь ссылкой.</p>
               ) : (
-                <ol className="frog-board-list">
+                <ol className="miogames-board-list">
                   {friends.friends.map((friend, idx) => (
                     <li key={friend.user_id}>
-                      <span className="frog-board-rank">{idx + 1}</span>
-                      <span className="frog-board-name">
+                      <span className="miogames-board-rank">{idx + 1}</span>
+                      <span className="miogames-board-name">
                         {friend.display_name}
                         <small>{friend.status.title}</small>
                       </span>
-                      <span className="frog-board-score">
-                        {friend.frog_credits_earned} кр.
+                      <span className="miogames-board-score">
+                        {friend.miogames_credits_earned} кр.
                         <small>
                           {friend.press_count} · {formatHold(friend.hold_ms)}
                         </small>
@@ -5663,52 +5663,52 @@ export function FrogPage({
           ) : null}
 
           {panel === "friends" && !user ? (
-            <p className="frog-board-note">После регистрации здесь появятся ваши рефералы.</p>
+            <p className="miogames-board-note">После регистрации здесь появятся ваши рефералы.</p>
           ) : null}
         </aside>
       ) : null}
 
       {shareOpen ? (
         <div
-          className="frog-share-modal-root"
+          className="miogames-share-modal-root"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="frog-share-title"
+          aria-labelledby="miogames-share-title"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <button
             type="button"
-            className="frog-share-modal-backdrop"
+            className="miogames-share-modal-backdrop"
             aria-label="Закрыть"
             onClick={() => setShareOpen(false)}
           />
-          <div className="frog-share-modal">
-            <div className="frog-share-modal-head">
-              <h2 id="frog-share-title">Поделиться</h2>
+          <div className="miogames-share-modal">
+            <div className="miogames-share-modal-head">
+              <h2 id="miogames-share-title">Поделиться</h2>
               <button
                 type="button"
-                className="frog-share-modal-close"
+                className="miogames-share-modal-close"
                 aria-label="Закрыть"
                 onClick={() => setShareOpen(false)}
               >
                 ✕
               </button>
             </div>
-            <p className="frog-share-modal-lead">
+            <p className="miogames-share-modal-lead">
               Отправьте ссылку на ваш профиль. Если друг откроет её и зарегистрируется — станет вашим
               рефералом.
             </p>
-            <div className="frog-share-link-box">
-              <code className="frog-share-link">{shareUrl}</code>
-              <button type="button" className="frog-share-copy" onClick={() => void copyShareLink()}>
+            <div className="miogames-share-link-box">
+              <code className="miogames-share-link">{shareUrl}</code>
+              <button type="button" className="miogames-share-copy" onClick={() => void copyShareLink()}>
                 {copied ? "Скопировано" : "Копировать"}
               </button>
             </div>
             {!referralCode && user ? (
-              <p className="frog-share-note">Ссылка без кода — зайдите в «Друзья», код появится после синка.</p>
+              <p className="miogames-share-note">Ссылка без кода — зайдите в «Друзья», код появится после синка.</p>
             ) : null}
             {!user ? (
-              <p className="frog-share-note">
+              <p className="miogames-share-note">
                 Чтобы получать бонусы с рефералов,{" "}
                 <button type="button" className="link-button" onClick={() => requestLogin()}>
                   войдите
@@ -5716,7 +5716,7 @@ export function FrogPage({
                 .
               </p>
             ) : null}
-            <div className="frog-share-rules">
+            <div className="miogames-share-rules">
               <h3>Что вы получаете</h3>
               <ul>
                 <li>
@@ -5735,13 +5735,13 @@ export function FrogPage({
                 <li>Свои действия сами себе рефералом не считаются.</li>
               </ul>
             </div>
-            <div className="frog-share-modal-actions">
+            <div className="miogames-share-modal-actions">
               {typeof navigator !== "undefined" && typeof navigator.share === "function" ? (
-                <button type="button" className="frog-share-primary" onClick={() => void onNativeShare()}>
+                <button type="button" className="miogames-share-primary" onClick={() => void onNativeShare()}>
                   Отправить…
                 </button>
               ) : null}
-              <button type="button" className="frog-share-secondary" onClick={() => setShareOpen(false)}>
+              <button type="button" className="miogames-share-secondary" onClick={() => setShareOpen(false)}>
                 Закрыть
               </button>
             </div>
@@ -5751,34 +5751,34 @@ export function FrogPage({
 
       {resultOpen ? (
         <div
-          className={`frog-sheet-root frog-result-sheet-root${resultClosing ? " is-closing" : ""}`}
+          className={`miogames-sheet-root miogames-result-sheet-root${resultClosing ? " is-closing" : ""}`}
           role="presentation"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <button
             type="button"
-            className="frog-sheet-backdrop"
+            className="miogames-sheet-backdrop"
             aria-label="Закрыть"
             onClick={closeResultModal}
           />
           <div
-            className="frog-sheet frog-result-sheet"
+            className="miogames-sheet miogames-result-sheet"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="frog-result-title"
+            aria-labelledby="miogames-result-title"
             onAnimationEnd={onResultSheetAnimEnd}
           >
-            <div className="frog-sheet-handle" aria-hidden />
-            <div className="frog-sheet-head">
-              <h2 id="frog-result-title">Ваш результат</h2>
+            <div className="miogames-sheet-handle" aria-hidden />
+            <div className="miogames-sheet-head">
+              <h2 id="miogames-result-title">Ваш результат</h2>
             </div>
-            <div className="frog-sheet-body frog-result-sheet-body">
-              <div ref={resultCardRef} className="frog-result-card">
-                <div className="frog-result-card-brand">
+            <div className="miogames-sheet-body miogames-result-sheet-body">
+              <div ref={resultCardRef} className="miogames-result-card">
+                <div className="miogames-result-card-brand">
                   {partnerName || live?.title || "Состязание"}
                 </div>
                 <div
-                  className="frog-result-card-avatar"
+                  className="miogames-result-card-avatar"
                   style={{ background: cursorColor(String(user?.id ?? "guest")) }}
                 >
                   {user?.telegram_photo_url ? (
@@ -5788,42 +5788,42 @@ export function FrogPage({
                       referrerPolicy="no-referrer"
                     />
                   ) : null}
-                  <span className="frog-result-card-avatar-fallback" aria-hidden>
-                    {frogAvatarInitials(tugMeName)}
+                  <span className="miogames-result-card-avatar-fallback" aria-hidden>
+                    {miogamesAvatarInitials(tugMeName)}
                   </span>
                 </div>
-                <div className="frog-result-card-name">{tugMeName}</div>
-                <div className="frog-result-card-stats">
-                  <div className="frog-result-card-stat">
-                    <span className="frog-result-card-stat-label">Вклад</span>
-                    <strong className="frog-result-card-stat-value">{resultContributionLabel}</strong>
+                <div className="miogames-result-card-name">{tugMeName}</div>
+                <div className="miogames-result-card-stats">
+                  <div className="miogames-result-card-stat">
+                    <span className="miogames-result-card-stat-label">Вклад</span>
+                    <strong className="miogames-result-card-stat-value">{resultContributionLabel}</strong>
                   </div>
-                  <div className="frog-result-card-stat">
-                    <span className="frog-result-card-stat-label">
+                  <div className="miogames-result-card-stat">
+                    <span className="miogames-result-card-stat-label">
                       {contestSettled ? "Начисление" : "Ориентир."}
                     </span>
-                    <strong className="frog-result-card-stat-value">{resultRewardLabel}</strong>
+                    <strong className="miogames-result-card-stat-value">{resultRewardLabel}</strong>
                   </div>
                 </div>
                 {resultHoldLabel ? (
-                  <div className="frog-result-card-hold">{resultHoldLabel}</div>
+                  <div className="miogames-result-card-hold">{resultHoldLabel}</div>
                 ) : null}
-                <p className="frog-result-card-legal">
+                <p className="miogames-result-card-legal">
                   Кр. — бонусные единицы, не деньги. Нельзя вывести; только покупки у партнёров.
                 </p>
                 {contestSettled ? (
-                  <a className="frog-result-spend-cta" href="/partners">
+                  <a className="miogames-result-spend-cta" href="/partners">
                     Потратить бонусы у партнёров
                   </a>
                 ) : (
-                  <p className="frog-result-card-hint">
+                  <p className="miogames-result-card-hint">
                     Итог зависит от времени всех участников и считается после завершения.
                   </p>
                 )}
               </div>
               <button
                 type="button"
-                className="frog-result-share-btn"
+                className="miogames-result-share-btn"
                 disabled={resultShareBusy}
                 onClick={() => void shareResultNow()}
               >
@@ -5836,46 +5836,46 @@ export function FrogPage({
 
       {inviteShareOpen ? (
         <div
-          className={`frog-sheet-root frog-result-sheet-root${inviteShareClosing ? " is-closing" : ""}`}
+          className={`miogames-sheet-root miogames-result-sheet-root${inviteShareClosing ? " is-closing" : ""}`}
           role="presentation"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <button
             type="button"
-            className="frog-sheet-backdrop"
+            className="miogames-sheet-backdrop"
             aria-label="Закрыть"
             onClick={closeInviteShare}
           />
           <div
-            className="frog-sheet frog-invite-sheet"
+            className="miogames-sheet miogames-invite-sheet"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="frog-invite-title"
+            aria-labelledby="miogames-invite-title"
             onAnimationEnd={onInviteShareAnimEnd}
           >
-            <div className="frog-sheet-handle" aria-hidden />
-            <div className="frog-sheet-head">
-              <h2 id="frog-invite-title">Поделиться</h2>
+            <div className="miogames-sheet-handle" aria-hidden />
+            <div className="miogames-sheet-head">
+              <h2 id="miogames-invite-title">Поделиться</h2>
             </div>
-            <div className="frog-sheet-body frog-invite-sheet-body">
-              <div ref={inviteCardRef} className="frog-invite-card">
+            <div className="miogames-sheet-body miogames-invite-sheet-body">
+              <div ref={inviteCardRef} className="miogames-invite-card">
                 <div
-                  className={`frog-invite-card-logo${partnerLogo ? " has-image" : ""}`}
+                  className={`miogames-invite-card-logo${partnerLogo ? " has-image" : ""}`}
                   style={partnerLogo ? undefined : { background: "#ff7a18" }}
                 >
                   {partnerLogo ? (
                     <img src={partnerLogo} alt="" referrerPolicy="no-referrer" />
                   ) : null}
-                  <span className="frog-invite-card-logo-fallback" aria-hidden>
+                  <span className="miogames-invite-card-logo-fallback" aria-hidden>
                     {partnerInitial(partnerName || live?.title || "С")}
                   </span>
                 </div>
-                <div className="frog-invite-card-name">
+                <div className="miogames-invite-card-name">
                   {partnerName || live?.title || "Состязание"}
                 </div>
               </div>
 
-              <label className="frog-invite-field">
+              <label className="miogames-invite-field">
                 <span>Сообщение</span>
                 <textarea
                   value={inviteShareText}
@@ -5885,16 +5885,16 @@ export function FrogPage({
                 />
               </label>
 
-              <div className="frog-invite-link-box">
-                <code className="frog-invite-link">{frogGameShareUrl(partnerSlug, referralCode)}</code>
-                <button type="button" className="frog-invite-copy" onClick={() => void copyInviteLink()}>
+              <div className="miogames-invite-link-box">
+                <code className="miogames-invite-link">{miogamesGameShareUrl(partnerSlug, referralCode)}</code>
+                <button type="button" className="miogames-invite-copy" onClick={() => void copyInviteLink()}>
                   {inviteLinkCopied ? "Скопировано" : "Копировать ссылку"}
                 </button>
               </div>
 
               <button
                 type="button"
-                className="frog-result-share-btn"
+                className="miogames-result-share-btn"
                 disabled={inviteShareBusy}
                 onClick={() => void shareInviteNow()}
               >

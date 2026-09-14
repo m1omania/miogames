@@ -34,8 +34,13 @@ export function resolveNotificationVisual(n: Pick<AppNotification, "kind" | "tit
   if (n.kind === "order") {
     return { tone: "order", label: "Заказ", ariaLabel: "Заказ" };
   }
-  if (n.kind === "frog_sos" || n.kind === "frog_press" || n.kind === "frog_guaranteed" || n.kind === "frog_settled") {
-    return { tone: "system", label: "Лягушка", ariaLabel: n.title || "Уведомление лягушки" };
+  if (
+    n.kind === "miogames_sos" ||
+    n.kind === "miogames_press" ||
+    n.kind === "miogames_guaranteed" ||
+    n.kind === "miogames_settled"
+  ) {
+    return { tone: "system", label: "Игра", ariaLabel: n.title || "Уведомление игры" };
   }
   return { tone: "system", label: "Система", ariaLabel: "Системное уведомление" };
 }

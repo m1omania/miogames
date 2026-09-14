@@ -1,4 +1,4 @@
-"""Skachuha frog test bots — seeded profiles that react to SOS."""
+"""Miogames test bots — seeded profiles that react to SOS."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.models.frog import FrogBotMission, FrogPartner, FrogPartnerStat, FrogScore
+from app.models.miogames import MiogamesBotMission, MiogamesPartner, MiogamesPartnerStat, MiogamesScore
 from app.models.user import User
-from app.schemas.frog import FrogChatPostIn, FrogPulseIn
-from app.services import credits_service, frog_partner_service
+from app.schemas.miogames import MiogamesChatPostIn, MiogamesPulseIn
+from app.services import credits_service, miogames_partner_service
 from app.services.user_service import create_user_with_wallet
 
 logger = logging.getLogger(__name__)
@@ -34,7 +34,7 @@ BOT_SPECS: list[dict] = [
         "photo_url": "/bots/kvaka.svg",
         "press_count": 42,
         "hold_ms": 18 * 60_000,
-        "frog_credits_earned": 120,
+        "miogames_credits_earned": 120,
     },
     {
         "key": "prygun",
@@ -43,7 +43,7 @@ BOT_SPECS: list[dict] = [
         "photo_url": "/bots/prygun.svg",
         "press_count": 67,
         "hold_ms": 31 * 60_000,
-        "frog_credits_earned": 210,
+        "miogames_credits_earned": 210,
     },
     {
         "key": "bolotnik",
@@ -52,7 +52,7 @@ BOT_SPECS: list[dict] = [
         "photo_url": "/bots/bolotnik.svg",
         "press_count": 28,
         "hold_ms": 12 * 60_000,
-        "frog_credits_earned": 80,
+        "miogames_credits_earned": 80,
     },
     {
         "key": "muhalov",
@@ -61,7 +61,7 @@ BOT_SPECS: list[dict] = [
         "photo_url": "/bots/muhalov.svg",
         "press_count": 91,
         "hold_ms": 44 * 60_000,
-        "frog_credits_earned": 340,
+        "miogames_credits_earned": 340,
     },
     {
         "key": "toptyzhka",
@@ -70,7 +70,7 @@ BOT_SPECS: list[dict] = [
         "photo_url": "/bots/toptyzhka.svg",
         "press_count": 55,
         "hold_ms": 25 * 60_000,
-        "frog_credits_earned": 160,
+        "miogames_credits_earned": 160,
     },
 ]
 
@@ -89,8 +89,8 @@ def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def ensure_frog_bots(db: Session) -> list[User]:
-    """Idempotently create the 5 frog bot profiles with scores + credits."""
+def ensure_miogames_bots(db: Session) -> list[User]:
+    """Idempotently create the 5 bot profiles with scores + credits."""
     users: list[User] = []
     for spec in BOT_SPECS:
         user = db.scalar(select(User).where(User.email == spec["email"]))
@@ -132,13 +132,13 @@ def ensure_frog_bots(db: Session) -> list[User]:
             db.commit()
             db.refresh(user)
 
-        score = db.scalar(select(FrogScore).where(FrogScore.user_id == user.id))
+        score = db.scalar(select(MiogamesScore).where(MiogamesScore.user_id == user.id))
         if score is None:
-            score = FrogScore(
+            score = MiogamesScore(
                 user_id=user.id,
                 press_count=int(spec["press_count"]),
                 hold_ms=int(spec["hold_ms"]),
-                frog_credits_earned=int(spec["frog_credits_earned"]),
+                miogames_credits_earned=int(spec["miogames_credits_earned"]),
             )
             db.add(score)
             db.commit()
@@ -150,8 +150,8 @@ def ensure_frog_bots(db: Session) -> list[User]:
             if int(score.hold_ms or 0) < int(spec["hold_ms"]):
                 score.hold_ms = int(spec["hold_ms"])
                 dirty = True
-            if int(score.frog_credits_earned or 0) < int(spec["frog_credits_earned"]):
-                score.frog_credits_earned = int(spec["frog_credits_earned"])
+            if int(score.miogames_credits_earned or 0) < int(spec["miogames_credits_earned"]):
+                score.miogames_credits_earned = int(spec["miogames_credits_earned"])
                 dirty = True
             if dirty:
                 db.add(score)
@@ -163,7 +163,7 @@ def ensure_frog_bots(db: Session) -> list[User]:
                 db,
                 user,
                 amount=1000,
-                reason="frog_bot_seed",
+                reason="miogames_bot_seed",
                 note="Стартовый баланс тестового бота",
             )
 
@@ -172,14 +172,14 @@ def ensure_frog_bots(db: Session) -> list[User]:
 
 
 def list_bot_users(db: Session) -> list[User]:
-    ensure_frog_bots(db)
+    ensure_miogames_bots(db)
     emails = [s["email"] for s in BOT_SPECS]
     return list(
         db.scalars(select(User).where(User.email.in_(emails), User.deleted_at.is_(None))).all()
     )
 
 
-def invite_bots_on_sos(db: Session, partner: FrogPartner) -> int:
+def invite_bots_on_sos(db: Session, partner: MiogamesPartner) -> int:
     """Enter bots into the contest; they leave one-by-one every BOT_LEAVE_STAGGER_SEC."""
     if partner.status != "active":
         return 0
@@ -203,13 +203,13 @@ def invite_bots_on_sos(db: Session, partner: FrogPartner) -> int:
         session_key = f"bot-{bot.id}-{partner.id}"
         angle = random.random() * math.tau
         row = db.scalar(
-            select(FrogBotMission).where(
-                FrogBotMission.partner_id == partner.id,
-                FrogBotMission.bot_user_id == bot.id,
+            select(MiogamesBotMission).where(
+                MiogamesBotMission.partner_id == partner.id,
+                MiogamesBotMission.bot_user_id == bot.id,
             )
         )
         if row is None:
-            row = FrogBotMission(
+            row = MiogamesBotMission(
                 partner_id=int(partner.id),
                 bot_user_id=int(bot.id),
                 session_key=session_key,
@@ -233,15 +233,15 @@ def invite_bots_on_sos(db: Session, partner: FrogPartner) -> int:
     return invited
 
 
-def _ensure_entered_free(db: Session, partner: FrogPartner, user: User) -> None:
+def _ensure_entered_free(db: Session, partner: MiogamesPartner, user: User) -> None:
     st = db.scalar(
-        select(FrogPartnerStat).where(
-            FrogPartnerStat.partner_id == partner.id,
-            FrogPartnerStat.user_id == user.id,
+        select(MiogamesPartnerStat).where(
+            MiogamesPartnerStat.partner_id == partner.id,
+            MiogamesPartnerStat.user_id == user.id,
         )
     )
     if st is None:
-        st = FrogPartnerStat(partner_id=partner.id, user_id=user.id, hold_ms=0, entered=1)
+        st = MiogamesPartnerStat(partner_id=partner.id, user_id=user.id, hold_ms=0, entered=1)
         db.add(st)
         db.commit()
         return
@@ -263,7 +263,7 @@ def active_mission_count() -> int:
     db = SessionLocal()
     try:
         now = _utcnow()
-        rows = list(db.scalars(select(FrogBotMission)).all())
+        rows = list(db.scalars(select(MiogamesBotMission)).all())
         return 1 if any((_aware_mission_dt(r.ends_at) or now) > now for r in rows) else 0
     finally:
         db.close()
@@ -274,9 +274,9 @@ def tick_bot_missions() -> None:
     db = SessionLocal()
     try:
         now = _utcnow()
-        all_rows = list(db.scalars(select(FrogBotMission)).all())
-        missions: list[FrogBotMission] = []
-        stale: list[FrogBotMission] = []
+        all_rows = list(db.scalars(select(MiogamesBotMission)).all())
+        missions: list[MiogamesBotMission] = []
+        stale: list[MiogamesBotMission] = []
         for row in all_rows:
             ends = _aware_mission_dt(row.ends_at)
             if ends is None or ends <= now:
@@ -303,15 +303,15 @@ def tick_bot_missions() -> None:
         db.close()
 
 
-def _release_presence(db: Session, row: FrogBotMission) -> None:
-    partner = db.get(FrogPartner, row.partner_id)
+def _release_presence(db: Session, row: MiogamesBotMission) -> None:
+    partner = db.get(MiogamesPartner, row.partner_id)
     bot = db.get(User, row.bot_user_id)
     if partner is None or bot is None:
         return
-    frog_partner_service.pulse(
+    miogames_partner_service.pulse(
         db,
         partner,
-        FrogPulseIn(
+        MiogamesPulseIn(
             session_key=row.session_key,
             pressing=False,
             hold_delta_ms=0,
@@ -323,7 +323,7 @@ def _release_presence(db: Session, row: FrogBotMission) -> None:
     )
 
 
-def _tick_one(db: Session, row: FrogBotMission, now: datetime) -> None:
+def _tick_one(db: Session, row: MiogamesBotMission, now: datetime) -> None:
     # Light jitter so paths stay continuous (heavy noise reads as stutter on client).
     vx = float(row.vel_x or 0.0) + random.uniform(-0.004, 0.004)
     vy = float(row.vel_y or 0.0) + random.uniform(-0.0035, 0.0035)
@@ -342,7 +342,7 @@ def _tick_one(db: Session, row: FrogBotMission, now: datetime) -> None:
     row.vel_x = vx
     row.vel_y = vy
 
-    partner = db.get(FrogPartner, row.partner_id)
+    partner = db.get(MiogamesPartner, row.partner_id)
     bot = db.get(User, row.bot_user_id)
     if partner is None or partner.status != "active" or bot is None:
         row.ends_at = now
@@ -352,10 +352,10 @@ def _tick_one(db: Session, row: FrogBotMission, now: datetime) -> None:
 
     _ensure_entered_free(db, partner, bot)
     name = (bot.display_name or "Бот")[:80]
-    frog_partner_service.pulse(
+    miogames_partner_service.pulse(
         db,
         partner,
-        FrogPulseIn(
+        MiogamesPulseIn(
             session_key=row.session_key,
             pressing=True,
             hold_delta_ms=int(BOT_TICK_SEC * 1000),
@@ -372,10 +372,10 @@ def _tick_one(db: Session, row: FrogBotMission, now: datetime) -> None:
     if now >= next_chat:
         line = random.choice(BOT_CHAT_LINES)
         try:
-            frog_partner_service.post_chat(
+            miogames_partner_service.post_chat(
                 db,
                 partner,
-                FrogChatPostIn(
+                MiogamesChatPostIn(
                     text=line,
                     session_key=row.session_key,
                     display_name=name,

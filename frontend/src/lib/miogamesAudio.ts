@@ -14,7 +14,7 @@ function audioCtx(): AudioContext | null {
   return ctx;
 }
 
-export function unlockFrogAudio(): void {
+export function unlockMiogamesAudio(): void {
   const c = audioCtx();
   if (!c) return;
   if (c.state === "suspended") void c.resume();
@@ -29,11 +29,11 @@ function noiseBuffer(c: AudioContext, seconds: number): AudioBuffer {
 }
 
 /** Soft rubber squish when the user starts squeezing. */
-export function playFrogCompress(): void {
+export function playMiogamesCompress(): void {
   const c = audioCtx();
   if (!c) return;
   if (c.state === "suspended") void c.resume();
-  stopFrogRelease();
+  stopMiogamesRelease();
   compressStop?.();
 
   const now = c.currentTime;
@@ -85,11 +85,11 @@ export function playFrogCompress(): void {
 }
 
 /** Longer soft hiss while the frog slowly expands. */
-export function playFrogRelease(durationSec = 1.7): void {
+export function playMiogamesRelease(durationSec = 1.7): void {
   const c = audioCtx();
   if (!c) return;
   if (c.state === "suspended") void c.resume();
-  stopFrogRelease();
+  stopMiogamesRelease();
   compressStop?.();
   compressStop = null;
 
@@ -149,7 +149,7 @@ export function playFrogRelease(durationSec = 1.7): void {
   };
 }
 
-export function stopFrogRelease(): void {
+export function stopMiogamesRelease(): void {
   releaseStop?.();
   releaseStop = null;
 }

@@ -1,4 +1,4 @@
-"""Partner frog campaigns: create, live pool, activity-weighted settlement."""
+"""Partner campaigns: create, live pool, activity-weighted settlement."""
 
 from __future__ import annotations
 
@@ -17,43 +17,43 @@ from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
-from app.models.frog import (
-    FrogPartner,
-    FrogPartnerChatLike,
-    FrogPartnerChatMessage,
-    FrogPartnerPresence,
-    FrogPartnerStat,
+from app.models.miogames import (
+    MiogamesPartner,
+    MiogamesPartnerChatLike,
+    MiogamesPartnerChatMessage,
+    MiogamesPartnerPresence,
+    MiogamesPartnerStat,
 )
 from app.models.user import User
-from app.schemas.frog import (
-    FROG_PARTNER_THEMES,
-    FrogChatLikeIn,
-    FrogChatMessageOut,
-    FrogChatPostIn,
-    FrogLeaderboardOut,
-    FrogPartnerCreateIn,
-    FrogPartnerEnterOut,
-    FrogPartnerLiveOut,
-    FrogPartnerOut,
-    FrogPartnerPayoutOut,
-    FrogPartnerPlayerOut,
-    FrogPartnerPlayersOut,
-    FrogParticipantOut,
-    FrogPartnerUpdateIn,
-    FrogPresserOut,
-    FrogPulseIn,
+from app.schemas.miogames import (
+    MIOGAMES_PARTNER_THEMES,
+    MiogamesChatLikeIn,
+    MiogamesChatMessageOut,
+    MiogamesChatPostIn,
+    MiogamesLeaderboardOut,
+    MiogamesPartnerCreateIn,
+    MiogamesPartnerEnterOut,
+    MiogamesPartnerLiveOut,
+    MiogamesPartnerOut,
+    MiogamesPartnerPayoutOut,
+    MiogamesPartnerPlayerOut,
+    MiogamesPartnerPlayersOut,
+    MiogamesParticipantOut,
+    MiogamesPartnerUpdateIn,
+    MiogamesPresserOut,
+    MiogamesPulseIn,
 )
-from app.services import credits_service, frog_service
+from app.services import credits_service, miogames_service
 from app.services.telegram_avatar_service import (
     needs_avatar_refresh,
     public_avatar_url,
     refresh_telegram_avatar,
 )
-from app.services.frog_live_service import (
+from app.services.miogames_live_service import (
     MAX_CHAT_LEN,
     PRESENCE_TTL_SEC,
 )
-from app.services.frog_service import PARTNER_REFERRAL_PERCENT, attach_referral
+from app.services.miogames_service import PARTNER_REFERRAL_PERCENT, attach_referral
 
 MIN_POOL_SIZE = 100
 MAX_POOL_SIZE = 10_000_000
@@ -69,17 +69,17 @@ DEFAULT_DRAIN_DENSITY = 0.2
 # Guaranteed floor G (несгораемая) — code kept for another game mode.
 # Off for the current tug contest: create/drain/API treat G as 0.
 # Tests that exercise the floor monkeypatch this to True.
-FROG_GUARANTEED_FLOOR_ENABLED = False
+MIOGAMES_GUARANTEED_FLOOR_ENABLED = False
 
 
-def partner_guaranteed_floor(partner: FrogPartner) -> float:
+def partner_guaranteed_floor(partner: MiogamesPartner) -> float:
     """Effective G1 floor for drain/tick. Returns 0 while floor mode is off."""
-    if not FROG_GUARANTEED_FLOOR_ENABLED:
+    if not MIOGAMES_GUARANTEED_FLOOR_ENABLED:
         return 0.0
     return float(partner.guaranteed_amount or 0)
 
 
-def partner_guaranteed_amount_public(partner: FrogPartner) -> int:
+def partner_guaranteed_amount_public(partner: MiogamesPartner) -> int:
     """API-facing G — hidden (0) while floor mode is off."""
     return int(partner_guaranteed_floor(partner))
 
@@ -200,7 +200,7 @@ def slug_is_available(db: Session, slug: str) -> bool:
         return False
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", value):
         return False
-    return db.scalar(select(FrogPartner.id).where(FrogPartner.slug == value)) is None
+    return db.scalar(select(MiogamesPartner.id).where(MiogamesPartner.slug == value)) is None
 
 
 def check_slug_for_name(db: Session, name: str) -> dict[str, object]:
@@ -217,7 +217,7 @@ def _unique_slug(db: Session, name: str) -> str:
     n = 2
     while (
         slug in RESERVED_SLUGS
-        or db.scalar(select(FrogPartner.id).where(FrogPartner.slug == slug)) is not None
+        or db.scalar(select(MiogamesPartner.id).where(MiogamesPartner.slug == slug)) is not None
     ):
         slug = f"{base[:70]}-{n}"
         n += 1
@@ -268,14 +268,14 @@ def _as_utc(dt: datetime) -> datetime:
     return dt
 
 
-def partner_duration_sec(partner: FrogPartner) -> float:
+def partner_duration_sec(partner: MiogamesPartner) -> float:
     created = _as_utc(partner.created_at)
     ends = _as_utc(partner.ends_at)
     return max(1.0, (ends - created).total_seconds())
 
 
 def drain_rate_per_presser_sec(
-    partner: FrogPartner, *, density: float = DEFAULT_DRAIN_DENSITY
+    partner: MiogamesPartner, *, density: float = DEFAULT_DRAIN_DENSITY
 ) -> float:
     """G1: кр/сек удержания одного игрока. R = (F−G) / (D × H)."""
     fund = float(partner.pool_size or 0)
@@ -288,7 +288,7 @@ def drain_rate_per_presser_sec(
     return pumpable / (dur * h)
 
 
-def contribution_credits(partner: FrogPartner) -> float:
+def contribution_credits(partner: MiogamesPartner) -> float:
     """Общий вклад C = F − R (сколько успели перекачать из фонда)."""
     fund = float(partner.pool_size or 0)
     remaining = float(partner.pool_value or 0)
@@ -322,7 +322,7 @@ def drain_metrics(
     }
 
 
-def _drain_for_hold_seconds(db: Session, partner: FrogPartner, hold_sec: float) -> float:
+def _drain_for_hold_seconds(db: Session, partner: MiogamesPartner, hold_sec: float) -> float:
     """Move credits from remaining fund into contribution (G1 floor)."""
     if hold_sec <= 0 or partner.status != "active":
         return 0.0
@@ -351,15 +351,15 @@ def _drain_for_hold_seconds(db: Session, partner: FrogPartner, hold_sec: float) 
         db.add(partner)
         db.commit()
         try:
-            from app.services import frog_notify_service
+            from app.services import miogames_notify_service
 
-            frog_notify_service.maybe_alert_floor_reached(db, partner)
+            miogames_notify_service.maybe_alert_floor_reached(db, partner)
         except Exception:
             logger.exception("floor-hit notify failed partner_id=%s", partner.id)
     return drain
 
 
-def create_partner(db: Session, user: User, payload: FrogPartnerCreateIn) -> FrogPartner:
+def create_partner(db: Session, user: User, payload: MiogamesPartnerCreateIn) -> MiogamesPartner:
     name = (payload.name or "").strip()
     if len(name) < 2:
         raise HTTPException(status_code=400, detail="Укажите название")
@@ -370,7 +370,7 @@ def create_partner(db: Session, user: User, payload: FrogPartnerCreateIn) -> Fro
             detail=f"Сумма пула: от {MIN_POOL_SIZE} до {MAX_POOL_SIZE} кредитов",
         )
     guaranteed = int(payload.guaranteed_amount)
-    if not FROG_GUARANTEED_FLOOR_ENABLED:
+    if not MIOGAMES_GUARANTEED_FLOOR_ENABLED:
         guaranteed = 0
     if guaranteed < 0 or guaranteed > pool_size:
         raise HTTPException(status_code=400, detail="Несгораемая сумма должна быть от 0 до размера пула")
@@ -381,16 +381,16 @@ def create_partner(db: Session, user: User, payload: FrogPartnerCreateIn) -> Fro
         duration_days = _parse_duration_days(payload.duration_days)
         duration = timedelta(days=duration_days)
 
-    # Bind invitee → referrer once (same code as frog share link).
+    # Bind invitee → referrer once (same code as share link).
     attach_referral(db, user, payload.ref_code)
 
     # Keep intentional newlines; only trim edges.
     description = (payload.description or "").strip("\r\n \t")[:1000]
     theme = (payload.theme or "frog").strip().lower()
-    if theme not in FROG_PARTNER_THEMES:
+    if theme not in MIOGAMES_PARTNER_THEMES:
         raise HTTPException(
             status_code=400,
-            detail=f"Тема: {', '.join(FROG_PARTNER_THEMES)}",
+            detail=f"Тема: {', '.join(MIOGAMES_PARTNER_THEMES)}",
         )
 
     # Банк состязания списывается с кошелька создателя.
@@ -398,11 +398,11 @@ def create_partner(db: Session, user: User, payload: FrogPartnerCreateIn) -> Fro
         db,
         user,
         amount=pool_size,
-        reason="frog_contest_create",
+        reason="miogames_contest_create",
         note=f"Создание состязания (−{pool_size})",
     )
 
-    partner = FrogPartner(
+    partner = MiogamesPartner(
         owner_user_id=user.id,
         name=name[:120],
         slug=_unique_slug(db, name),
@@ -432,28 +432,28 @@ def create_partner(db: Session, user: User, payload: FrogPartnerCreateIn) -> Fro
                 db,
                 user,
                 amount=pool_size,
-                reason="frog_contest_refund",
+                reason="miogames_contest_refund",
                 note="Возврат: состязание не создано",
             )
         except Exception:
             pass
         raise
     try:
-        from app.services import frog_notify_service
+        from app.services import miogames_notify_service
 
-        frog_notify_service.alert_campaign_start(db, partner, user_id=int(user.id))
+        miogames_notify_service.alert_campaign_start(db, partner, user_id=int(user.id))
     except Exception:
-        logger.exception("frog campaign start notify failed partner_id=%s", partner.id)
+        logger.exception("campaign start notify failed partner_id=%s", partner.id)
     return partner
 
 
 def update_partner(
     db: Session,
-    partner: FrogPartner,
-    payload: FrogPartnerUpdateIn,
+    partner: MiogamesPartner,
+    payload: MiogamesPartnerUpdateIn,
     *,
     actor: User,
-) -> FrogPartner:
+) -> MiogamesPartner:
     if partner.owner_user_id != actor.id and not actor.is_admin:
         raise HTTPException(status_code=403, detail="Только владелец может изменить страницу")
     if partner.status != "active":
@@ -486,7 +486,7 @@ def update_partner(
     return partner
 
 
-async def save_partner_logo(db: Session, partner: FrogPartner, upload: UploadFile) -> FrogPartner:
+async def save_partner_logo(db: Session, partner: MiogamesPartner, upload: UploadFile) -> MiogamesPartner:
     content_type = (upload.content_type or "").split(";")[0].strip().lower()
     ext = LOGO_TYPES.get(content_type)
     if not ext:
@@ -507,55 +507,55 @@ async def save_partner_logo(db: Session, partner: FrogPartner, upload: UploadFil
     return partner
 
 
-def get_partner_by_slug(db: Session, slug: str) -> FrogPartner:
-    partner = db.scalar(select(FrogPartner).where(FrogPartner.slug == slug))
+def get_partner_by_slug(db: Session, slug: str) -> MiogamesPartner:
+    partner = db.scalar(select(MiogamesPartner).where(MiogamesPartner.slug == slug))
     if partner is None:
         raise HTTPException(status_code=404, detail="Партнёр не найден")
     return partner
 
 
-def list_my_partners(db: Session, user: User) -> list[FrogPartner]:
+def list_my_partners(db: Session, user: User) -> list[MiogamesPartner]:
     return list(
         db.scalars(
-            select(FrogPartner)
-            .where(FrogPartner.owner_user_id == user.id)
-            .order_by(FrogPartner.id.desc())
+            select(MiogamesPartner)
+            .where(MiogamesPartner.owner_user_id == user.id)
+            .order_by(MiogamesPartner.id.desc())
         ).all()
     )
 
 
-def list_active_partners(db: Session, *, limit: int = 50) -> list[FrogPartner]:
+def list_active_partners(db: Session, *, limit: int = 50) -> list[MiogamesPartner]:
     return list(
         db.scalars(
-            select(FrogPartner)
-            .where(FrogPartner.status == "active")
-            .order_by(FrogPartner.id.desc())
+            select(MiogamesPartner)
+            .where(MiogamesPartner.status == "active")
+            .order_by(MiogamesPartner.id.desc())
             .limit(max(1, min(100, limit)))
         ).all()
     )
 
 
-def list_public_partners(db: Session, *, limit: int = 100) -> list[FrogPartner]:
+def list_public_partners(db: Session, *, limit: int = 100) -> list[MiogamesPartner]:
     """Active campaigns first, then settled (past)."""
     return list(
         db.scalars(
-            select(FrogPartner)
-            .where(FrogPartner.status.in_(("active", "settled")))
+            select(MiogamesPartner)
+            .where(MiogamesPartner.status.in_(("active", "settled")))
             .order_by(
-                FrogPartner.status.asc(),  # active before settled
-                FrogPartner.id.desc(),
+                MiogamesPartner.status.asc(),  # active before settled
+                MiogamesPartner.id.desc(),
             )
             .limit(max(1, min(200, limit)))
         ).all()
     )
 
 
-def partner_to_out(partner: FrogPartner, *, public_path: bool = True) -> FrogPartnerOut:
+def partner_to_out(partner: MiogamesPartner, *, public_path: bool = True) -> MiogamesPartnerOut:
     theme = (getattr(partner, "theme", None) or "frog").strip().lower()
-    if theme not in FROG_PARTNER_THEMES:
+    if theme not in MIOGAMES_PARTNER_THEMES:
         theme = "frog"
     settled = getattr(partner, "settled_at", None)
-    return FrogPartnerOut(
+    return MiogamesPartnerOut(
         id=partner.id,
         name=partner.name,
         slug=partner.slug,
@@ -582,18 +582,18 @@ def partner_to_out(partner: FrogPartner, *, public_path: bool = True) -> FrogPar
 
 def partner_leaderboard(
     db: Session,
-    partner: FrogPartner,
+    partner: MiogamesPartner,
     *,
     limit: int = 20,
     viewer: User | None = None,
-) -> FrogLeaderboardOut:
+) -> MiogamesLeaderboardOut:
     rows = db.execute(
-        select(FrogPartnerStat.user_id, FrogPartnerStat.hold_ms, FrogPartnerStat.payout_credits).where(
-            FrogPartnerStat.partner_id == partner.id
+        select(MiogamesPartnerStat.user_id, MiogamesPartnerStat.hold_ms, MiogamesPartnerStat.payout_credits).where(
+            MiogamesPartnerStat.partner_id == partner.id
         )
     ).all()
     holds_by_user = [(int(uid), int(hold)) for uid, hold, _ in rows]
-    out = frog_service.leaderboard_from_holds(
+    out = miogames_service.leaderboard_from_holds(
         db,
         holds_by_user=holds_by_user,
         limit=limit,
@@ -630,26 +630,26 @@ def partner_leaderboard(
 
 def partner_players(
     db: Session,
-    partner: FrogPartner,
+    partner: MiogamesPartner,
     *,
     viewer: User | None = None,
-) -> FrogPartnerPlayersOut:
+) -> MiogamesPartnerPlayersOut:
     """Public roster of contest participants (entered or with hold)."""
     board = partner_leaderboard(db, partner, limit=50, viewer=viewer)
     share_by_id = {int(e.user_id): e for e in board.entries}
 
     stats = list(
         db.scalars(
-            select(FrogPartnerStat)
+            select(MiogamesPartnerStat)
             .where(
-                FrogPartnerStat.partner_id == partner.id,
-                or_(FrogPartnerStat.entered == 1, FrogPartnerStat.hold_ms > 0),
+                MiogamesPartnerStat.partner_id == partner.id,
+                or_(MiogamesPartnerStat.entered == 1, MiogamesPartnerStat.hold_ms > 0),
             )
-            .order_by(FrogPartnerStat.hold_ms.desc(), FrogPartnerStat.user_id.asc())
+            .order_by(MiogamesPartnerStat.hold_ms.desc(), MiogamesPartnerStat.user_id.asc())
         ).all()
     )
     if not stats:
-        return FrogPartnerPlayersOut(
+        return MiogamesPartnerPlayersOut(
             partner_slug=str(partner.slug),
             partner_name=str(partner.name),
             status=str(partner.status or "active"),
@@ -666,7 +666,7 @@ def partner_players(
             )
         ).all()
     }
-    players: list[FrogPartnerPlayerOut] = []
+    players: list[MiogamesPartnerPlayerOut] = []
     for st in stats:
         u = users.get(int(st.user_id))
         if u is None:
@@ -674,7 +674,7 @@ def partner_players(
         entry = share_by_id.get(int(u.id))
         name = (u.display_name or u.email or f"Игрок {u.id}").strip()[:80] or f"Игрок {u.id}"
         players.append(
-            FrogPartnerPlayerOut(
+            MiogamesPartnerPlayerOut(
                 user_id=int(u.id),
                 display_name=name,
                 photo_url=public_avatar_url(u),
@@ -686,7 +686,7 @@ def partner_players(
                 profile_path=f"/u/{int(u.id)}",
             )
         )
-    return FrogPartnerPlayersOut(
+    return MiogamesPartnerPlayersOut(
         partner_slug=str(partner.slug),
         partner_name=str(partner.name),
         status=str(partner.status or "active"),
@@ -695,14 +695,14 @@ def partner_players(
     )
 
 
-def _active_pressers(db: Session, partner_id: int, now: datetime) -> list[FrogPartnerPresence]:
+def _active_pressers(db: Session, partner_id: int, now: datetime) -> list[MiogamesPartnerPresence]:
     cutoff = now - timedelta(seconds=PRESENCE_TTL_SEC)
     return list(
         db.scalars(
-            select(FrogPartnerPresence).where(
-                FrogPartnerPresence.partner_id == partner_id,
-                FrogPartnerPresence.pressing == 1,
-                FrogPartnerPresence.last_seen_at >= cutoff,
+            select(MiogamesPartnerPresence).where(
+                MiogamesPartnerPresence.partner_id == partner_id,
+                MiogamesPartnerPresence.pressing == 1,
+                MiogamesPartnerPresence.last_seen_at >= cutoff,
             )
         ).all()
     )
@@ -711,9 +711,9 @@ def _active_pressers(db: Session, partner_id: int, now: datetime) -> list[FrogPa
 def _cleanup_presence(db: Session, partner_id: int, now: datetime) -> None:
     cutoff = now - timedelta(seconds=30)
     db.execute(
-        delete(FrogPartnerPresence).where(
-            FrogPartnerPresence.partner_id == partner_id,
-            FrogPartnerPresence.last_seen_at < cutoff,
+        delete(MiogamesPartnerPresence).where(
+            MiogamesPartnerPresence.partner_id == partner_id,
+            MiogamesPartnerPresence.last_seen_at < cutoff,
         )
     )
     db.commit()
@@ -761,7 +761,7 @@ def _weighted_shares_money(hold_ms_list: list[int], total_payout: float) -> list
     return [c / 100.0 for c in cents]
 
 
-def settle_partner(db: Session, partner: FrogPartner, *, force: bool = False) -> FrogPartner:
+def settle_partner(db: Session, partner: MiogamesPartner, *, force: bool = False) -> MiogamesPartner:
     if partner.status in ("settled", "cancelled"):
         return partner
     now = _utcnow()
@@ -784,10 +784,10 @@ def settle_partner(db: Session, partner: FrogPartner, *, force: bool = False) ->
 
     stats = list(
         db.scalars(
-            select(FrogPartnerStat).where(
-                FrogPartnerStat.partner_id == partner.id,
-                FrogPartnerStat.hold_ms > 0,
-                FrogPartnerStat.paid_out == 0,
+            select(MiogamesPartnerStat).where(
+                MiogamesPartnerStat.partner_id == partner.id,
+                MiogamesPartnerStat.hold_ms > 0,
+                MiogamesPartnerStat.paid_out == 0,
             )
         ).all()
     )
@@ -802,7 +802,7 @@ def settle_partner(db: Session, partner: FrogPartner, *, force: bool = False) ->
                 db,
                 owner,
                 amount=refund,
-                reason="frog_contest_refund",
+                reason="miogames_contest_refund",
                 note=f"Отмена «{partner.name}»: нет учтённого вклада (−возврат {refund} кр.)",
             )
         partner.status = "cancelled"
@@ -827,7 +827,7 @@ def settle_partner(db: Session, partner: FrogPartner, *, force: bool = False) ->
             db,
             user,
             amount=share,
-            reason="frog_partner_pool",
+            reason="miogames_partner_pool",
             note=f"Состязание «{partner.name}»: начисление +{share} кр.",
         )
         st.payout_credits = share
@@ -841,7 +841,7 @@ def settle_partner(db: Session, partner: FrogPartner, *, force: bool = False) ->
             db,
             owner,
             amount=remaining_refund,
-            reason="frog_contest_refund",
+            reason="miogames_contest_refund",
             note=f"Остаток фонда «{partner.name}» (+{remaining_refund} кр., в т.ч. несгораемая)",
         )
 
@@ -856,23 +856,23 @@ def settle_partner(db: Session, partner: FrogPartner, *, force: bool = False) ->
     db.commit()
     db.refresh(partner)
     try:
-        from app.services import frog_notify_service
+        from app.services import miogames_notify_service
 
-        frog_notify_service.alert_settled(db, partner)
+        miogames_notify_service.alert_settled(db, partner)
     except Exception:
-        logger.exception("frog settle notify failed partner_id=%s", partner.id)
+        logger.exception("settle notify failed partner_id=%s", partner.id)
     return partner
 
 
-def _pay_owner_referrer(db: Session, partner: FrogPartner, payout_total: int) -> int:
+def _pay_owner_referrer(db: Session, partner: MiogamesPartner, payout_total: int) -> int:
     """5% of settled pool to whoever invited the partner owner (additive bonus)."""
     if payout_total <= 0 or PARTNER_REFERRAL_PERCENT <= 0:
         return 0
     if int(getattr(partner, "referral_bonus_credits", 0) or 0) > 0:
         return int(partner.referral_bonus_credits)
-    from app.models.frog import FrogScore
+    from app.models.miogames import MiogamesScore
 
-    owner_score = db.scalar(select(FrogScore).where(FrogScore.user_id == partner.owner_user_id))
+    owner_score = db.scalar(select(MiogamesScore).where(MiogamesScore.user_id == partner.owner_user_id))
     if owner_score is None or not owner_score.referred_by_user_id:
         return 0
     referrer_id = int(owner_score.referred_by_user_id)
@@ -888,14 +888,14 @@ def _pay_owner_referrer(db: Session, partner: FrogPartner, payout_total: int) ->
         db,
         referrer,
         amount=bonus,
-        reason="frog_partner_referral",
+        reason="miogames_partner_referral",
         note=(
             f"Реферал партнёра «{partner.name}»: +{bonus} кр. "
             f"({PARTNER_REFERRAL_PERCENT}% от пула {payout_total})"
         ),
     )
     try:
-        from app.services import frog_notify_service
+        from app.services import miogames_notify_service
 
         owner = db.get(User, partner.owner_user_id)
         friend = (
@@ -903,7 +903,7 @@ def _pay_owner_referrer(db: Session, partner: FrogPartner, payout_total: int) ->
             if owner is not None
             else f"Игрок {partner.owner_user_id}"
         )
-        frog_notify_service.alert_referral_bonus(
+        miogames_notify_service.alert_referral_bonus(
             db,
             referrer_user_id=referrer_id,
             bonus_credits=bonus,
@@ -916,7 +916,7 @@ def _pay_owner_referrer(db: Session, partner: FrogPartner, payout_total: int) ->
     return bonus
 
 
-def tick_partner(db: Session, partner: FrogPartner, now: datetime | None = None) -> FrogPartner:
+def tick_partner(db: Session, partner: MiogamesPartner, now: datetime | None = None) -> MiogamesPartner:
     now = now or _utcnow()
     if partner.status != "active":
         return partner
@@ -946,16 +946,16 @@ def tick_partner(db: Session, partner: FrogPartner, now: datetime | None = None)
     return partner
 
 
-def _upsert_stat(db: Session, partner_id: int, user_id: int, hold_delta_ms: int) -> FrogPartnerStat:
+def _upsert_stat(db: Session, partner_id: int, user_id: int, hold_delta_ms: int) -> MiogamesPartnerStat:
     """Accumulate hold only. Does not mark entered (that requires enter_partner)."""
     row = db.scalar(
-        select(FrogPartnerStat).where(
-            FrogPartnerStat.partner_id == partner_id,
-            FrogPartnerStat.user_id == user_id,
+        select(MiogamesPartnerStat).where(
+            MiogamesPartnerStat.partner_id == partner_id,
+            MiogamesPartnerStat.user_id == user_id,
         )
     )
     if row is None:
-        row = FrogPartnerStat(partner_id=partner_id, user_id=user_id, hold_ms=0, entered=0)
+        row = MiogamesPartnerStat(partner_id=partner_id, user_id=user_id, hold_ms=0, entered=0)
         db.add(row)
         db.commit()
         db.refresh(row)
@@ -967,7 +967,7 @@ def _upsert_stat(db: Session, partner_id: int, user_id: int, hold_delta_ms: int)
     return row
 
 
-def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_key: str | None) -> FrogPartnerLiveOut:
+def get_live(db: Session, partner: MiogamesPartner, *, user: User | None, session_key: str | None) -> MiogamesPartnerLiveOut:
     now = _utcnow()
     if user is not None and needs_avatar_refresh(user):
         try:
@@ -981,9 +981,9 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
     user_ids = [p.user_id for p in pressers_rows if p.user_id]
     if user_ids:
         for st in db.scalars(
-            select(FrogPartnerStat).where(
-                FrogPartnerStat.partner_id == partner.id,
-                FrogPartnerStat.user_id.in_(user_ids),
+            select(MiogamesPartnerStat).where(
+                MiogamesPartnerStat.partner_id == partner.id,
+                MiogamesPartnerStat.user_id.in_(user_ids),
             )
         ).all():
             hold_by_user[int(st.user_id)] = int(st.hold_ms)
@@ -995,9 +995,9 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
     if partner.status == "active":
         eligible = list(
             db.scalars(
-                select(FrogPartnerStat).where(
-                    FrogPartnerStat.partner_id == partner.id,
-                    FrogPartnerStat.hold_ms > 0,
+                select(MiogamesPartnerStat).where(
+                    MiogamesPartnerStat.partner_id == partner.id,
+                    MiogamesPartnerStat.hold_ms > 0,
                 )
             ).all()
         )
@@ -1008,7 +1008,7 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
                 share_by_user[int(st.user_id)] = float(share)
 
     pressers = [
-        FrogPresserOut(
+        MiogamesPresserOut(
             session_key=p.session_key,
             user_id=p.user_id,
             display_name=p.display_name or "Гость",
@@ -1028,12 +1028,12 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
 
     participant_stats = list(
         db.scalars(
-            select(FrogPartnerStat)
+            select(MiogamesPartnerStat)
             .where(
-                FrogPartnerStat.partner_id == partner.id,
-                or_(FrogPartnerStat.entered == 1, FrogPartnerStat.hold_ms > 0),
+                MiogamesPartnerStat.partner_id == partner.id,
+                or_(MiogamesPartnerStat.entered == 1, MiogamesPartnerStat.hold_ms > 0),
             )
-            .order_by(FrogPartnerStat.hold_ms.desc(), FrogPartnerStat.user_id.asc())
+            .order_by(MiogamesPartnerStat.hold_ms.desc(), MiogamesPartnerStat.user_id.asc())
         ).all()
     )
 
@@ -1041,9 +1041,9 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
     my_entered = False
     if user is not None:
         st = db.scalar(
-            select(FrogPartnerStat).where(
-                FrogPartnerStat.partner_id == partner.id,
-                FrogPartnerStat.user_id == user.id,
+            select(MiogamesPartnerStat).where(
+                MiogamesPartnerStat.partner_id == partner.id,
+                MiogamesPartnerStat.user_id == user.id,
             )
         )
         if st is not None:
@@ -1053,7 +1053,7 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
             my_entered = True
             # Owner is always a participant for the roster (even before first press).
             if st is None:
-                st = FrogPartnerStat(
+                st = MiogamesPartnerStat(
                     partner_id=partner.id, user_id=user.id, hold_ms=0, entered=1
                 )
                 db.add(st)
@@ -1069,7 +1069,7 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
                     participant_stats = [st] + participant_stats
 
     participants_count = len(participant_stats)
-    participants: list[FrogParticipantOut] = []
+    participants: list[MiogamesParticipantOut] = []
     if participant_stats:
         part_users = {
             int(u.id): u
@@ -1086,7 +1086,7 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
                 continue
             name = (u.display_name or u.email or f"Игрок {u.id}").strip()[:80] or f"Игрок {u.id}"
             participants.append(
-                FrogParticipantOut(
+                MiogamesParticipantOut(
                     user_id=int(u.id),
                     display_name=name,
                     photo_url=public_avatar_url(u),
@@ -1098,7 +1098,7 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
     if user is not None and my_entered and not any(p.user_id == int(user.id) for p in participants):
         name = (user.display_name or user.email or f"Игрок {user.id}").strip()[:80] or f"Игрок {user.id}"
         participants = [
-            FrogParticipantOut(
+            MiogamesParticipantOut(
                 user_id=int(user.id),
                 display_name=name,
                 photo_url=public_avatar_url(user),
@@ -1112,8 +1112,8 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
     contribution_pct: float | None = None
     total_hold = int(
         db.scalar(
-            select(func.coalesce(func.sum(FrogPartnerStat.hold_ms), 0)).where(
-                FrogPartnerStat.partner_id == partner.id
+            select(func.coalesce(func.sum(MiogamesPartnerStat.hold_ms), 0)).where(
+                MiogamesPartnerStat.partner_id == partner.id
             )
         )
         or 0
@@ -1122,8 +1122,8 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
     if partner.status == "settled":
         total_estimated_share = float(
             db.scalar(
-                select(func.coalesce(func.sum(FrogPartnerStat.payout_credits), 0)).where(
-                    FrogPartnerStat.partner_id == partner.id
+                select(func.coalesce(func.sum(MiogamesPartnerStat.payout_credits), 0)).where(
+                    MiogamesPartnerStat.partner_id == partner.id
                 )
             )
             or 0
@@ -1137,16 +1137,16 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
     if user is not None and my_hold > 0 and total_hold > 0:
         contribution_pct = round(100.0 * my_hold / total_hold, 1)
 
-    payouts: list[FrogPartnerPayoutOut] = []
+    payouts: list[MiogamesPartnerPayoutOut] = []
     if partner.status == "settled":
         paid_stats = list(
             db.scalars(
-                select(FrogPartnerStat)
+                select(MiogamesPartnerStat)
                 .where(
-                    FrogPartnerStat.partner_id == partner.id,
-                    FrogPartnerStat.payout_credits > 0,
+                    MiogamesPartnerStat.partner_id == partner.id,
+                    MiogamesPartnerStat.payout_credits > 0,
                 )
-                .order_by(FrogPartnerStat.payout_credits.desc(), FrogPartnerStat.user_id.asc())
+                .order_by(MiogamesPartnerStat.payout_credits.desc(), MiogamesPartnerStat.user_id.asc())
             ).all()
         )
         if paid_stats:
@@ -1164,7 +1164,7 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
                     else f"Игрок {st.user_id}"
                 )
                 payouts.append(
-                    FrogPartnerPayoutOut(
+                    MiogamesPartnerPayoutOut(
                         user_id=int(st.user_id),
                         display_name=name or f"Игрок {st.user_id}",
                         payout_credits=int(st.payout_credits),
@@ -1172,7 +1172,7 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
                     )
                 )
 
-    out = FrogPartnerLiveOut(
+    out = MiogamesPartnerLiveOut(
         partner=partner_to_out(partner),
         pool_value=round(float(partner.pool_value or 0), 1),
         pool_size=partner.pool_size,
@@ -1203,29 +1203,29 @@ def get_live(db: Session, partner: FrogPartner, *, user: User | None, session_ke
     )
 
     if user is not None:
-        from app.services import frog_notify_service
+        from app.services import miogames_notify_service
 
-        st_notify = frog_notify_service.notify_status(db, partner, user)
+        st_notify = miogames_notify_service.notify_status(db, partner, user)
         out.notify_enabled = st_notify.enabled
         out.sos_available_in_sec = st_notify.sos_available_in_sec
     return out
 
 
-def leave_partner(db: Session, partner: FrogPartner, user: User) -> FrogPartnerEnterOut:
+def leave_partner(db: Session, partner: MiogamesPartner, user: User) -> MiogamesPartnerEnterOut:
     """Leave roster: keep hold history for settle, clear entered so pulse stops accruing."""
     if partner.status != "active":
         raise HTTPException(status_code=400, detail="Состязание уже завершено")
     st = db.scalar(
-        select(FrogPartnerStat).where(
-            FrogPartnerStat.partner_id == partner.id,
-            FrogPartnerStat.user_id == user.id,
+        select(MiogamesPartnerStat).where(
+            MiogamesPartnerStat.partner_id == partner.id,
+            MiogamesPartnerStat.user_id == user.id,
         )
     )
     if st is not None and bool(getattr(st, "entered", 0)):
         st.entered = 0
         db.add(st)
         db.commit()
-    return FrogPartnerEnterOut(
+    return MiogamesPartnerEnterOut(
         entered=False,
         entry_fee=int(getattr(partner, "entry_fee", 0) or 0),
         charged=0,
@@ -1234,7 +1234,7 @@ def leave_partner(db: Session, partner: FrogPartner, user: User) -> FrogPartnerE
     )
 
 
-def enter_partner(db: Session, partner: FrogPartner, user: User) -> FrogPartnerEnterOut:
+def enter_partner(db: Session, partner: MiogamesPartner, user: User) -> MiogamesPartnerEnterOut:
     if partner.status != "active":
         raise HTTPException(status_code=400, detail="Состязание уже завершено")
 
@@ -1242,13 +1242,13 @@ def enter_partner(db: Session, partner: FrogPartner, user: User) -> FrogPartnerE
     is_owner = int(partner.owner_user_id) == int(user.id)
 
     st = db.scalar(
-        select(FrogPartnerStat).where(
-            FrogPartnerStat.partner_id == partner.id,
-            FrogPartnerStat.user_id == user.id,
+        select(MiogamesPartnerStat).where(
+            MiogamesPartnerStat.partner_id == partner.id,
+            MiogamesPartnerStat.user_id == user.id,
         )
     )
     if st is None:
-        st = FrogPartnerStat(partner_id=partner.id, user_id=user.id, hold_ms=0, entered=0)
+        st = MiogamesPartnerStat(partner_id=partner.id, user_id=user.id, hold_ms=0, entered=0)
         db.add(st)
         db.flush()
 
@@ -1256,7 +1256,7 @@ def enter_partner(db: Session, partner: FrogPartner, user: User) -> FrogPartnerE
         st.entered = 1
         db.add(st)
         db.commit()
-        return FrogPartnerEnterOut(
+        return MiogamesPartnerEnterOut(
             entered=True,
             entry_fee=fee,
             charged=0,
@@ -1269,10 +1269,10 @@ def enter_partner(db: Session, partner: FrogPartner, user: User) -> FrogPartnerE
         entered_n = int(
             db.scalar(
                 select(func.count())
-                .select_from(FrogPartnerStat)
+                .select_from(MiogamesPartnerStat)
                 .where(
-                    FrogPartnerStat.partner_id == partner.id,
-                    FrogPartnerStat.entered == 1,
+                    MiogamesPartnerStat.partner_id == partner.id,
+                    MiogamesPartnerStat.entered == 1,
                 )
             )
             or 0
@@ -1287,7 +1287,7 @@ def enter_partner(db: Session, partner: FrogPartner, user: User) -> FrogPartnerE
             db,
             user,
             amount=fee,
-            reason="frog_contest_entry",
+            reason="miogames_contest_entry",
             note=f"Вход в состязание «{partner.name}» (−{fee})",
         )
         charged = fee
@@ -1303,24 +1303,24 @@ def enter_partner(db: Session, partner: FrogPartner, user: User) -> FrogPartnerE
 
     if first_enter:
         try:
-            from app.services import frog_notify_service
-            from app.models.frog import FrogScore
+            from app.services import miogames_notify_service
+            from app.models.miogames import MiogamesScore
 
-            frog_notify_service.alert_campaign_start_for_user(db, partner, user)
-            score = db.scalar(select(FrogScore).where(FrogScore.user_id == user.id))
+            miogames_notify_service.alert_campaign_start_for_user(db, partner, user)
+            score = db.scalar(select(MiogamesScore).where(MiogamesScore.user_id == user.id))
             if score is not None and score.referred_by_user_id:
                 prior = db.scalar(
                     select(func.count())
-                    .select_from(FrogPartnerStat)
+                    .select_from(MiogamesPartnerStat)
                     .where(
-                        FrogPartnerStat.user_id == user.id,
-                        FrogPartnerStat.entered == 1,
-                        FrogPartnerStat.partner_id != partner.id,
+                        MiogamesPartnerStat.user_id == user.id,
+                        MiogamesPartnerStat.entered == 1,
+                        MiogamesPartnerStat.partner_id != partner.id,
                     )
                 )
                 if int(prior or 0) == 0:
                     friend = (user.display_name or user.email or f"Игрок {user.id}").strip()[:80]
-                    frog_notify_service.alert_referral_friend_joined(
+                    miogames_notify_service.alert_referral_friend_joined(
                         db,
                         referrer_user_id=int(score.referred_by_user_id),
                         friend_name=friend,
@@ -1328,9 +1328,9 @@ def enter_partner(db: Session, partner: FrogPartner, user: User) -> FrogPartnerE
                         partner=partner,
                     )
         except Exception:
-            logger.exception("frog enter notify failed partner_id=%s", partner.id)
+            logger.exception("enter notify failed partner_id=%s", partner.id)
 
-    return FrogPartnerEnterOut(
+    return MiogamesPartnerEnterOut(
         entered=True,
         entry_fee=fee,
         charged=charged,
@@ -1341,11 +1341,11 @@ def enter_partner(db: Session, partner: FrogPartner, user: User) -> FrogPartnerE
 
 def pulse(
     db: Session,
-    partner: FrogPartner,
-    payload: FrogPulseIn,
+    partner: MiogamesPartner,
+    payload: MiogamesPulseIn,
     *,
     user: User | None,
-) -> FrogPartnerLiveOut:
+) -> MiogamesPartnerLiveOut:
     if partner.status != "active":
         return get_live(db, partner, user=user, session_key=payload.session_key)
 
@@ -1359,13 +1359,13 @@ def pulse(
         display = "Гость"
 
     row = db.scalar(
-        select(FrogPartnerPresence).where(
-            FrogPartnerPresence.partner_id == partner.id,
-            FrogPartnerPresence.session_key == session_key,
+        select(MiogamesPartnerPresence).where(
+            MiogamesPartnerPresence.partner_id == partner.id,
+            MiogamesPartnerPresence.session_key == session_key,
         )
     )
     if row is None:
-        row = FrogPartnerPresence(
+        row = MiogamesPartnerPresence(
             partner_id=partner.id,
             session_key=session_key,
             user_id=user.id if user else None,
@@ -1393,9 +1393,9 @@ def pulse(
     if user is not None and payload.pressing and payload.hold_delta_ms > 0:
         is_owner = int(partner.owner_user_id) == int(user.id)
         st = db.scalar(
-            select(FrogPartnerStat).where(
-                FrogPartnerStat.partner_id == partner.id,
-                FrogPartnerStat.user_id == user.id,
+            select(MiogamesPartnerStat).where(
+                MiogamesPartnerStat.partner_id == partner.id,
+                MiogamesPartnerStat.user_id == user.id,
             )
         )
         allowed = is_owner or (st is not None and bool(getattr(st, "entered", 0)))
@@ -1407,9 +1407,9 @@ def pulse(
             _drain_for_hold_seconds(db, partner, hold_ms / 1000.0)
             if is_owner and (st is None or not bool(getattr(st, "entered", 0))):
                 st2 = db.scalar(
-                    select(FrogPartnerStat).where(
-                        FrogPartnerStat.partner_id == partner.id,
-                        FrogPartnerStat.user_id == user.id,
+                    select(MiogamesPartnerStat).where(
+                        MiogamesPartnerStat.partner_id == partner.id,
+                        MiogamesPartnerStat.user_id == user.id,
                     )
                 )
                 if st2 is not None and not bool(getattr(st2, "entered", 0)):
@@ -1420,10 +1420,10 @@ def pulse(
     _cleanup_presence(db, partner.id, now)
     next_pressers = len(_active_pressers(db, partner.id, now))
     if payload.pressing and prev_pressers == 0 and next_pressers > 0:
-        from app.services import frog_notify_service
+        from app.services import miogames_notify_service
 
         try:
-            frog_notify_service.maybe_alert_press_started(
+            miogames_notify_service.maybe_alert_press_started(
                 db,
                 partner,
                 prev_pressers=prev_pressers,
@@ -1445,20 +1445,20 @@ def _liker_key(*, user: User | None, session_key: str | None) -> str | None:
 
 def _chat_out(
     db: Session,
-    rows: list[FrogPartnerChatMessage],
+    rows: list[MiogamesPartnerChatMessage],
     *,
     user: User | None,
     session_key: str | None,
-) -> list[FrogChatMessageOut]:
+) -> list[MiogamesChatMessageOut]:
     if not rows:
         return []
     ids = [int(m.id) for m in rows]
     counts = {
         int(mid): int(cnt)
         for mid, cnt in db.execute(
-            select(FrogPartnerChatLike.message_id, func.count())
-            .where(FrogPartnerChatLike.message_id.in_(ids))
-            .group_by(FrogPartnerChatLike.message_id)
+            select(MiogamesPartnerChatLike.message_id, func.count())
+            .where(MiogamesPartnerChatLike.message_id.in_(ids))
+            .group_by(MiogamesPartnerChatLike.message_id)
         ).all()
     }
     liked: set[int] = set()
@@ -1467,9 +1467,9 @@ def _chat_out(
         liked = {
             int(mid)
             for (mid,) in db.execute(
-                select(FrogPartnerChatLike.message_id).where(
-                    FrogPartnerChatLike.message_id.in_(ids),
-                    FrogPartnerChatLike.liker_key == me,
+                select(MiogamesPartnerChatLike.message_id).where(
+                    MiogamesPartnerChatLike.message_id.in_(ids),
+                    MiogamesPartnerChatLike.liker_key == me,
                 )
             ).all()
         }
@@ -1479,7 +1479,7 @@ def _chat_out(
         for u in db.scalars(select(User).where(User.id.in_(user_ids))).all():
             photo_by_user[int(u.id)] = public_avatar_url(u)
     return [
-        FrogChatMessageOut(
+        MiogamesChatMessageOut(
             id=m.id,
             user_id=m.user_id,
             display_name=m.display_name,
@@ -1495,23 +1495,23 @@ def _chat_out(
 
 def list_chat(
     db: Session,
-    partner: FrogPartner,
+    partner: MiogamesPartner,
     *,
     after_id: int = 0,
     limit: int = 50,
     user: User | None = None,
     session_key: str | None = None,
-) -> list[FrogChatMessageOut]:
+) -> list[MiogamesChatMessageOut]:
     limit = max(1, min(100, limit))
     if after_id > 0:
         rows = list(
             db.scalars(
-                select(FrogPartnerChatMessage)
+                select(MiogamesPartnerChatMessage)
                 .where(
-                    FrogPartnerChatMessage.partner_id == partner.id,
-                    FrogPartnerChatMessage.id > after_id,
+                    MiogamesPartnerChatMessage.partner_id == partner.id,
+                    MiogamesPartnerChatMessage.id > after_id,
                 )
-                .order_by(FrogPartnerChatMessage.id.asc())
+                .order_by(MiogamesPartnerChatMessage.id.asc())
                 .limit(limit)
             ).all()
         )
@@ -1520,9 +1520,9 @@ def list_chat(
             reversed(
                 list(
                     db.scalars(
-                        select(FrogPartnerChatMessage)
-                        .where(FrogPartnerChatMessage.partner_id == partner.id)
-                        .order_by(FrogPartnerChatMessage.id.desc())
+                        select(MiogamesPartnerChatMessage)
+                        .where(MiogamesPartnerChatMessage.partner_id == partner.id)
+                        .order_by(MiogamesPartnerChatMessage.id.desc())
                         .limit(limit)
                     ).all()
                 )
@@ -1533,11 +1533,11 @@ def list_chat(
 
 def post_chat(
     db: Session,
-    partner: FrogPartner,
-    payload: FrogChatPostIn,
+    partner: MiogamesPartner,
+    payload: MiogamesChatPostIn,
     *,
     user: User | None,
-) -> FrogChatMessageOut:
+) -> MiogamesChatMessageOut:
     text = " ".join((payload.text or "").split()).strip()[:MAX_CHAT_LEN]
     if not text:
         raise HTTPException(status_code=400, detail="Пустое сообщение")
@@ -1546,7 +1546,7 @@ def post_chat(
         display = (user.display_name or user.email or f"Игрок {user.id}").strip()[:80]
     if not display:
         display = "Гость"
-    msg = FrogPartnerChatMessage(
+    msg = MiogamesPartnerChatMessage(
         partner_id=partner.id,
         user_id=user.id if user else None,
         session_key=payload.session_key,
@@ -1561,16 +1561,16 @@ def post_chat(
 
 def toggle_chat_like(
     db: Session,
-    partner: FrogPartner,
+    partner: MiogamesPartner,
     message_id: int,
-    payload: FrogChatLikeIn,
+    payload: MiogamesChatLikeIn,
     *,
     user: User | None,
-) -> FrogChatMessageOut:
+) -> MiogamesChatMessageOut:
     msg = db.scalar(
-        select(FrogPartnerChatMessage).where(
-            FrogPartnerChatMessage.id == message_id,
-            FrogPartnerChatMessage.partner_id == partner.id,
+        select(MiogamesPartnerChatMessage).where(
+            MiogamesPartnerChatMessage.id == message_id,
+            MiogamesPartnerChatMessage.partner_id == partner.id,
         )
     )
     if msg is None:
@@ -1579,9 +1579,9 @@ def toggle_chat_like(
     if not me:
         raise HTTPException(status_code=400, detail="Нужна сессия или вход")
     existing = db.scalar(
-        select(FrogPartnerChatLike).where(
-            FrogPartnerChatLike.message_id == message_id,
-            FrogPartnerChatLike.liker_key == me,
+        select(MiogamesPartnerChatLike).where(
+            MiogamesPartnerChatLike.message_id == message_id,
+            MiogamesPartnerChatLike.liker_key == me,
         )
     )
     if existing is not None:
@@ -1589,7 +1589,7 @@ def toggle_chat_like(
         db.commit()
     else:
         db.add(
-            FrogPartnerChatLike(
+            MiogamesPartnerChatLike(
                 message_id=message_id,
                 liker_key=me,
                 user_id=user.id if user else None,

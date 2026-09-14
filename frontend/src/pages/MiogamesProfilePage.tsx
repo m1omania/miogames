@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getCredits, logout, type CreditsInfo } from "../api/client";
 import { type AuthUser } from "../lib/auth";
 import { UserAvatar } from "../components/UserAvatar";
-import { formatCreditsAmount } from "../lib/frog";
+import { formatCreditsAmount } from "../lib/miogames";
 
 export function MiogamesProfilePage({
   user,

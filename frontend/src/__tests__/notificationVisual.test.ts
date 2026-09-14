@@ -17,12 +17,12 @@ describe("resolveNotificationVisual", () => {
     ).toBe("up");
   });
 
-  it("maps frog notify kinds", () => {
-    expect(resolveNotificationVisual({ kind: "frog_sos", title: "Нужна помощь" }).label).toBe(
-      "Лягушка",
+  it("maps miogames notify kinds", () => {
+    expect(resolveNotificationVisual({ kind: "miogames_sos", title: "Нужна помощь" }).label).toBe(
+      "Игра",
     );
     expect(
-      resolveNotificationVisual({ kind: "frog_guaranteed", title: "Несгораемая" }).tone,
+      resolveNotificationVisual({ kind: "miogames_guaranteed", title: "Несгораемая" }).tone,
     ).toBe("system");
   });
 });

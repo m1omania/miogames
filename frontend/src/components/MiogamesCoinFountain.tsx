@@ -1,7 +1,7 @@
 import { useRef, type RefObject } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { createFrogCoinParticle } from "./frogCoinParticle";
+import { createFrogCoinParticle } from "./miogamesCoinParticle";
 
 gsap.registerPlugin(useGSAP);
 
@@ -34,7 +34,7 @@ function normInRoot(
  * Coins spawn under the finger in the press zone and fly into the personal score chip.
  * Mount only while pressing — unmount clears everything instantly.
  */
-export function FrogCoinFountain({
+export function MiogamesCoinFountain({
   sourceRef,
   targetRef,
   sceneRef,
@@ -143,7 +143,7 @@ export function FrogCoinFountain({
         const endX = T.x + px * tipJitter * 0.3;
         const endY = T.y + py * tipJitter * 0.3;
 
-        const node = createFrogCoinParticle({ coinSrc, coinEmoji }, "frog-coin-fountain-coin");
+        const node = createFrogCoinParticle({ coinSrc, coinEmoji }, "miogames-coin-fountain-coin");
         root.appendChild(node);
 
         const size = gsap.utils.random(16, 28);
@@ -206,12 +206,12 @@ export function FrogCoinFountain({
         aliveRef.current = false;
         window.clearInterval(id);
         window.clearInterval(syncId);
-        gsap.killTweensOf(root.querySelectorAll(".frog-coin-fountain-coin"));
+        gsap.killTweensOf(root.querySelectorAll(".miogames-coin-fountain-coin"));
         root.replaceChildren();
       };
     },
     { scope: rootRef, dependencies: [coinSrc, coinEmoji] },
   );
 
-  return <div ref={rootRef} className="frog-coin-fountain" aria-hidden />;
+  return <div ref={rootRef} className="miogames-coin-fountain" aria-hidden />;
 }

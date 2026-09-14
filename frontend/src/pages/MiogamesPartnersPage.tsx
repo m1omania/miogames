@@ -1,25 +1,25 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   ApiError,
-  checkFrogPartnerSlug,
-  createFrogPartner,
+  checkMiogamesPartnerSlug,
+  createMiogamesPartner,
   getCredits,
-  uploadFrogPartnerLogo,
+  uploadMiogamesPartnerLogo,
 } from "../api/client";
-import { FrogContestTerms } from "../components/FrogContestTerms";
+import { MiogamesContestTerms } from "../components/MiogamesContestTerms";
 import type { AuthUser } from "../lib/auth";
 import { useAuthGate } from "../lib/authGate";
 import {
   DEFAULT_DRAIN_DENSITY,
-  FROG_GUARANTEED_FLOOR_ENABLED,
-  FROG_SQUEEZE_THEMES,
+  MIOGAMES_GUARANTEED_FLOOR_ENABLED,
+  MIOGAMES_SQUEEZE_THEMES,
   computeDrainMetrics,
   formatCreditsAmount,
   formatDrainDurationHours,
-  readFrogRef,
-  rememberFrogRef,
-  type FrogSqueezeTheme,
-} from "../lib/frog";
+  readMiogamesRef,
+  rememberMiogamesRef,
+  type SqueezeTheme,
+} from "../lib/miogames";
 import { lockDocumentScroll, resetMobileViewport } from "../lib/mobileViewport";
 import { slugifyContestName } from "../lib/slugify";
 
@@ -66,17 +66,17 @@ const ALL_STEPS = [
 ] as const;
 
 const STEPS = ALL_STEPS.filter(
-  (s) => FROG_GUARANTEED_FLOOR_ENABLED || s.id !== "guaranteed",
+  (s) => MIOGAMES_GUARANTEED_FLOOR_ENABLED || s.id !== "guaranteed",
 );
 
 type StepId = (typeof ALL_STEPS)[number]["id"];
 
-const THEME_LABEL: Record<FrogSqueezeTheme, string> = {
+const THEME_LABEL: Record<SqueezeTheme, string> = {
   frog: "Лягушка",
   whale: "Кит",
 };
 
-export function FrogPartnersPage({
+export function MiogamesPartnersPage({
   user,
   onBack,
   onOpen,
@@ -90,7 +90,7 @@ export function FrogPartnersPage({
     openAuth(reason?.trim() || "Войдите, чтобы создать состязание");
   };
   const [stepIndex, setStepIndex] = useState(0);
-  const [theme, setTheme] = useState<FrogSqueezeTheme>("frog");
+  const [theme, setTheme] = useState<SqueezeTheme>("frog");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -111,7 +111,7 @@ export function FrogPartnersPage({
   const slugPreview = useMemo(() => slugifyContestName(name), [name]);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const poolStepIndex = STEPS.findIndex((s) => s.id === "pool");
-  const effectiveGuaranteed = FROG_GUARANTEED_FLOOR_ENABLED
+  const effectiveGuaranteed = MIOGAMES_GUARANTEED_FLOOR_ENABLED
     ? Math.max(0, Math.min(poolSize, Math.floor(guaranteed)))
     : 0;
   const drainPreview = useMemo(
@@ -148,7 +148,7 @@ export function FrogPartnersPage({
   }, []);
 
   useEffect(() => {
-    rememberFrogRef(new URLSearchParams(window.location.search).get("ref"));
+    rememberMiogamesRef(new URLSearchParams(window.location.search).get("ref"));
   }, []);
 
   useEffect(() => {
@@ -191,7 +191,7 @@ export function FrogPartnersPage({
     let cancelled = false;
     setSlugChecking(true);
     const timer = window.setTimeout(() => {
-      void checkFrogPartnerSlug(trimmed)
+      void checkMiogamesPartnerSlug(trimmed)
         .then((res) => {
           if (cancelled) return;
           setSlugAvailable(res.available);
@@ -271,7 +271,7 @@ export function FrogPartnersPage({
     setSaving(true);
     setError(null);
     try {
-      let created = await createFrogPartner({
+      let created = await createMiogamesPartner({
         name: name.trim(),
         description: description.replace(/\r\n/g, "\n").trim(),
         theme,
@@ -279,10 +279,10 @@ export function FrogPartnersPage({
         guaranteed_amount: effectiveGuaranteed,
         entry_fee: Math.max(0, Math.min(100_000, Math.floor(entryFee) || 0)),
         duration_minutes: clampDurationHours(durationHours) * 60,
-        ref_code: readFrogRef(),
+        ref_code: readMiogamesRef(),
       });
       if (logoFile) {
-        created = await uploadFrogPartnerLogo(created.slug, logoFile);
+        created = await uploadMiogamesPartnerLogo(created.slug, logoFile);
       }
       resetMobileViewport();
       onOpen(created.slug);
@@ -296,30 +296,30 @@ export function FrogPartnersPage({
   const isLast = stepIndex === STEPS.length - 1;
 
   return (
-    <div className="frog-contest-modal-root" data-testid="frog-partners-page">
+    <div className="miogames-contest-modal-root" data-testid="miogames-partners-page">
       <button
         type="button"
-        className="frog-contest-modal-backdrop"
+        className="miogames-contest-modal-backdrop"
         aria-label="Закрыть"
         onClick={() => onBack?.()}
       />
       <div
-        className="frog-contest-modal"
+        className="miogames-contest-modal"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="frog-contest-modal-title"
+        aria-labelledby="miogames-contest-modal-title"
       >
-        <div className="frog-contest-modal-handle" aria-hidden />
-        <div className="frog-contest-modal-head">
-          <div className="frog-contest-modal-head-text">
-            <h1 id="frog-contest-modal-title">Создать состязание</h1>
-            <span className="frog-contest-modal-step">
+        <div className="miogames-contest-modal-handle" aria-hidden />
+        <div className="miogames-contest-modal-head">
+          <div className="miogames-contest-modal-head-text">
+            <h1 id="miogames-contest-modal-title">Создать состязание</h1>
+            <span className="miogames-contest-modal-step">
               {stepIndex + 1}/{STEPS.length}
             </span>
           </div>
           <button
             type="button"
-            className="frog-sheet-close"
+            className="miogames-sheet-close"
             aria-label="Закрыть"
             onClick={() => onBack?.()}
           >
@@ -328,17 +328,17 @@ export function FrogPartnersPage({
         </div>
 
         <div
-          className="frog-contest-progress"
+          className="miogames-contest-progress"
           role="progressbar"
           aria-valuemin={1}
           aria-valuemax={STEPS.length}
           aria-valuenow={stepIndex + 1}
           aria-label={`Шаг ${stepIndex + 1} из ${STEPS.length}: ${step.title}`}
         >
-          <div className="frog-contest-progress-track">
-            <div className="frog-contest-progress-fill" style={{ width: `${progressPct}%` }} />
+          <div className="miogames-contest-progress-track">
+            <div className="miogames-contest-progress-fill" style={{ width: `${progressPct}%` }} />
           </div>
-          <ol className="frog-contest-progress-steps">
+          <ol className="miogames-contest-progress-steps">
             {STEPS.map((s, i) => (
               <li
                 key={s.id}
@@ -346,16 +346,16 @@ export function FrogPartnersPage({
                   i < stepIndex ? "is-done" : i === stepIndex ? "is-current" : undefined
                 }
               >
-                <span className="frog-contest-progress-dot" aria-hidden />
-                <span className="frog-contest-progress-label">{s.title}</span>
+                <span className="miogames-contest-progress-dot" aria-hidden />
+                <span className="miogames-contest-progress-label">{s.title}</span>
               </li>
             ))}
           </ol>
         </div>
 
         {!user ? (
-          <div className="frog-contest-step">
-            <p className="frog-contest-lead">
+          <div className="miogames-contest-step">
+            <p className="miogames-contest-lead">
               Чтобы создать состязание, войдите в аккаунт.
             </p>
             <button type="button" className="primary-button" onClick={() => requestLogin()}>
@@ -364,7 +364,7 @@ export function FrogPartnersPage({
           </div>
         ) : (
           <form
-            className="frog-contest-step"
+            className="miogames-contest-step"
             onSubmit={(e) => {
               e.preventDefault();
               if (isLast) void onCreate(e);
@@ -373,15 +373,15 @@ export function FrogPartnersPage({
           >
             {step.id === "theme" ? (
               <>
-                <p className="frog-contest-lead">Кого будут нажимать?</p>
-                <div className="frog-contest-theme-grid" role="radiogroup" aria-label="Герой">
-                  {FROG_SQUEEZE_THEMES.map((opt) => (
+                <p className="miogames-contest-lead">Кого будут нажимать?</p>
+                <div className="miogames-contest-theme-grid" role="radiogroup" aria-label="Герой">
+                  {MIOGAMES_SQUEEZE_THEMES.map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       role="radio"
                       aria-checked={theme === opt.id}
-                      className={`frog-contest-theme-card${theme === opt.id ? " is-active" : ""}`}
+                      className={`miogames-contest-theme-card${theme === opt.id ? " is-active" : ""}`}
                       onClick={() => setTheme(opt.id)}
                     >
                       <img src={opt.preview} alt="" draggable={false} />
@@ -389,13 +389,13 @@ export function FrogPartnersPage({
                     </button>
                   ))}
                 </div>
-                <p className="frog-contest-hint">Механика одна и та же — отличается только герой.</p>
+                <p className="miogames-contest-hint">Механика одна и та же — отличается только герой.</p>
               </>
             ) : null}
 
             {step.id === "name" ? (
               <>
-                <p className="frog-contest-lead">Как назовём состязание?</p>
+                <p className="miogames-contest-lead">Как назовём состязание?</p>
                 <label>
                   Название
                   <input
@@ -409,18 +409,18 @@ export function FrogPartnersPage({
                   />
                 </label>
                 <p
-                  className={`frog-contest-hint frog-contest-slug${
+                  className={`miogames-contest-hint miogames-contest-slug${
                     slugAvailable === false ? " is-taken" : slugAvailable ? " is-free" : ""
                   }`}
                 >
                   Ссылка: <code>{origin}/{slugPreview}</code>
                   {name.trim().length >= 2 ? (
                     slugChecking ? (
-                      <span className="frog-contest-slug-status">Проверяем…</span>
+                      <span className="miogames-contest-slug-status">Проверяем…</span>
                     ) : slugAvailable === false ? (
-                      <span className="frog-contest-slug-status">Занято</span>
+                      <span className="miogames-contest-slug-status">Занято</span>
                     ) : slugAvailable ? (
-                      <span className="frog-contest-slug-status">Свободно</span>
+                      <span className="miogames-contest-slug-status">Свободно</span>
                     ) : null
                   ) : null}
                 </p>
@@ -429,7 +429,7 @@ export function FrogPartnersPage({
 
             {step.id === "description" ? (
               <>
-                <p className="frog-contest-lead">Коротко расскажите, о чём состязание</p>
+                <p className="miogames-contest-lead">Коротко расскажите, о чём состязание</p>
                 <label>
                   Описание
                   <textarea
@@ -441,11 +441,11 @@ export function FrogPartnersPage({
                     placeholder={"@miogames_bot — канал / описание состязания"}
                   />
                 </label>
-                <p className="frog-contest-hint">
+                <p className="miogames-contest-hint">
                   Можно пропустить. Ссылки и @username станут кликабельными. Условия игры
                   подставятся автоматически.
                 </p>
-                <FrogContestTerms
+                <MiogamesContestTerms
                   entryFee={entryFee}
                   poolSize={poolSize}
                   guaranteed={effectiveGuaranteed}
@@ -457,14 +457,14 @@ export function FrogPartnersPage({
 
             {step.id === "logo" ? (
               <>
-                <p className="frog-contest-lead">Добавьте лого или аватар</p>
-                <label className="frog-partner-logo-field">
+                <p className="miogames-contest-lead">Добавьте лого или аватар</p>
+                <label className="miogames-partner-logo-field">
                   Логотип
-                  <div className="frog-partner-logo-row">
+                  <div className="miogames-partner-logo-row">
                     {logoPreview ? (
-                      <img className="frog-partner-logo-preview" src={logoPreview} alt="" />
+                      <img className="miogames-partner-logo-preview" src={logoPreview} alt="" />
                     ) : (
-                      <span className="frog-partner-logo-placeholder" aria-hidden>
+                      <span className="miogames-partner-logo-placeholder" aria-hidden>
                         —
                       </span>
                     )}
@@ -475,13 +475,13 @@ export function FrogPartnersPage({
                     />
                   </div>
                 </label>
-                <p className="frog-contest-hint">Необязательно — можно пропустить.</p>
+                <p className="miogames-contest-hint">Необязательно — можно пропустить.</p>
               </>
             ) : null}
 
             {step.id === "pool" ? (
               <>
-                <p className="frog-contest-lead">Сколько кредитов положить в пул?</p>
+                <p className="miogames-contest-lead">Сколько кредитов положить в пул?</p>
                 <label>
                   Сумма с кошелька
                   <input
@@ -495,7 +495,7 @@ export function FrogPartnersPage({
                     required
                   />
                 </label>
-                <p className="frog-contest-hint">
+                <p className="miogames-contest-hint">
                   Минимум {MIN_POOL} кр.
                   {walletBalance != null ? ` · На балансе: ${walletBalance} кр.` : ""}
                 </p>
@@ -504,20 +504,20 @@ export function FrogPartnersPage({
 
             {step.id === "guaranteed" ? (
               <>
-                <p className="frog-contest-lead">
+                <p className="miogames-contest-lead">
                   Несгораемая сумма — часть общего бонусного фонда (не сверху).
                   На экране: «Общий фонд: F. Из них G — несгораемая часть».
                 </p>
                 <label>
                   Несгораемые кредиты
                   <div
-                    className="frog-contest-stepper"
+                    className="miogames-contest-stepper"
                     role="group"
                     aria-label="Несгораемые кредиты"
                   >
                     <button
                       type="button"
-                      className="frog-contest-stepper-btn"
+                      className="miogames-contest-stepper-btn"
                       aria-label="Уменьшить"
                       disabled={guaranteed <= 0}
                       onClick={() => setGuaranteed((v) => Math.max(0, v - 1))}
@@ -544,7 +544,7 @@ export function FrogPartnersPage({
                     />
                     <button
                       type="button"
-                      className="frog-contest-stepper-btn"
+                      className="miogames-contest-stepper-btn"
                       aria-label="Увеличить"
                       disabled={guaranteed >= poolSize}
                       onClick={() =>
@@ -555,7 +555,7 @@ export function FrogPartnersPage({
                     </button>
                   </div>
                 </label>
-                <p className="frog-contest-hint">
+                <p className="miogames-contest-hint">
                   От 0 до {poolSize}. Можно оставить 0.
                 </p>
               </>
@@ -563,10 +563,10 @@ export function FrogPartnersPage({
 
             {step.id === "entry" ? (
               <>
-                <p className="frog-contest-lead">
+                <p className="miogames-contest-lead">
                   Сколько стоит вход в игру для участников? 0 — бесплатно
                 </p>
-                <div className="frog-partner-pools" role="group" aria-label="Тип входа">
+                <div className="miogames-partner-pools" role="group" aria-label="Тип входа">
                   <label className={entryFee === 0 ? "is-active" : undefined}>
                     <input
                       type="radio"
@@ -599,7 +599,7 @@ export function FrogPartnersPage({
                     />
                   </label>
                 ) : null}
-                <p className="frog-contest-hint">
+                <p className="miogames-contest-hint">
                   Плата за вход идёт в общий счёт состязания. Создатель входит бесплатно.
                 </p>
               </>
@@ -607,10 +607,10 @@ export function FrogPartnersPage({
 
             {step.id === "duration" ? (
               <>
-                <p className="frog-contest-lead">Сколько длится состязание?</p>
+                <p className="miogames-contest-lead">Сколько длится состязание?</p>
                 <fieldset>
                   <legend>Срок</legend>
-                  <div className="frog-partner-pools frog-partner-pools--hours">
+                  <div className="miogames-partner-pools miogames-partner-pools--hours">
                     {DURATION_HOUR_PRESETS.map((hours) => (
                       <label
                         key={hours}
@@ -637,12 +637,12 @@ export function FrogPartnersPage({
                     onChange={(e) => setDurationHours(clampDurationHours(Number(e.target.value)))}
                   />
                 </label>
-                <p className="frog-contest-hint">
+                <p className="miogames-contest-hint">
                   От 1 часа до {MAX_DURATION_HOURS} ч ({Math.floor(MAX_DURATION_HOURS / 24)} дней).
                   Сейчас: <strong>{durationHoursLabel(durationHours)}</strong>.
                 </p>
-                <div className="frog-contest-calc" aria-label="Метрики темпа">
-                  <p className="frog-contest-lead">Оценка темпа выкачки</p>
+                <div className="miogames-contest-calc" aria-label="Метрики темпа">
+                  <p className="miogames-contest-lead">Оценка темпа выкачки</p>
                   <label>
                     Игроков жмут одновременно
                     <input
@@ -657,7 +657,7 @@ export function FrogPartnersPage({
                       }
                     />
                   </label>
-                  <div className="frog-contest-sim-chips" role="group" aria-label="Быстрый выбор">
+                  <div className="miogames-contest-sim-chips" role="group" aria-label="Быстрый выбор">
                     {[1, 3, 5, 10, 25, 50].map((n) => (
                       <button
                         key={n}
@@ -669,7 +669,7 @@ export function FrogPartnersPage({
                       </button>
                     ))}
                   </div>
-                  <ul className="frog-contest-summary">
+                  <ul className="miogames-contest-summary">
                     <li>
                       <span>Можно вынуть</span>
                       <strong>{formatCreditsAmount(drainPreview.pumpable)} кр.</strong>
@@ -709,8 +709,8 @@ export function FrogPartnersPage({
                       </strong>
                     </li>
                   </ul>
-                  <p className="frog-contest-lead frog-contest-lead--sub">Сколько людей → сколько времени</p>
-                  <ul className="frog-contest-summary frog-contest-summary--compact">
+                  <p className="miogames-contest-lead miogames-contest-lead--sub">Сколько людей → сколько времени</p>
+                  <ul className="miogames-contest-summary miogames-contest-summary--compact">
                     {drainScenarios.map((row) => (
                       <li
                         key={row.pressers}
@@ -721,13 +721,13 @@ export function FrogPartnersPage({
                       </li>
                     ))}
                   </ul>
-                  <p className="frog-contest-hint">
+                  <p className="miogames-contest-hint">
                     Один нон-стоп вынимает банк за ~{formatDrainDurationHours(drainPreview.holdHoursToEmpty)}{" "}
                     (это {Math.round(DEFAULT_DRAIN_DENSITY * 100)}% срока). N игроков — в N раз быстрее.
                     Делят общий вклад по времени жатия.
                   </p>
                 </div>
-                <ul className="frog-contest-summary">
+                <ul className="miogames-contest-summary">
                   <li>
                     <span>Герой</span>
                     <strong>{THEME_LABEL[theme]}</strong>
@@ -740,7 +740,7 @@ export function FrogPartnersPage({
                     <span>Пул</span>
                     <strong>{poolSize} кр.</strong>
                   </li>
-                  {FROG_GUARANTEED_FLOOR_ENABLED ? (
+                  {MIOGAMES_GUARANTEED_FLOOR_ENABLED ? (
                     <li>
                       <span>Несгораемые</span>
                       <strong>{effectiveGuaranteed} кр.</strong>
@@ -766,7 +766,7 @@ export function FrogPartnersPage({
 
             {error ? <p className="error-message">{error}</p> : null}
 
-            <div className="frog-contest-actions">
+            <div className="miogames-contest-actions">
               {stepIndex > 0 ? (
                 <button type="button" className="secondary-button" onClick={goBack}>
                   Назад

@@ -1,10 +1,10 @@
 /** Die-cut sticker PNG via canvas silhouette stamp (works for emoji, text, or both). */
 
 /** Keep in sync with `--sticker-paper-ratio` / `--sticker-rim-ratio` in styles.css */
-export const FROG_STICKER_PAPER_RATIO = 0.1;
-export const FROG_STICKER_OUTLINE_RATIO = 0.035;
+export const MIOGAMES_STICKER_PAPER_RATIO = 0.1;
+export const MIOGAMES_STICKER_OUTLINE_RATIO = 0.035;
 
-export type FrogStickerPaintOptions = {
+export type MiogamesStickerPaintOptions = {
   /** Outer colored outline (sticker tone). */
   outlineColor?: string;
   /** Fill color for text glyphs (emoji stay colorful). */
@@ -87,7 +87,7 @@ type Layout = {
 function measureLayout(
   emoji: string | null | undefined,
   text: string | null | undefined,
-  opts: FrogStickerPaintOptions,
+  opts: MiogamesStickerPaintOptions,
 ): Layout | null {
   const dpr = Math.max(2, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 2);
   const emojiSize = Math.round((opts.emojiSize ?? 52) * dpr);
@@ -245,7 +245,7 @@ function makeWhiteMask(layout: Layout, fillColor: string): HTMLCanvasElement {
 export function messageToStickerDataUrlSync(
   emoji: string | null | undefined,
   text: string | null | undefined,
-  opts: FrogStickerPaintOptions = {},
+  opts: MiogamesStickerPaintOptions = {},
 ): string {
   const outlineColor = opts.outlineColor?.trim() || "#ffb86b";
   const fillColor = opts.fillColor?.trim() || outlineColor;
@@ -295,7 +295,7 @@ export function messageToStickerDataUrlSync(
 export async function messageToStickerDataUrl(
   emoji: string | null | undefined,
   text: string | null | undefined,
-  opts: FrogStickerPaintOptions = {},
+  opts: MiogamesStickerPaintOptions = {},
 ): Promise<string> {
   if (typeof document !== "undefined" && document.fonts?.ready) {
     try {
@@ -322,8 +322,8 @@ export async function emojiToStickerDataUrl(
     outlineColor: opts.outlineColor,
     fillColor: opts.outlineColor,
     emojiSize: size * 0.55,
-    paperPx: size * (opts.paperRatio ?? FROG_STICKER_PAPER_RATIO),
-    outlinePx: size * (opts.outlineRatio ?? FROG_STICKER_OUTLINE_RATIO),
+    paperPx: size * (opts.paperRatio ?? MIOGAMES_STICKER_PAPER_RATIO),
+    outlinePx: size * (opts.outlineRatio ?? MIOGAMES_STICKER_OUTLINE_RATIO),
     paddingPx: size * 0.06,
   });
 }

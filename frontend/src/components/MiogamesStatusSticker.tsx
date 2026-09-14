@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { messageToStickerDataUrl } from "../lib/frogStickerEmoji";
+import { messageToStickerDataUrl } from "../lib/miogamesStickerEmoji";
 
 type Props = {
   emoji?: string | null;
@@ -72,7 +72,7 @@ function stickerFillForOutline(outline: string): string {
 }
 
 /** One die-cut sticker: emoji on first line, message text below — shared contour. */
-export function FrogStatusSticker({
+export function MiogamesStatusSticker({
   emoji,
   text,
   toneColor,
@@ -114,8 +114,8 @@ export function FrogStatusSticker({
         aria-label={label || text}
         style={{ ["--sticker-color" as string]: outline, ["--sticker-fill" as string]: fill }}
       >
-        {emoji ? <span className="frog-live-status-emoji">{emoji}</span> : null}
-        <span className="frog-live-status-text" data-text={text}>
+        {emoji ? <span className="miogames-live-status-emoji">{emoji}</span> : null}
+        <span className="miogames-live-status-text" data-text={text}>
           {text}
         </span>
       </span>

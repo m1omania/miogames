@@ -1,6 +1,6 @@
-import { formatCreditsAmount, formatCampaignDuration, frogEffectiveGuaranteed } from "../lib/frog";
+import { formatCreditsAmount, formatCampaignDuration, miogamesEffectiveGuaranteed } from "../lib/miogames";
 
-export type FrogContestTermsProps = {
+export type MiogamesContestTermsProps = {
   entryFee?: number | null;
   poolSize?: number | null;
   guaranteed?: number | null;
@@ -13,7 +13,7 @@ export type FrogContestTermsProps = {
 };
 
 /** Contest rules — drain_only G1: fund melts into contribution. */
-export function FrogContestTerms({
+export function MiogamesContestTerms({
   entryFee = 0,
   poolSize,
   guaranteed,
@@ -21,17 +21,17 @@ export function FrogContestTerms({
   durationLabel,
   className,
   title = "Правила бонусов",
-}: FrogContestTermsProps) {
+}: MiogamesContestTermsProps) {
   const fee = Math.max(0, Math.floor(entryFee ?? 0));
   const holdMs = Math.max(0, Math.floor(minHoldMs ?? 0));
   const holdLabel = holdMs > 0 ? formatCampaignDuration(holdMs) : null;
   const pool = poolSize != null && poolSize > 0 ? Math.floor(poolSize) : null;
-  const floorRaw = frogEffectiveGuaranteed(guaranteed);
+  const floorRaw = miogamesEffectiveGuaranteed(guaranteed);
   const floor = floorRaw > 0 ? floorRaw : null;
   const pumpable = pool != null ? Math.max(0, pool - (floor ?? 0)) : null;
 
   return (
-    <div className={["frog-contest-terms", className].filter(Boolean).join(" ")}>
+    <div className={["miogames-contest-terms", className].filter(Boolean).join(" ")}>
       <h3>{title}</h3>
       <ul>
         <li>

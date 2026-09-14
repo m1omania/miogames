@@ -4,7 +4,7 @@ import {
   formatCreditsExact,
   formatCreditsHeader,
   formatCreditsScore,
-} from "../lib/frog";
+} from "../lib/miogames";
 
 type Trend = "up" | "down" | "flat";
 type Mode = "bidirectional" | "upOnly";
@@ -111,18 +111,18 @@ function DigitReel({
   }, [animate, digit, offset]);
 
   if (!/^\d$/.test(digit)) {
-    return <span className="frog-odometer-sep">{digit}</span>;
+    return <span className="miogames-odometer-sep">{digit}</span>;
   }
 
   return (
-    <span className="frog-odometer-digit" aria-hidden>
+    <span className="miogames-odometer-digit" aria-hidden>
       <span
         ref={stripRef}
-        className={`frog-odometer-strip${animate ? " is-spinning" : ""}`}
+        className={`miogames-odometer-strip${animate ? " is-spinning" : ""}`}
         style={{ transform: `translate3d(0, ${-offset}em, 0)` }}
       >
         {REEL_CELLS.map((n, i) => (
-          <span key={i} className="frog-odometer-cell">
+          <span key={i} className="miogames-odometer-cell">
             {n}
           </span>
         ))}
@@ -134,7 +134,7 @@ function DigitReel({
 /**
  * Money counter: value tween + mechanical digit reel (Telegram-safe em transforms).
  */
-export function FrogMoneyOdometer({
+export function MiogamesMoneyOdometer({
   value,
   trend,
   suffix = "кр.",
@@ -237,13 +237,13 @@ export function FrogMoneyOdometer({
 
   return (
     <strong
-      className={`frog-tug-amount frog-odometer is-${visualTrend}${
-        format === "header" ? " frog-odometer--header" : ""
-      }${format === "score" ? " frog-odometer--score" : ""}${className ? ` ${className}` : ""}`}
+      className={`miogames-tug-amount miogames-odometer is-${visualTrend}${
+        format === "header" ? " miogames-odometer--header" : ""
+      }${format === "score" ? " miogames-odometer--score" : ""}${className ? ` ${className}` : ""}`}
       aria-label={label}
     >
-      {sign ? <span className="frog-odometer-sign">{sign}</span> : null}
-      <span className="frog-odometer-track">
+      {sign ? <span className="miogames-odometer-sign">{sign}</span> : null}
+      <span className="miogames-odometer-track">
         {chars.map((ch, i) =>
           /^\d$/.test(ch) ? (
             <DigitReel
@@ -253,14 +253,14 @@ export function FrogMoneyOdometer({
               instant={instant || (mode === "upOnly" && direction <= 0)}
             />
           ) : (
-            <span key={`c${i}`} className="frog-odometer-sep">
+            <span key={`c${i}`} className="miogames-odometer-sep">
               {ch}
             </span>
           ),
         )}
       </span>
       {suffix ? (
-        <span className="frog-odometer-suffix">
+        <span className="miogames-odometer-suffix">
           {"\u00a0"}
           {suffix}
         </span>
