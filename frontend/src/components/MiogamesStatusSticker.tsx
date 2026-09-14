@@ -1,6 +1,3 @@
-import { useEffect, useState } from "react";
-import { messageToStickerDataUrl } from "../lib/miogamesStickerEmoji";
-
 type Props = {
   emoji?: string | null;
   text: string;
@@ -16,35 +13,6 @@ type Props = {
    * (≈14px emoji + ≈13px label).
    */
   timer?: boolean;
-};
-
-const SIZE = {
-  default: {
-    emojiSize: 30,
-    textSize: 15,
-    paperPx: 6,
-    outlinePx: 2,
-    paddingPx: 3,
-    maxTextWidth: 210,
-  },
-  compact: {
-    emojiSize: 22,
-    textSize: 12,
-    paperPx: 4.5,
-    outlinePx: 1.5,
-    paddingPx: 2.5,
-    maxTextWidth: 180,
-  },
-  /** Horizontal tug-board timer: emoji + full duration words. */
-  timer: {
-    emojiSize: 15,
-    textSize: 12,
-    paperPx: 3.5,
-    outlinePx: 1.25,
-    paddingPx: 2,
-    maxTextWidth: 168,
-    layout: "row" as const,
-  },
 };
 
 const STICKER_TEXT_DARK = "#1a1a1a";
@@ -71,7 +39,10 @@ function stickerFillForOutline(outline: string): string {
   return luminance > 0.72 ? STICKER_TEXT_DARK : outline;
 }
 
-/** One die-cut sticker: emoji on first line, message text below — shared contour. */
+/**
+ * Die-cut sticker via CSS (vector text + emoji) — no canvas/PNG rasterization.
+ * Keeps edges sharp at any DPR / scale.
+ */
 export function MiogamesStatusSticker({
   emoji,
   text,
@@ -81,53 +52,41 @@ export function MiogamesStatusSticker({
   compact,
   timer,
 }: Props) {
-  const [src, setSrc] = useState<string | null>(null);
   const outline = toneColor || "#ffffff";
   const fill = stickerFillForOutline(outline);
-  const paint = timer ? SIZE.timer : compact ? SIZE.compact : SIZE.default;
+  const glyph = emoji?.trim() || "";
+  const body = text?.trim() || "";
+  if (!body && !glyph) return null;
 
-  useEffect(() => {
-    let cancelled = false;
-    const body = text?.trim() || "";
-    const glyph = emoji?.trim() || "";
-    if (!body && !glyph) {
-      setSrc(null);
-      return;
-    }
-    void messageToStickerDataUrl(glyph || null, body || null, {
-      outlineColor: outline,
-      fillColor: fill,
-      ...paint,
-    }).then((url) => {
-      if (!cancelled) setSrc(url || null);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [emoji, text, outline, fill, timer, compact, paint]);
-
-  if (!src) {
-    return (
-      <span
-        className={className}
-        role="img"
-        aria-label={label || text}
-        style={{ ["--sticker-color" as string]: outline, ["--sticker-fill" as string]: fill }}
-      >
-        {emoji ? <span className="miogames-live-status-emoji">{emoji}</span> : null}
-        <span className="miogames-live-status-text" data-text={text}>
-          {text}
-        </span>
-      </span>
-    );
-  }
+  const classes = [
+    "miogames-css-sticker",
+    compact ? "is-compact" : "",
+    timer ? "is-timer" : "",
+    className || "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <img
-      className={className}
-      src={src}
-      alt={label || text}
-      draggable={false}
-    />
+    <span
+      className={classes}
+      role="img"
+      aria-label={label || body || glyph}
+      style={{
+        ["--sticker-color" as string]: outline,
+        ["--sticker-fill" as string]: fill,
+      }}
+    >
+      {glyph ? (
+        <span className="miogames-live-status-emoji" aria-hidden>
+          {glyph}
+        </span>
+      ) : null}
+      {body ? (
+        <span className="miogames-live-status-text" data-text={body}>
+          {body}
+        </span>
+      ) : null}
+    </span>
   );
 }

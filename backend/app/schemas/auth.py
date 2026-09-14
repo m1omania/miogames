@@ -41,6 +41,10 @@ class UserOut(BaseModel):
     email_notify_enabled: bool = False
     public_profile_enabled: bool = True
     telegram_photo_url: str | None = None
+    has_password: bool = False
+    has_real_email: bool = False
+    telegram_linked: bool = False
+    telegram_username: str | None = None
     created_at: datetime
 
     model_config = {"from_attributes": True}
@@ -52,6 +56,22 @@ class NotificationSettingsIn(BaseModel):
 
 class ProfileSettingsIn(BaseModel):
     public_profile_enabled: bool
+
+
+class LinkEmailIn(BaseModel):
+    email: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=6, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def strip_email(cls, value: str) -> str:
+        return value.strip()
+
+
+class LinkEmailOut(BaseModel):
+    user: UserOut
+    token: str | None = None
+    merged: bool = False
 
 
 class AuthOut(BaseModel):

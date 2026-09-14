@@ -11,6 +11,7 @@ from app.schemas.miogames import (
     MiogamesGiftOut,
     MiogamesLeaderboardOut,
     MiogamesLiveOut,
+    MiogamesMyGamesOut,
     MiogamesPartnerCreateIn,
     MiogamesPartnerEnterOut,
     MiogamesPartnerLiveOut,
@@ -57,6 +58,14 @@ def get_my_miogames_score(
     user: User = Depends(get_current_user),
 ) -> MiogamesScoreOut:
     return miogames_service.get_my_score(db, user)
+
+
+@router.get("/api/miogames/my-games", response_model=MiogamesMyGamesOut)
+def get_my_miogames_games(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> MiogamesMyGamesOut:
+    return miogames_partner_service.list_my_games(db, user)
 
 
 @router.post("/api/miogames/sync", response_model=MiogamesScoreOut)

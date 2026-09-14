@@ -82,7 +82,7 @@ app.mount(
 )
 
 
-@app.get("/{full_path:path}")
+@app.api_route("/{full_path:path}", methods=["GET", "HEAD"])
 async def spa_fallback(full_path: str):
     if STATIC_DIR.is_dir():
         candidate = STATIC_DIR / full_path

@@ -75,9 +75,18 @@ def heal_cached_avatar_url(db: Session, user: User) -> User:
 def user_out(user: User):
     """UserOut with a durable avatar URL (never ephemeral Telegram CDN)."""
     from app.schemas.auth import UserOut
+    from app.services.auth_service import has_password_login, is_placeholder_email
 
     base = UserOut.model_validate(user)
-    return base.model_copy(update={"telegram_photo_url": public_avatar_url(user)})
+    return base.model_copy(
+        update={
+            "telegram_photo_url": public_avatar_url(user),
+            "has_password": has_password_login(user),
+            "has_real_email": not is_placeholder_email(user.email),
+            "telegram_linked": bool((user.telegram_chat_id or "").strip()),
+            "telegram_username": (user.telegram_username or "").strip() or None,
+        }
+    )
 
 
 def is_cached_avatar(url: str | None, user_id: int) -> bool:

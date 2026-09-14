@@ -33,9 +33,9 @@ class Settings(BaseSettings):
     # Process role: api (HTTP only) | worker (scraping/queues) | all (dev/single container)
     app_role: str = "all"
 
-    # Credits: 1 game entry = N credits; new wallet starts with initial balance
+    # Credits: 1 game entry = N credits; new wallets start empty (no signup bonus)
     credits_per_check: int = 1
-    credits_initial_balance: int = 10
+    credits_initial_balance: int = 0
 
     # Local auth session lifetime (days)
     auth_session_days: int = 30
@@ -50,6 +50,19 @@ class Settings(BaseSettings):
     # Public site URL for webhook, e.g. https://miogames.ru
     public_base_url: str = "https://miogames.ru"
     tg_webhook_secret: str = ""
+
+    # Optional SMTP (email alerts); empty = disabled
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    smtp_use_tls: bool = True
+    smtp_use_ssl: bool = False
+
+    @property
+    def smtp_from_address(self) -> str:
+        return (self.smtp_from or self.smtp_user or "").strip()
 
     @property
     def cors_origins_list(self) -> list[str]:

@@ -175,6 +175,32 @@ export async function updatePublicProfile(enabled: boolean): Promise<AuthUser> {
   return user;
 }
 
+export async function linkEmailAccount(payload: {
+  email: string;
+  password: string;
+}): Promise<{ user: AuthUser; token?: string | null; merged: boolean }> {
+  const response = await apiFetch("/api/auth/me/email", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось привязать почту");
+  }
+  const data = (await response.json()) as {
+    user: AuthUser;
+    token?: string | null;
+    merged: boolean;
+  };
+  if (data.token) {
+    storeAuth(data.token, data.user);
+  } else {
+    const token = getStoredToken();
+    if (token) storeAuth(token, data.user);
+  }
+  return data;
+}
+
 export interface PublicWatchItem {
   id: number;
   title: string;
@@ -2509,6 +2535,36 @@ export async function uploadMiogamesPartnerLogo(slug: string, file: File): Promi
   });
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить логотип");
+  }
+  return response.json();
+}
+
+export interface MiogamesMyGame {
+  id: number;
+  name: string;
+  slug: string;
+  logo_url?: string | null;
+  theme?: string;
+  status: string;
+  pool_size: number;
+  pool_value: number;
+  ends_at: string;
+  settled_at: string | null;
+  my_hold_ms: number;
+  my_payout_credits: number;
+  my_estimated_share?: number | null;
+  my_entered: boolean;
+}
+
+export interface MiogamesMyGames {
+  active: MiogamesMyGame[];
+  past: MiogamesMyGame[];
+}
+
+export async function fetchMyMiogamesGames(): Promise<MiogamesMyGames> {
+  const response = await apiFetch("/api/miogames/my-games");
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось загрузить ваши игры");
   }
   return response.json();
 }

@@ -28,7 +28,7 @@ def ensure_default_user(db: Session, settings: Settings | None = None) -> User:
     )
     db.add(user)
     db.flush()
-    _ensure_user_wallet(db, user, cfg, create_bonus=True)
+    _ensure_user_wallet(db, user, cfg, create_bonus=False)
     db.commit()
     db.refresh(user)
     return user
@@ -57,7 +57,7 @@ def create_user_with_wallet(
     )
     db.add(user)
     db.flush()
-    _ensure_user_wallet(db, user, cfg, create_bonus=True)
+    _ensure_user_wallet(db, user, cfg, create_bonus=False)
     db.commit()
     db.refresh(user)
     return user

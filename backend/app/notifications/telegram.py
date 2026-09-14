@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 
 import httpx
@@ -31,6 +32,49 @@ def _httpx_client_kwargs() -> dict:
 
 
 _TG_CAPTION_MAX = 1024
+
+
+async def ensure_web_app_menu_button(
+    *,
+    text: str = "Play",
+    web_app_url: str | None = None,
+) -> bool:
+    """Pin Menu Button to HTTPS Mini App URL (not t.me/…).
+
+    JSON body for setChatMenuButton is silently ignored for this bot; form-urlencoded
+    with menu_button as a JSON *string* is what Telegram accepts. A t.me Menu Button
+    often opens as a website page instead of Mini App WebView.
+    """
+    settings = get_settings()
+    token = settings.tg_bot_token.strip()
+    if not token:
+        return False
+    base = (web_app_url or settings.public_base_url or "https://miogames.ru").rstrip("/") + "/"
+    url = f"https://api.telegram.org/bot{token}/setChatMenuButton"
+    menu = json.dumps(
+        {"type": "web_app", "text": text, "web_app": {"url": base}},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    try:
+        async with httpx.AsyncClient(**_httpx_client_kwargs()) as client:
+            response = await client.post(url, data={"menu_button": menu})
+            data = response.json()
+            if response.status_code == 200 and data.get("ok"):
+                check = await client.get(
+                    f"https://api.telegram.org/bot{token}/getChatMenuButton"
+                )
+                got = check.json().get("result") if check.status_code == 200 else None
+                logger.info("Telegram Menu Button set to %s (get=%s)", base, got)
+                return True
+            logger.warning(
+                "Telegram setChatMenuButton failed status=%s body=%s",
+                response.status_code,
+                response.text[:300],
+            )
+    except Exception as exc:
+        logger.warning("Telegram setChatMenuButton error: %r", exc)
+    return False
 
 
 async def _post_telegram(token: str, method: str, payload: dict) -> bool:

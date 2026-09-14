@@ -409,6 +409,16 @@ export function AuthForm({
   return (
     <div className={compact ? "auth-form-panel" : "auth-card"} data-testid="auth-form">
       <header className="auth-form-header">
+        {!compact ? (
+          <img
+            className="auth-brand-logo"
+            src="/mio-games-logo.png"
+            alt="Miogames"
+            width={96}
+            height={86}
+            draggable={false}
+          />
+        ) : null}
         <h1>{heading}</h1>
         <p className="auth-form-subtitle">{headingSubtitle}</p>
       </header>

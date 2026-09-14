@@ -38,22 +38,48 @@ KIND_CAMPAIGN_PROGRESS = "miogames_campaign_progress"
 KIND_CAMPAIGN_COMPLETE = "miogames_campaign_complete"
 KIND_CAMPAIGN_REFERRAL = "miogames_campaign_referral"
 
-TG_MINIAPP_SHORT_NAME = "Miogames"
+# Main Mini App link (same as bot list «Open») — fullscreen.
+# Direct Link t.me/<bot>/<short_name> opens a sheet with «mini app» chrome (feels like a page).
+TG_MINIAPP_SHORT_NAME = "MioGames"
 
 
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _partner_url(partner: MiogamesPartner) -> str:
-    """Telegram Direct Link into the Miogames Mini App (opens contest via startapp)."""
-    bot = (get_settings().tg_bot_username or "").strip().lstrip("@") or "miogames_bot"
+def _partner_slug(partner: MiogamesPartner) -> str:
     slug = (partner.slug or "").strip().lower()
-    # startapp allows A–Z a–z 0–9 _ - (≤64). Slugs already match.
-    safe = "".join(ch for ch in slug if ch.isalnum() or ch in "-_")[:64]
+    return "".join(ch for ch in slug if ch.isalnum() or ch in "-_")[:64]
+
+
+def _partner_url(partner: MiogamesPartner) -> str:
+    """Main Mini App deep link — opens like «Open» from the bot list (fullscreen)."""
+    bot = (get_settings().tg_bot_username or "").strip().lstrip("@") or "miogames_bot"
+    safe = _partner_slug(partner)
     if safe:
-        return f"https://t.me/{bot}/{TG_MINIAPP_SHORT_NAME}?startapp={safe}"
-    return f"https://t.me/{bot}/{TG_MINIAPP_SHORT_NAME}"
+        return f"https://t.me/{bot}?startapp={safe}"
+    return f"https://t.me/{bot}?startapp"
+
+
+def _partner_https_url(partner: MiogamesPartner) -> str:
+    """HTTPS site URL — for email / browser only, not Telegram open buttons."""
+    base = public_site_base().rstrip("/")
+    safe = _partner_slug(partner)
+    return f"{base}/{safe}" if safe else f"{base}/"
+
+
+def _game_keyboard(partner: MiogamesPartner, label: str = "Открыть игру") -> dict:
+    """Inline button → Main Mini App deep link (same as working text link).
+
+    web_app + https://miogames.ru opens a sheet («страница» / mini-app chrome).
+    url + https://t.me/<bot>?startapp=<slug> opens fullscreen like list «Open».
+    """
+    text = (label or "Открыть игру").strip()[:64] or "Открыть игру"
+    return {
+        "inline_keyboard": [
+            [{"text": text, "url": _partner_url(partner)}]
+        ]
+    }
 
 
 def _aware(dt: datetime | None) -> datetime | None:
@@ -163,9 +189,16 @@ def _subscriber_user_ids(
     exclude_user_id: int | None = None,
     exclude_user_ids: set[int] | None = None,
 ) -> list[int]:
-    q = select(MiogamesPartnerNotifySub.user_id).where(
-        MiogamesPartnerNotifySub.partner_id == partner_id,
-        MiogamesPartnerNotifySub.enabled == 1,
+    from app.models.user import User
+
+    q = (
+        select(MiogamesPartnerNotifySub.user_id)
+        .join(User, User.id == MiogamesPartnerNotifySub.user_id)
+        .where(
+            MiogamesPartnerNotifySub.partner_id == partner_id,
+            MiogamesPartnerNotifySub.enabled == 1,
+            User.deleted_at.is_(None),
+        )
     )
     skip: set[int] = set(exclude_user_ids or ())
     if exclude_user_id is not None:
@@ -208,15 +241,22 @@ def notify_users(
     title: str,
     body: str,
     partner: MiogamesPartner | None = None,
+    button_label: str = "Открыть игру",
 ) -> int:
     """Create inbox rows + schedule Telegram DMs for the given users."""
     ids = [int(uid) for uid in user_ids if uid]
     if not ids:
         return 0
-    url = _partner_url(partner) if partner is not None else public_site_base().rstrip("/")
+    https_url = _partner_https_url(partner) if partner is not None else public_site_base().rstrip("/")
+    tg_url = _partner_url(partner) if partner is not None else None
     channel_text = (body or "").strip()
-    if url and url not in channel_text:
-        channel_text = f"{channel_text}\n{url}"
+    # Include Direct Link in text (Skachuha pattern) so tapping the URL opens Mini App.
+    if tg_url and tg_url not in channel_text:
+        channel_text = f"{channel_text}\n{tg_url}"
+    email_text = (body or "").strip()
+    if https_url and https_url not in email_text:
+        email_text = f"{email_text}\n{https_url}"
+    reply_markup = _game_keyboard(partner, button_label) if partner is not None else None
     payloads: list[dict] = []
     for uid in ids:
         create_notification(
@@ -230,8 +270,10 @@ def notify_users(
         payloads.append(
             {
                 "user_id": uid,
-                "subject": f"Скачуха: {title}",
+                "subject": f"Miogames: {title}",
                 "text": channel_text,
+                "email_text": email_text,
+                "reply_markup": reply_markup,
             }
         )
     db.commit()
@@ -315,6 +357,8 @@ def _minutes_phrase(minutes: int) -> str:
 
 
 def _cta(label: str, url: str) -> str:
+    # Main Mini App (t.me/bot?startapp=) — same fullscreen as list «Open».
+    # Keyboard uses the same url (not web_app HTTPS — that opens a sheet).
     return f"[{label}]\n{url}"
 
 
@@ -388,7 +432,7 @@ def format_campaign_complete_body(
     hold_line = _minutes_phrase(hold_min) if hold_min > 0 else _format_hold_minutes(hold_ms)
     if reward_credits > 0:
         reward_line = f"Награда: {int(reward_credits)} кр."
-        footer = "Кредиты уже на твоём балансе в Скачухе"
+        footer = "Кредиты уже на твоём балансе в Miogames"
     else:
         reward_line = "Награда: 0 кр."
         footer = "В этот раз без выплаты — загляни в новые состязания"
@@ -718,6 +762,8 @@ def alert_settled(db: Session, partner: MiogamesPartner) -> None:
         logger.exception("top10 card render failed partner_id=%s", partner.id)
 
     url = _partner_url(partner)
+    https_url = _partner_https_url(partner)
+    open_kb = _game_keyboard(partner, "Открыть")
     top_caption = (
         f"🏆 Топ-10 «{partner.name}»\n"
         f"\n"
@@ -767,14 +813,15 @@ def alert_settled(db: Session, partner: MiogamesPartner) -> None:
             )
         except Exception:
             logger.exception("personal result card failed user_id=%s", uid)
-        channel_text = body if url in body else f"{body}\n{url}"
         personal_payloads.append(
             {
                 "user_id": uid,
-                "subject": "Скачуха: 🎉 Кампания завершена",
-                "text": channel_text,
+                "subject": "Miogames: 🎉 Кампания завершена",
+                "text": body,
+                "email_text": f"{body}\n{https_url}",
+                "reply_markup": open_kb,
                 "photo_bytes": photo,
-                "photo_filename": "skachuha-result.png",
+                "photo_filename": "miogames-result.png",
                 "with_brand_image": False,
             }
         )
@@ -782,10 +829,12 @@ def alert_settled(db: Session, partner: MiogamesPartner) -> None:
             top_payloads.append(
                 {
                     "user_id": uid,
-                    "subject": "Скачуха: 🏆 Топ-10",
+                    "subject": "Miogames: 🏆 Топ-10",
                     "text": top_caption,
+                    "email_text": f"{top_caption}\n{https_url}",
+                    "reply_markup": open_kb,
                     "photo_bytes": top_png,
-                    "photo_filename": "skachuha-top10.png",
+                    "photo_filename": "miogames-top10.png",
                     "with_brand_image": False,
                 }
             )
@@ -802,12 +851,13 @@ def alert_settled(db: Session, partner: MiogamesPartner) -> None:
             body=body,
             commit=False,
         )
-        channel_text = body if url in body else f"{body}\n{url}"
         personal_payloads.append(
             {
                 "user_id": uid,
-                "subject": "Скачуха: 🎉 Состязание завершено",
-                "text": channel_text,
+                "subject": "Miogames: 🎉 Состязание завершено",
+                "text": body,
+                "email_text": f"{body}\n{https_url}",
+                "reply_markup": open_kb,
                 "with_brand_image": True,
             }
         )
@@ -815,10 +865,12 @@ def alert_settled(db: Session, partner: MiogamesPartner) -> None:
             top_payloads.append(
                 {
                     "user_id": uid,
-                    "subject": "Скачуха: 🏆 Топ-10",
+                    "subject": "Miogames: 🏆 Топ-10",
                     "text": top_caption,
+                    "email_text": f"{top_caption}\n{https_url}",
+                    "reply_markup": open_kb,
                     "photo_bytes": top_png,
-                    "photo_filename": "skachuha-top10.png",
+                    "photo_filename": "miogames-top10.png",
                     "with_brand_image": False,
                 }
             )

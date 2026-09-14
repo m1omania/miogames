@@ -9,7 +9,7 @@ _NOTIFY_IMAGE_PATH = "/frog-bg.jpg"
 
 
 def public_site_base() -> str:
-    return (get_settings().public_base_url or "https://skachuha.ru").rstrip("/")
+    return (get_settings().public_base_url or "https://miogames.ru").rstrip("/")
 
 
 def notify_image_url() -> str:

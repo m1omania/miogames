@@ -44,8 +44,12 @@ def get_credits(
         balance=balance,
         lifetime_credited=credits_service.lifetime_credited(db, user),
         credits_per_check=max(1, int(settings.credits_per_check)),
-        credits_per_alternatives_shop=max(0, int(settings.credits_per_alternatives_shop)),
-        alternatives_discovery_cache_hours=float(settings.alternatives_discovery_cache_hours),
+        credits_per_alternatives_shop=max(
+            0, int(getattr(settings, "credits_per_alternatives_shop", 0) or 0)
+        ),
+        alternatives_discovery_cache_hours=float(
+            getattr(settings, "alternatives_discovery_cache_hours", 24.0) or 24.0
+        ),
         packs=credits_service.CREDIT_PACKS,
     )
 

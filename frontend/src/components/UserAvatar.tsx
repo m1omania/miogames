@@ -1,14 +1,6 @@
 import type { AuthUser } from "../lib/auth";
 import { useEffect, useState } from "react";
-
-function initials(user: AuthUser): string {
-  const raw = (user.display_name || user.email || "?").trim();
-  const parts = raw.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-  return raw.slice(0, 2).toUpperCase();
-}
+import { miogamesAvatarColor, miogamesAvatarInitials } from "../lib/miogamesAvatar";
 
 function isEphemeralTelegramCdn(url: string): boolean {
   const v = url.toLowerCase();
@@ -24,6 +16,10 @@ function resolveAvatarSrc(user: AuthUser): string {
   return raw;
 }
 
+function labelFor(user: AuthUser): string {
+  return miogamesAvatarInitials(user.display_name || user.email || "?");
+}
+
 export function UserAvatar({
   user,
   className = "watches-user-avatar",
@@ -35,7 +31,21 @@ export function UserAvatar({
 }) {
   const photo = resolveAvatarSrc(user);
   const [broken, setBroken] = useState(false);
-  const style = size ? { width: size, height: size } : undefined;
+  const color = miogamesAvatarColor(String(user.id || user.email || "0"));
+  const fontSize =
+    size != null ? Math.max(10, Math.round(size * 0.34)) : undefined;
+  const style = size
+    ? {
+        width: size,
+        height: size,
+        background: photo && !broken ? undefined : color,
+        color: "#fff",
+        fontSize,
+      }
+    : {
+        background: photo && !broken ? undefined : color,
+        color: "#fff",
+      };
 
   useEffect(() => {
     setBroken(false);
@@ -49,7 +59,7 @@ export function UserAvatar({
         alt=""
         width={size}
         height={size}
-        style={style}
+        style={size ? { width: size, height: size } : undefined}
         referrerPolicy="no-referrer"
         data-testid="user-avatar-photo"
         onError={() => setBroken(true)}
@@ -59,7 +69,7 @@ export function UserAvatar({
 
   return (
     <div className={className} style={style} aria-hidden data-testid="user-avatar-initials">
-      {initials(user)}
+      {labelFor(user)}
     </div>
   );
 }

@@ -161,9 +161,25 @@ function bindFullscreenEvents(wa: TelegramWebApp): void {
   }
 }
 
+export function requestTelegramFullscreen(wa: TelegramWebApp | null = getTelegramWebApp()): void {
+  if (!wa) return;
+  const requestFs = wa.requestFullscreen;
+  const supportsFs =
+    typeof requestFs === "function" &&
+    (typeof wa.isVersionAtLeast !== "function" || wa.isVersionAtLeast("8.0"));
+  if (!supportsFs || wa.isFullscreen) return;
+  try {
+    requestFs.call(wa);
+  } catch {
+    /* unsupported / needs gesture */
+  }
+}
+
 /**
  * Expand the bottom sheet, then request true fullscreen (Bot API 8.0+).
- * Matches wallet apps that open half-height then jump to full screen.
+ * Menu Button / web_app always open as a sheet — fullscreen is what makes
+ * them match list «Open» / Main Mini App. A few delayed retries are OK;
+ * avoid tight polling (that used to restart the launch splash).
  */
 export function maximizeTelegramViewport(wa: TelegramWebApp | null = getTelegramWebApp()): void {
   if (!wa) return;
@@ -184,31 +200,28 @@ export function maximizeTelegramViewport(wa: TelegramWebApp | null = getTelegram
   } catch {
     /* optional */
   }
-  const requestFs = wa.requestFullscreen;
-  const supportsFs =
-    typeof requestFs === "function" &&
-    (typeof wa.isVersionAtLeast !== "function" || wa.isVersionAtLeast("8.0"));
-  if (!supportsFs || wa.isFullscreen) return;
-  try {
-    requestFs.call(wa);
-  } catch {
-    /* unsupported / already fullscreen */
-  }
+  requestTelegramFullscreen(wa);
 }
 
-/** Call expand + requestFullscreen a few times while the sheet animates. */
+let maximizePollTimer: number | null = null;
+
+/** Expand + fullscreen a few times while the sheet animates in. */
 export function maximizeTelegramViewportSoon(
   wa: TelegramWebApp | null = getTelegramWebApp(),
 ): void {
-  maximizeTelegramViewport(wa);
-  window.setTimeout(() => maximizeTelegramViewport(wa ?? getTelegramWebApp()), 50);
-  window.setTimeout(() => maximizeTelegramViewport(wa ?? getTelegramWebApp()), 250);
-  window.setTimeout(() => maximizeTelegramViewport(wa ?? getTelegramWebApp()), 800);
+  const run = () => maximizeTelegramViewport(wa ?? getTelegramWebApp());
+  run();
+  for (const ms of [80, 320, 900]) {
+    window.setTimeout(run, ms);
+  }
+  if (maximizePollTimer != null) {
+    window.clearInterval(maximizePollTimer);
+    maximizePollTimer = null;
+  }
 }
 
 /**
- * Some clients only grant fullscreen after a user gesture.
- * Arm once: first pointer/touch retries requestFullscreen.
+ * Some clients only grant fullscreen after a user gesture — keep a fallback.
  */
 export function armTelegramFullscreenOnGesture(
   wa: TelegramWebApp | null = getTelegramWebApp(),
@@ -223,11 +236,13 @@ export function armTelegramFullscreenOnGesture(
   const opts: AddEventListenerOptions = { capture: true, passive: true, once: true };
   window.addEventListener("pointerdown", retry, opts);
   window.addEventListener("touchstart", retry, opts);
-  // Keep trying a few early interactions if the first one was before bridge ready.
   window.setTimeout(() => {
     if (getTelegramWebApp()?.isFullscreen) return;
-    const again = () => maximizeTelegramViewport(getTelegramWebApp());
-    window.addEventListener("pointerdown", again, { capture: true, passive: true, once: true });
+    window.addEventListener("pointerdown", retry, {
+      capture: true,
+      passive: true,
+      once: true,
+    });
   }, 1200);
 }
 

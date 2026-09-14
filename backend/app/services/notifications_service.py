@@ -139,3 +139,64 @@ def notify_welcome(db: Session, user: User) -> Notification:
             f"Привет, {user.display_name}! Играй в турниры с лягушатами и зарабатывай награды."
         ),
     )
+
+
+async def deliver_prediction_channels(db: Session, payloads: list[dict]) -> None:
+    """Send Telegram (and optional email) for contest / system alert payloads."""
+    from app.notifications.telegram import send_telegram_to_chat
+
+    for payload in payloads:
+        user = db.get(User, int(payload["user_id"]))
+        if user is None or getattr(user, "deleted_at", None) is not None:
+            continue
+        text = str(payload.get("text") or "")
+        email_text = str(payload.get("email_text") or text)
+        subject = str(payload.get("subject") or "Miogames")
+        reply_markup = payload.get("reply_markup")
+        if not isinstance(reply_markup, dict):
+            reply_markup = None
+        chat_id = (user.telegram_chat_id or "").strip()
+        photo_bytes = payload.get("photo_bytes")
+        photo_raw = photo_bytes if isinstance(photo_bytes, (bytes, bytearray)) else None
+        photo_filename = str(payload.get("photo_filename") or "card.png")
+        with_brand = bool(payload.get("with_brand_image", True)) and not photo_raw
+        if chat_id and user.telegram_notify_enabled:
+            ok = await send_telegram_to_chat(
+                chat_id,
+                text,
+                with_brand_image=with_brand,
+                photo_bytes=photo_raw,
+                photo_filename=photo_filename,
+                reply_markup=reply_markup,
+            )
+            if not ok:
+                logger.warning(
+                    "Telegram channel delivery failed user_id=%s chat_id=%s",
+                    user.id,
+                    chat_id,
+                )
+        elif user.telegram_notify_enabled and not chat_id:
+            logger.info("Telegram skipped user_id=%s (no chat_id)", user.id)
+
+        if bool(getattr(user, "email_notify_enabled", False)):
+            recipient = (user.email or "").strip()
+            # Skip placeholder TG emails — nothing real to deliver to.
+            if (
+                not recipient
+                or recipient.endswith("@telegram.local")
+                or recipient.endswith("@miogames.local")
+            ):
+                continue
+            try:
+                from app.notifications.email import send_email
+
+                await send_email(
+                    to=recipient,
+                    subject=subject,
+                    body=email_text,
+                    include_brand_image=with_brand,
+                    photo_bytes=bytes(photo_raw) if photo_raw else None,
+                    photo_filename=photo_filename,
+                )
+            except Exception:
+                logger.exception("Email channel delivery failed user_id=%s", user.id)

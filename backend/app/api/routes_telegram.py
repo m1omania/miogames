@@ -114,6 +114,13 @@ async def unlink_telegram(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> TelegramStatusOut:
+    from app.services.auth_service import has_password_login
+
+    if not has_password_login(user):
+        raise HTTPException(
+            status_code=400,
+            detail="Сначала привяжите почту — иначе потеряете вход в аккаунт",
+        )
     user.telegram_chat_id = None
     user.telegram_username = None
     user.telegram_link_code = None

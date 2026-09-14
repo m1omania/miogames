@@ -5,6 +5,7 @@ import {
   useRef,
 } from "react";
 import { formatCreditsExact, formatHold } from "../lib/miogames";
+import { miogamesAvatarColor, miogamesAvatarInitials } from "../lib/miogamesAvatar";
 
 export type MiogamesCursorPeerInput = {
   key: string;
@@ -64,19 +65,6 @@ const CHIP_H = 36;
 const AVATAR = 28;
 const HIT_PAD = 14;
 const LATCH_FLASH_MS = 700;
-
-function cursorColor(key: string): string {
-  let h = 0;
-  for (let i = 0; i < key.length; i += 1) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-  return `hsl(${h % 360} 72% 46%)`;
-}
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "?";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
-}
 
 function dist(a: { x: number; y: number }, b: { x: number; y: number }): number {
   const dx = a.x - b.x;
@@ -185,7 +173,7 @@ function drawAmountChip(
     ctx.font = "800 12px system-ui, -apple-system, Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(initials(peer.name), ax + AVATAR / 2, ay + AVATAR / 2 + 0.5);
+    ctx.fillText(miogamesAvatarInitials(peer.name), ax + AVATAR / 2, ay + AVATAR / 2 + 0.5);
   }
   ctx.restore();
 
@@ -278,7 +266,7 @@ export const MiogamesCursorCanvas = forwardRef<
         for (const p of peers) {
           seen.add(p.key);
           const prev = map.get(p.key);
-          const color = prev?.color ?? cursorColor(p.key);
+          const color = prev?.color ?? miogamesAvatarColor(p.key);
           const photoUrl = p.photoUrl || null;
           let avatar = prev?.avatar ?? null;
           if (photoUrl) {

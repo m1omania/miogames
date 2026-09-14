@@ -7,6 +7,8 @@ from pydantic import BaseModel, Field
 
 from app.schemas.auth import (
     AuthOut,
+    LinkEmailIn,
+    LinkEmailOut,
     LoginIn,
     NotificationSettingsIn,
     ProfileSettingsIn,
@@ -124,6 +126,22 @@ def update_profile_settings(
     db.commit()
     db.refresh(user)
     return user_out(user)
+
+
+@router.post("/me/email", response_model=LinkEmailOut)
+def link_email(
+    payload: LinkEmailIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> LinkEmailOut:
+    """Attach a real email/password, or merge into an existing email account."""
+    linked, token, merged = auth_service.link_email_account(
+        db,
+        user,
+        email=payload.email,
+        password=payload.password,
+    )
+    return LinkEmailOut(user=user_out(linked), token=token, merged=merged)
 
 
 @router.post("/telegram/start", response_model=TelegramLoginStartOut)

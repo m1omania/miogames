@@ -9,6 +9,7 @@ import {
   computeMiogamesScore,
   encodeMiogamesStartapp,
   formatCampaignDuration,
+  formatCampaignDurationShort,
   formatCreditsAmount,
   formatCreditsExact,
   formatCreditsHeader,
@@ -57,6 +58,9 @@ describe("miogames credits from hold", () => {
   it("formats campaign duration and credits", () => {
     expect(formatCampaignDuration(2 * 60_000)).toBe("2 минуты");
     expect(formatCampaignDuration(4 * 3600_000)).toBe("4 часа");
+    expect(formatCampaignDurationShort((4 * 24 + 8) * 3600_000)).toBe("4д 8ч");
+    expect(formatCampaignDurationShort(5 * 3600_000 + 20 * 60_000)).toBe("5ч 20м");
+    expect(formatCampaignDurationShort(12 * 60_000)).toBe("12м");
     expect(formatCreditsAmount(7500)).toBe("7\u00a0500");
     expect(formatCreditsHeader(3.71)).toBe("3.7");
     expect(formatCreditsHeader(96.3)).toBe("96");

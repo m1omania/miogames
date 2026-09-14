@@ -64,6 +64,12 @@ async def start_background_services(settings: Settings | None = None) -> None:
     start_telegram_poller()
     start_miogames_campaign_notifier()
     await start_miogames_bot_worker()
+    try:
+        from app.notifications.telegram import ensure_web_app_menu_button
+
+        await ensure_web_app_menu_button()
+    except Exception as exc:
+        logger.warning("Telegram Menu Button ensure failed: %s", exc)
     logger.info("Background services: worker started")
 
 

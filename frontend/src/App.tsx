@@ -21,6 +21,7 @@ import {
   readTelegramLoginCodeFromUrl,
 } from "./lib/telegram";
 import { MiogamesProfilePage } from "./pages/MiogamesProfilePage";
+import { MiogamesMyGamesPage } from "./pages/MiogamesMyGamesPage";
 
 function normalizePath(pathname: string): string {
   if (!pathname || pathname === "/") return "/";
@@ -46,6 +47,7 @@ function parseFrogPartnerRoute(path: string): string | null {
     "frog",
     "profile",
     "balance",
+    "games",
     "partners",
     "login",
     "auth",
@@ -75,6 +77,7 @@ function parseFrogPlayersRoute(path: string): string | null {
     "frog",
     "profile",
     "balance",
+    "games",
     "partners",
     "api",
     "assets",
@@ -86,7 +89,8 @@ function parseFrogPlayersRoute(path: string): string | null {
 
 export default function App() {
   const [path, setPath] = useState(() => {
-    applyTelegramMiogamesStartParam();
+    const startSlug = applyTelegramMiogamesStartParam();
+    if (startSlug) return `/${startSlug}`;
     return pathFromLocation();
   });
   const [user, setUser] = useState<AuthUser | null>(() => getStoredUser());
@@ -99,8 +103,9 @@ export default function App() {
 
   useEffect(() => {
     // Direct Link start_param may land after telegram-web-app.js injects initDataUnsafe.
-    applyTelegramMiogamesStartParam();
-    setPath(pathFromLocation());
+    const startSlug = applyTelegramMiogamesStartParam();
+    if (startSlug) setPath(`/${startSlug}`);
+    else setPath(pathFromLocation());
     if (mightBeTelegramMiniApp()) {
       armTelegramFullscreenOnGesture();
       void prepareTelegramMiniApp();
@@ -177,8 +182,9 @@ export default function App() {
         if (!maybeMiniApp) return;
         const wa = await prepareTelegramMiniApp();
         if (cancelled) return;
-        applyTelegramMiogamesStartParam();
-        setPath(pathFromLocation());
+        const startSlug = applyTelegramMiogamesStartParam();
+        if (startSlug) setPath(`/${startSlug}`);
+        else setPath(pathFromLocation());
         if (!wa?.initData) return;
         const result = await loginTelegramWebApp(wa.initData);
         if (!cancelled) setUser(result.user);
@@ -218,7 +224,7 @@ export default function App() {
     if (/^[a-z0-9][a-z0-9-]{0,79}$/i.test(from)) return `/${from}`;
     const partner = parseFrogPartnerRoute(path);
     if (partner) return `/${partner}`;
-    return MIOGAMES_GAME_PATH;
+    return user ? "/games" : "/";
   }
 
   function renderContestCreateOverlay() {
@@ -254,6 +260,10 @@ export default function App() {
     navigate("/");
   }
 
+  function goHome() {
+    navigate(user ? "/games" : "/");
+  }
+
   function withAuthGate(node: ReactNode) {
     return (
       <AuthGateProvider user={user} onAuthenticated={setUser}>
@@ -262,31 +272,41 @@ export default function App() {
     );
   }
 
-  // Default "/" → default game
+  // "/" — landing (auth) for guests; signed-in users go to their games.
+  // Do NOT rewrite "/" → /skacooha (legacy Skachuha default game).
   if (path === "/") {
-    const search = typeof window !== "undefined" ? window.location.search : "";
-    const hash = typeof window !== "undefined" ? window.location.hash : "";
-    const target = `${MIOGAMES_GAME_PATH}${search}${hash}`;
-    if (typeof window !== "undefined") {
-      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      if (current !== target) {
-        window.history.replaceState({}, "", target);
+    if (user) {
+      if (typeof window !== "undefined") {
+        const search = window.location.search;
+        const hash = window.location.hash;
+        const target = `/games${search}${hash}`;
+        const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        if (current !== target) {
+          window.history.replaceState({}, "", target);
+        }
       }
+      return withAuthGate(
+        <MiogamesMyGamesPage
+          user={user}
+          onBack={() => navigate("/")}
+          onOpenGame={(slug) => navigate(`/${slug}`)}
+          onCreateGame={() => openContestCreate()}
+        />,
+      );
     }
-    return withFrogShell(
-      <MiogamesContestPage
-        user={user}
-        partnerSlug={MIOGAMES_GAME_SLUG}
-        onBack={() => navigate("/")}
-        onOpenProfile={() => navigate("/profile")}
-        onOpenPartners={() => openContestCreate(MIOGAMES_GAME_SLUG)}
-        onOpenPartner={(slug) => navigate(`/${slug}`)}
-        onOpenUserProfile={(id) => navigate(`/u/${id}`)}
-      />,
+    return withAuthGate(
+      <main className="app">
+        <AuthPage
+          onAuthenticated={(next) => {
+            setUser(next);
+            navigate("/games");
+          }}
+        />
+      </main>,
     );
   }
 
-  // /frog or old /skachooha → default game
+  // Legacy aliases for the default contest slug (optional deep links only).
   if (path === "/frog" || path === "/skachooha") {
     const search = typeof window !== "undefined" ? window.location.search : "";
     const hash = typeof window !== "undefined" ? window.location.hash : "";
@@ -298,7 +318,7 @@ export default function App() {
       <MiogamesContestPage
         user={user}
         partnerSlug={MIOGAMES_GAME_SLUG}
-        onBack={() => navigate("/")}
+        onBack={goHome}
         onOpenProfile={() => navigate("/profile")}
         onOpenPartners={() => openContestCreate(MIOGAMES_GAME_SLUG)}
         onOpenPartner={(slug) => navigate(`/${slug}`)}
@@ -315,7 +335,7 @@ export default function App() {
       <MiogamesContestPage
         user={user}
         partnerSlug={slug}
-        onBack={() => navigate("/")}
+        onBack={goHome}
         onOpenProfile={() => navigate("/profile")}
         onOpenPartners={() => openContestCreate(slug)}
         onOpenPartner={(s) => navigate(`/${s}`)}
@@ -336,7 +356,7 @@ export default function App() {
       <MiogamesContestPage
         user={user}
         partnerSlug={miogamesPlayersSlug}
-        onBack={() => navigate(MIOGAMES_GAME_PATH)}
+        onBack={goHome}
         onOpenProfile={() => navigate("/profile")}
         onOpenPartners={() => openContestCreate(miogamesPlayersSlug)}
         onOpenPartner={(slug) => navigate(`/${slug}`)}
@@ -353,11 +373,35 @@ export default function App() {
       <MiogamesContestPage
         user={user}
         partnerSlug={miogamesPartnerSlug}
-        onBack={() => navigate(MIOGAMES_GAME_PATH)}
+        onBack={goHome}
         onOpenProfile={() => navigate("/profile")}
         onOpenPartners={() => openContestCreate(miogamesPartnerSlug)}
         onOpenPartner={(slug) => navigate(`/${slug}`)}
         onOpenUserProfile={(id) => navigate(`/u/${id}`)}
+      />,
+    );
+  }
+
+  // /games → my contests (auth)
+  if (path === "/games") {
+    if (!user) {
+      return withAuthGate(
+        <main className="app">
+          <AuthPage
+            onAuthenticated={(next) => {
+              setUser(next);
+              navigate("/games");
+            }}
+          />
+        </main>,
+      );
+    }
+    return withAuthGate(
+      <MiogamesMyGamesPage
+        user={user}
+        onBack={() => navigate("/")}
+        onOpenGame={(slug) => navigate(`/${slug}`)}
+        onCreateGame={() => openContestCreate()}
       />,
     );
   }
@@ -367,9 +411,10 @@ export default function App() {
     return withAuthGate(
       <MiogamesProfilePage
         user={user}
-        onBack={() => navigate(MIOGAMES_GAME_PATH)}
-        onOpenFrog={() => navigate(MIOGAMES_GAME_PATH)}
+        onBack={goHome}
+        onOpenFrog={goHome}
         onLogout={user ? () => void onLogout() : undefined}
+        onUserChange={setUser}
       />,
     );
   }
@@ -381,23 +426,27 @@ export default function App() {
         <AuthPage
           onAuthenticated={(next) => {
             setUser(next);
-            navigate("/");
+            navigate("/games");
           }}
         />
       </main>,
     );
   }
 
-  // Fallback: any other path → default game
-  return withFrogShell(
-    <MiogamesContestPage
-      user={user}
-      partnerSlug={MIOGAMES_GAME_SLUG}
-      onBack={() => navigate("/")}
-      onOpenProfile={() => navigate("/profile")}
-      onOpenPartners={() => openContestCreate(MIOGAMES_GAME_SLUG)}
-      onOpenPartner={(slug) => navigate(`/${slug}`)}
-      onOpenUserProfile={(id) => navigate(`/u/${id}`)}
-    />,
+  // Fallback: unknown path → landing (not skacooha)
+  if (typeof window !== "undefined" && window.location.pathname !== "/") {
+    const search = window.location.search;
+    const hash = window.location.hash;
+    window.history.replaceState({}, "", `/${search}${hash}`.replace(/^\/+/, "/") || "/");
+  }
+  return withAuthGate(
+    <main className="app">
+      <AuthPage
+        onAuthenticated={(next) => {
+          setUser(next);
+          navigate("/games");
+        }}
+      />
+    </main>,
   );
 }

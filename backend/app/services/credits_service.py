@@ -48,6 +48,7 @@ REASON_LABELS_RU: dict[str, str] = {
     "miogames_contest_entry": "Вход в состязание",
     "service_support": "На развитие сервиса",
     "withdraw_request": "Заявка на вывод",
+    "account_merge": "Объединение аккаунтов",
 }
 
 

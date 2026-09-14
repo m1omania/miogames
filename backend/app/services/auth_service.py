@@ -207,6 +207,198 @@ def login_user(
     return user, token
 
 
+def is_placeholder_email(email: str | None) -> bool:
+    value = (email or "").strip().lower()
+    return value.endswith("@telegram.local") or value.endswith("@miogames.local")
+
+
+def has_password_login(user: User) -> bool:
+    return bool(user.password_hash) and not is_placeholder_email(user.email)
+
+
+def _transfer_credits(db: Session, *, source: User, target: User) -> int:
+    """Move wallet balance from source to target. Returns transferred amount."""
+    from app.services.credits_service import ensure_wallet
+
+    src_wallet = ensure_wallet(db, source)
+    amount = int(src_wallet.balance or 0)
+    if amount <= 0:
+        return 0
+    tgt_wallet = ensure_wallet(db, target)
+    src_wallet.balance = 0
+    db.add(
+        CreditTransaction(
+            wallet_id=src_wallet.id,
+            amount=-amount,
+            balance_after=0,
+            reason="account_merge",
+            note=f"Перенос на аккаунт #{target.id}",
+        )
+    )
+    tgt_wallet.balance = int(tgt_wallet.balance or 0) + amount
+    db.add(
+        CreditTransaction(
+            wallet_id=tgt_wallet.id,
+            amount=amount,
+            balance_after=tgt_wallet.balance,
+            reason="account_merge",
+            note=f"Перенос с аккаунта #{source.id}",
+        )
+    )
+    return amount
+
+
+def _aware_dt(dt: datetime | None) -> datetime | None:
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def _transfer_notify_subs(db: Session, *, source: User, target: User) -> int:
+    """Move contest notify opt-ins from source → target (merge OR of enabled)."""
+    from app.models.miogames import MiogamesPartnerNotifySub
+
+    rows = list(
+        db.scalars(
+            select(MiogamesPartnerNotifySub).where(MiogamesPartnerNotifySub.user_id == source.id)
+        ).all()
+    )
+    moved = 0
+    for row in rows:
+        existing = db.scalar(
+            select(MiogamesPartnerNotifySub).where(
+                MiogamesPartnerNotifySub.partner_id == row.partner_id,
+                MiogamesPartnerNotifySub.user_id == target.id,
+            )
+        )
+        if existing is None:
+            row.user_id = target.id
+            db.add(row)
+            moved += 1
+            continue
+        if int(row.enabled or 0) == 1:
+            existing.enabled = 1
+        src_sos = _aware_dt(row.last_sos_at)
+        tgt_sos = _aware_dt(existing.last_sos_at)
+        if src_sos and (tgt_sos is None or src_sos > tgt_sos):
+            existing.last_sos_at = row.last_sos_at
+        src_rem = _aware_dt(row.last_reminder_at)
+        tgt_rem = _aware_dt(existing.last_reminder_at)
+        if src_rem and (tgt_rem is None or src_rem > tgt_rem):
+            existing.last_reminder_at = row.last_reminder_at
+        existing.last_progress_day = max(
+            int(existing.last_progress_day or 0),
+            int(row.last_progress_day or 0),
+        )
+        existing.updated_at = datetime.now(timezone.utc)
+        db.add(existing)
+        db.delete(row)
+        moved += 1
+    return moved
+
+
+def link_email_account(
+    db: Session,
+    user: User,
+    *,
+    email: str,
+    password: str,
+    settings: Settings | None = None,
+) -> tuple[User, str | None, bool]:
+    """Attach email/password to current user, or merge into existing email account.
+
+    Returns (user, new_session_token_or_none, merged).
+    """
+    cfg = settings or get_settings()
+    email_n = normalize_email(email)
+    if not _EMAIL_RE.match(email_n):
+        raise HTTPException(status_code=400, detail="Некорректный email")
+    if email_n.endswith("@telegram.local") or email_n.endswith("@miogames.local"):
+        raise HTTPException(status_code=400, detail="Этот email зарезервирован")
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Пароль должен быть не короче 6 символов")
+
+    if has_password_login(user) and normalize_email(user.email) == email_n:
+        user.password_hash = hash_password(password)
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return user, None, False
+
+    if has_password_login(user) and normalize_email(user.email) != email_n:
+        raise HTTPException(
+            status_code=400,
+            detail="Почта уже привязана. Войдите через неё, чтобы сменить пароль.",
+        )
+
+    existing = db.scalar(select(User).where(User.email == email_n))
+    if existing is not None and existing.id != user.id and not is_deleted(existing):
+        if not verify_password(password, existing.password_hash):
+            raise HTTPException(
+                status_code=409,
+                detail="Этот email уже занят. Введите пароль от того аккаунта, чтобы объединить.",
+            )
+        # Merge Telegram identity + credits + notify subs into the email account.
+        chat_id = (user.telegram_chat_id or "").strip() or None
+        tg_username = (user.telegram_username or "").strip() or None
+        photo = (user.telegram_photo_url or "").strip() or None
+
+        others = list(
+            db.scalars(
+                select(User).where(
+                    User.telegram_chat_id == chat_id,
+                    User.id != existing.id,
+                )
+            ).all()
+        ) if chat_id else []
+        for other in others:
+            other.telegram_chat_id = None
+            other.telegram_username = None
+
+        if chat_id:
+            existing.telegram_chat_id = chat_id
+            existing.telegram_username = tg_username
+            existing.telegram_notify_enabled = True
+            if photo and not (existing.telegram_photo_url or "").strip():
+                existing.telegram_photo_url = photo
+
+        # Linked a real mailbox — deliver contest alerts there too.
+        existing.email_notify_enabled = True
+        _transfer_notify_subs(db, source=user, target=existing)
+        _transfer_credits(db, source=user, target=existing)
+
+        user.telegram_chat_id = None
+        user.telegram_username = None
+        user.telegram_link_code = None
+        user.telegram_link_expires_at = None
+        user.deleted_at = datetime.now(timezone.utc)
+        db.add(user)
+        db.add(existing)
+        db.commit()
+        db.refresh(existing)
+        revoke_all_sessions(db, user.id)
+        token = create_session(db, existing, settings=cfg)
+        return existing, token, True
+
+    if existing is not None and is_deleted(existing):
+        # Reclaim soft-deleted email identity onto current Telegram account.
+        existing.email = f"deleted_{existing.id}_{secrets.token_hex(3)}@miogames.local"
+        db.add(existing)
+        db.flush()
+
+    user.email = email_n
+    user.password_hash = hash_password(password)
+    user.email_notify_enabled = True
+    if (user.telegram_chat_id or "").strip():
+        user.telegram_notify_enabled = True
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user, None, False
+
+
 def delete_account(db: Session, user: User) -> None:
     """Soft-delete: burn credits, revoke sessions. Keep email/TG for anti-abuse."""
     if user.email == DEFAULT_USER_EMAIL:

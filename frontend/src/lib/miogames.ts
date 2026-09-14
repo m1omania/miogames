@@ -540,6 +540,27 @@ export function formatCampaignDuration(ms: number): string {
   return `${days} ${pluralRu(days, "день", "дня", "дней")}`;
 }
 
+/** Compact timer chip: «4д 8ч», «5ч 20м», «12м». */
+export function formatCampaignDurationShort(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  if (totalSec < 60) {
+    const s = Math.max(1, totalSec || 1);
+    return `${s}с`;
+  }
+  const totalMin = Math.floor(totalSec / 60);
+  if (totalMin < 60) {
+    return `${totalMin}м`;
+  }
+  const hours = Math.floor(totalMin / 60);
+  const minutes = totalMin % 60;
+  if (hours < 24) {
+    return minutes > 0 ? `${hours}ч ${minutes}м` : `${hours}ч`;
+  }
+  const days = Math.floor(hours / 24);
+  const remHours = hours % 24;
+  return remHours > 0 ? `${days}д ${remHours}ч` : `${days}д`;
+}
+
 export function formatCreditsAmount(n: number): string {
   const v = Math.max(0, Math.floor(n));
   return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
@@ -720,10 +741,18 @@ export function formatWalletDelta(amount: number): string {
   return `${body}\u00a0кр.`;
 }
 
-/** Telegram Direct Link Mini App (BotFather short_name). */
+/** Telegram bot username (without @). */
 export const TG_BOT_USERNAME = "miogames_bot";
-export const TG_MINIAPP_SHORT_NAME = "Miogames";
-export const TG_MINIAPP_URL = `https://t.me/${TG_BOT_USERNAME}/${TG_MINIAPP_SHORT_NAME}`;
+/** BotFather Direct Link short_name (legacy); prefer Main Mini App links below. */
+export const TG_MINIAPP_SHORT_NAME = "MioGames";
+/**
+ * Main Mini App launch URL — same as bot list «Open» (fullscreen).
+ * Format: https://t.me/<bot>?startapp=<param>
+ * Avoid t.me/<bot>/MioGames — that Direct Link opens a sheet with «mini app» chrome.
+ */
+export const TG_MINIAPP_URL = `https://t.me/${TG_BOT_USERNAME}`;
+/** HTTPS URL of the Mini App itself — Menu Button / web_app buttons. */
+export const TG_MINIAPP_HTTPS_URL = "https://miogames.ru/";
 
 /** Pack slug (+ optional ref) into Telegram startapp (A–Z a–z 0–9 _ -, ≤64). */
 export function encodeMiogamesStartapp(
@@ -796,12 +825,18 @@ export function readTelegramMiogamesStartParam(): string | null {
 /**
  * Apply Direct Link startapp once: remember ref, rewrite `/` → `/{slug}`.
  * Returns the slug to open, if any.
+ * Skips history rewrite while Telegram launch hash is present — mutating the
+ * pathname during Mini App open can restart the splash screen.
  */
 export function applyTelegramMiogamesStartParam(): string | null {
   const { slug, ref } = parseMiogamesStartapp(readTelegramMiogamesStartParam());
   if (ref) rememberMiogamesRef(ref);
   if (!slug || typeof window === "undefined") return slug;
   try {
+    const launch =
+      window.location.hash.includes("tgWebAppData") ||
+      window.location.hash.includes("tgWebApp");
+    if (launch) return slug;
     const path = normalizePathForStartapp(window.location.pathname);
     if (path === "/" || path === MIOGAMES_GAME_PATH) {
       const next = `/${encodeURIComponent(slug)}`;
@@ -823,7 +858,7 @@ export function miogamesShareUrl(
   userId?: number | null,
 ): string {
   const id = typeof userId === "number" && userId > 0 ? userId : null;
-  // Profile card stays on the site; game invites go through the Mini App Direct Link.
+  // Profile card stays on the site; game invites use Main Mini App (?startapp=).
   if (id != null) {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
     const code = (referralCode || "").trim();
@@ -835,7 +870,7 @@ export function miogamesShareUrl(
   return startapp ? `${TG_MINIAPP_URL}?startapp=${startapp}` : TG_MINIAPP_URL;
 }
 
-/** Invite link to a specific contest (Telegram Mini App Direct Link). */
+/** Invite link to a specific contest (Main Mini App, fullscreen like list «Open»). */
 export function miogamesGameShareUrl(
   slug: string | null | undefined,
   referralCode?: string | null,

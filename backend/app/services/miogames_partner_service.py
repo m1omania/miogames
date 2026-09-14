@@ -31,6 +31,8 @@ from app.schemas.miogames import (
     MiogamesChatMessageOut,
     MiogamesChatPostIn,
     MiogamesLeaderboardOut,
+    MiogamesMyGameOut,
+    MiogamesMyGamesOut,
     MiogamesPartnerCreateIn,
     MiogamesPartnerEnterOut,
     MiogamesPartnerLiveOut,
@@ -522,6 +524,96 @@ def list_my_partners(db: Session, user: User) -> list[MiogamesPartner]:
             .order_by(MiogamesPartner.id.desc())
         ).all()
     )
+
+
+def list_my_games(db: Session, user: User) -> MiogamesMyGamesOut:
+    """Contests the user entered / held / was paid in — split active vs past."""
+    stats = list(
+        db.scalars(
+            select(MiogamesPartnerStat).where(
+                MiogamesPartnerStat.user_id == user.id,
+                or_(
+                    MiogamesPartnerStat.entered == 1,
+                    MiogamesPartnerStat.hold_ms > 0,
+                    MiogamesPartnerStat.payout_credits > 0,
+                ),
+            )
+        ).all()
+    )
+    if not stats:
+        return MiogamesMyGamesOut()
+
+    partner_ids = [int(s.partner_id) for s in stats]
+    partners = {
+        int(p.id): p
+        for p in db.scalars(select(MiogamesPartner).where(MiogamesPartner.id.in_(partner_ids))).all()
+    }
+    stat_by_partner = {int(s.partner_id): s for s in stats}
+
+    # Precompute estimated shares for active contests (same weight as live).
+    active_ids = [
+        pid
+        for pid, p in partners.items()
+        if str(getattr(p, "status", "") or "") == "active"
+    ]
+    share_by_partner: dict[int, float] = {}
+    for pid in active_ids:
+        partner = partners[pid]
+        my_st = stat_by_partner.get(pid)
+        if my_st is None or int(my_st.hold_ms or 0) <= 0:
+            continue
+        eligible = list(
+            db.scalars(
+                select(MiogamesPartnerStat).where(
+                    MiogamesPartnerStat.partner_id == pid,
+                    MiogamesPartnerStat.hold_ms > 0,
+                )
+            ).all()
+        )
+        payout = float(contribution_credits(partner))
+        if not eligible or payout <= 0:
+            continue
+        shares = _weighted_shares_money([int(s.hold_ms) for s in eligible], payout)
+        for st, share in zip(eligible, shares):
+            if int(st.user_id) == int(user.id):
+                share_by_partner[pid] = float(share)
+                break
+
+    active: list[MiogamesMyGameOut] = []
+    past: list[MiogamesMyGameOut] = []
+    for pid, st in stat_by_partner.items():
+        partner = partners.get(pid)
+        if partner is None:
+            continue
+        theme = (getattr(partner, "theme", None) or "frog").strip().lower()
+        if theme not in MIOGAMES_PARTNER_THEMES:
+            theme = "frog"
+        settled = getattr(partner, "settled_at", None)
+        status = str(partner.status or "")
+        row = MiogamesMyGameOut(
+            id=int(partner.id),
+            name=partner.name,
+            slug=partner.slug,
+            logo_url=getattr(partner, "logo_url", None) or None,
+            theme=theme,
+            status=status,
+            pool_size=int(partner.pool_size or 0),
+            pool_value=round(float(partner.pool_value or 0), 1),
+            ends_at=_as_utc(partner.ends_at),
+            settled_at=_as_utc(settled) if settled is not None else None,
+            my_hold_ms=int(st.hold_ms or 0),
+            my_payout_credits=int(st.payout_credits or 0),
+            my_estimated_share=share_by_partner.get(pid),
+            my_entered=bool(getattr(st, "entered", 0)),
+        )
+        if status == "active":
+            active.append(row)
+        else:
+            past.append(row)
+
+    active.sort(key=lambda g: g.ends_at)
+    past.sort(key=lambda g: g.settled_at or g.ends_at, reverse=True)
+    return MiogamesMyGamesOut(active=active, past=past)
 
 
 def list_active_partners(db: Session, *, limit: int = 50) -> list[MiogamesPartner]:

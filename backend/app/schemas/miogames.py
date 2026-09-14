@@ -211,6 +211,30 @@ class MiogamesPartnerOut(BaseModel):
     referral_bonus_credits: int = 0
 
 
+class MiogamesMyGameOut(BaseModel):
+    """A contest the current user plays / played."""
+
+    id: int
+    name: str
+    slug: str
+    logo_url: str | None = None
+    theme: str = "frog"
+    status: str
+    pool_size: int
+    pool_value: float
+    ends_at: datetime
+    settled_at: datetime | None = None
+    my_hold_ms: int = 0
+    my_payout_credits: int = 0
+    my_estimated_share: float | None = None
+    my_entered: bool = False
+
+
+class MiogamesMyGamesOut(BaseModel):
+    active: list[MiogamesMyGameOut] = Field(default_factory=list)
+    past: list[MiogamesMyGameOut] = Field(default_factory=list)
+
+
 class MiogamesPartnerEnterOut(BaseModel):
     entered: bool = True
     entry_fee: int = 0

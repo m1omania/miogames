@@ -11,6 +11,10 @@ export interface AuthUser {
   email_notify_enabled?: boolean;
   public_profile_enabled?: boolean;
   telegram_photo_url?: string | null;
+  has_password?: boolean;
+  has_real_email?: boolean;
+  telegram_linked?: boolean;
+  telegram_username?: string | null;
   created_at: string;
 }
 
