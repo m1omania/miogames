@@ -75,13 +75,9 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onOpenGames }: Prop
       setTxs(history.transactions || []);
       setLinked(Boolean(integration.linked || w.solar_player_uid));
       setSolarMode(integration.mode || "mock");
-      if (integration.linked || w.solar_player_uid) {
-        try {
-          setRules(await listSolarRules());
-        } catch {
-          setRules([]);
-        }
-      } else {
+      try {
+        setRules(await listSolarRules());
+      } catch {
         setRules([]);
       }
     } catch (err) {
@@ -91,10 +87,15 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onOpenGames }: Prop
     }
   }, [user]);
 
-  async function onLinkSolar() {
+  async function onLinkSolar(pendingRule?: string) {
     setBusy(true);
     setPromoMsg(null);
     try {
+      if (pendingRule) {
+        sessionStorage.setItem("solar.pending_rule", pendingRule);
+      } else {
+        sessionStorage.removeItem("solar.pending_rule");
+      }
       const { authorize_url } = await startSolarOAuth();
       window.location.href = authorize_url;
     } catch (err) {
@@ -107,6 +108,11 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onOpenGames }: Prop
     setBusy(true);
     setPromoMsg(null);
     try {
+      if (!linked) {
+        setPromoMsg("Сначала привяжем Solar — после входа промокод купится автоматически");
+        await onLinkSolar(ruleCode);
+        return;
+      }
       const res = await grantSolarReward(ruleCode);
       setPromoMsg(
         res.promo_code
@@ -277,36 +283,37 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onOpenGames }: Prop
             Баллы из игры: {loading ? "…" : credits.toLocaleString("ru-RU")}
           </p>
           <p className="solar-wallet-bonus-note">
-            Solar SSO: {linked ? "привязан" : "не привязан"} · режим {solarMode}
+            {linked
+              ? `Solar привязан · ${solarMode}`
+              : `Solar привяжется при покупке промокода · ${solarMode}`}
           </p>
+          <div className="solar-wallet-promo-list">
+            {rules.length === 0 ? (
+              <p className="solar-wallet-hint">Нет доступных промо-правил</p>
+            ) : (
+              rules.map((r) => (
+                <button
+                  key={r.rule_code}
+                  type="button"
+                  className="solar-btn solar-btn-blue"
+                  disabled={busy}
+                  onClick={() => void onBuyPromo(r.rule_code)}
+                >
+                  {linked ? `Купить: ${r.title}` : `Получить: ${r.title}`}
+                </button>
+              ))
+            )}
+          </div>
           {!linked ? (
             <button
               type="button"
-              className="solar-btn solar-btn-yellow"
+              className="solar-text-link solar-wallet-link"
               onClick={() => void onLinkSolar()}
               disabled={busy}
             >
-              {busy ? "…" : "Привязать аккаунт Solar"}
+              Привязать Solar без покупки
             </button>
-          ) : (
-            <div className="solar-wallet-promo-list">
-              {rules.length === 0 ? (
-                <p className="solar-wallet-hint">Нет доступных промо-правил</p>
-              ) : (
-                rules.map((r) => (
-                  <button
-                    key={r.rule_code}
-                    type="button"
-                    className="solar-btn solar-btn-blue"
-                    disabled={busy}
-                    onClick={() => void onBuyPromo(r.rule_code)}
-                  >
-                    Купить: {r.title}
-                  </button>
-                ))
-              )}
-            </div>
-          )}
+          ) : null}
           {promoMsg ? <p className="solar-wallet-msg">{promoMsg}</p> : null}
           {error ? <p className="solar-wallet-msg is-error">{error}</p> : null}
         </div>

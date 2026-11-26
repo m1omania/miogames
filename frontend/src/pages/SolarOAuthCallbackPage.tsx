@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { completeSolarOAuth } from "../api/client";
+import { completeSolarOAuth, grantSolarReward } from "../api/client";
 import type { AuthUser } from "../lib/auth";
 import { SolarShell } from "../components/SolarShell";
 
@@ -9,6 +9,8 @@ type Props = {
   onLogin?: () => void;
   onOpenGames?: () => void;
 };
+
+const PENDING_RULE_KEY = "solar.pending_rule";
 
 export function SolarOAuthCallbackPage({ user, onNavigate, onLogin, onOpenGames }: Props) {
   const [msg, setMsg] = useState("Привязываем аккаунт Solar…");
@@ -27,12 +29,36 @@ export function SolarOAuthCallbackPage({ user, onNavigate, onLogin, onOpenGames 
       try {
         const res = await completeSolarOAuth(code, state);
         if (cancelled) return;
-        setMsg(
-          res.linked_user_id
-            ? `Готово: привязан ${res.player_uid}`
-            : `Solar player: ${res.player_uid}. Войдите в кабинет, чтобы закрепить.`,
-        );
-        window.setTimeout(() => onNavigate("/wallet"), 900);
+
+        const pendingRule = sessionStorage.getItem(PENDING_RULE_KEY)?.trim() || "";
+        sessionStorage.removeItem(PENDING_RULE_KEY);
+
+        if (pendingRule && res.linked_user_id) {
+          setMsg("Аккаунт привязан. Покупаем промокод…");
+          try {
+            const grant = await grantSolarReward(pendingRule);
+            if (cancelled) return;
+            setMsg(
+              grant.promo_code
+                ? `Промокод: ${grant.promo_code}`
+                : `Заявка ${grant.grant_id}: ${grant.status}`,
+            );
+          } catch (grantErr) {
+            if (cancelled) return;
+            setMsg(
+              grantErr instanceof Error
+                ? `Solar привязан, но промокод не выдан: ${grantErr.message}`
+                : "Solar привязан, но промокод не выдан",
+            );
+          }
+        } else {
+          setMsg(
+            res.linked_user_id
+              ? `Готово: привязан ${res.player_uid}`
+              : `Solar player: ${res.player_uid}. Войдите в кабинет, чтобы закрепить.`,
+          );
+        }
+        window.setTimeout(() => onNavigate("/wallet"), 1100);
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Ошибка OAuth callback");

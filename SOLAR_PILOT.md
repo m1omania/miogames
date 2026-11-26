@@ -23,8 +23,8 @@
 ## Что дальше (порядок работ)
 
 1. ~~Адаптер `SolarApiClient` + mock~~ — сделано.
-2. Получить `SOLAR_APP_ID` / `SOLAR_CLIENT_SECRET`, выставить `SOLAR_API_MODE=live`.
-3. Дожать UX: гостевая игра → привязка Solar только при заборе промокода.
+2. ~~UX: привязка Solar при покупке промокода~~ — сделано (отдельная кнопка опциональна).
+3. Получить `SOLAR_APP_ID` / `SOLAR_CLIENT_SECRET`, выставить `SOLAR_API_MODE=live`.
 4. Handoff: README + `.env.example`, секреты только в их env.
 
 ## Ветки
