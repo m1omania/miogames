@@ -53,6 +53,7 @@ _USER_EXTRA_COLUMNS = {
     "email_notify_enabled": "BOOLEAN DEFAULT 0",
     "public_profile_enabled": "BOOLEAN DEFAULT 1",
     "is_bot": "BOOLEAN DEFAULT 0",
+    "solar_player_uid": "VARCHAR(64)",
     "deleted_at": "DATETIME",
 }
 

@@ -10,7 +10,9 @@
 - Локально: `?site=solar` или `localStorage.solar.dev=1`
 - Игра: один слот (`SOLAR_GAME_SLUG` / `VITE_SOLAR_GAME_SLUG`)
 - Баллы: источник истины у нас → `GET /api/solar/wallet`
-- Реальный Solar OAuth / HMAC / `rewards/grant` — **ещё не подключены** (следующий этап)
+- Адаптер Solar API: **есть** (`SolarApiClient`), по умолчанию `SOLAR_API_MODE=mock`
+- Эндпоинты партнёра: `/api/solar/oauth/*`, `/api/solar/rules`, `/api/solar/rewards/grant`
+- UI: кошелёк → «Привязать Solar» / «Купить» промокод
 
 ## Цель пилота
 
@@ -20,11 +22,10 @@
 
 ## Что дальше (порядок работ)
 
-1. Адаптер `SolarApiClient` (PKCE, token, me, rules, grant) + mock/sandbox.
-2. Вход только через Solar SSO (гостевой режим → привязка при заборе промокода — по их доке).
-3. Покупка промокода за баллы → `POST /rewards/grant`.
-4. Убрать эмулятор кабинета там, где мешает реальному SSO.
-5. Handoff: README + `.env.example`, секреты только в их env.
+1. ~~Адаптер `SolarApiClient` + mock~~ — сделано.
+2. Получить `SOLAR_APP_ID` / `SOLAR_CLIENT_SECRET`, выставить `SOLAR_API_MODE=live`.
+3. Дожать UX: гостевая игра → привязка Solar только при заборе промокода.
+4. Handoff: README + `.env.example`, секреты только в их env.
 
 ## Ветки
 

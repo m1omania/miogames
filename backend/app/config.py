@@ -57,6 +57,15 @@ class Settings(BaseSettings):
     skachuha_internal_url: str = ""
     skachuha_internal_key: str = ""
 
+    # Solar Game Platform API (pilot). mode: mock | live
+    solar_api_mode: str = "mock"
+    solar_api_base_url: str = "https://solar-api.devastation.ru"
+    solar_app_id: str = ""
+    solar_client_secret: str = ""
+    solar_redirect_uri: str = "https://solar.miogames.ru/auth/solar/callback"
+    # Credits charged when granting a promo via Solar API
+    solar_promo_credits_cost: int = 100
+
     # Optional SMTP (email alerts); empty = disabled
     smtp_host: str = ""
     smtp_port: int = 587

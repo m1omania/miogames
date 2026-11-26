@@ -1950,6 +1950,13 @@
   color: var(--sg-muted-2);
 }
 
+.solar-wallet-promo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
 .solar-wallet-bonus-side {
   display: flex;
   align-items: center;

@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   getCreditsHistory,
+  getSolarIntegration,
   getSolarWallet,
+  grantSolarReward,
+  listSolarRules,
+  startSolarOAuth,
   type CreditTransaction,
+  type SolarPromoRule,
   type SolarWalletInfo,
 } from "../api/client";
 import type { AuthUser } from "../lib/auth";
@@ -43,8 +48,13 @@ const PROMO_ENDS = Date.UTC(2026, 11, 1, 12, 0, 0);
 export function SolarWalletPage({ user, onNavigate, onLogin, onOpenGames }: Props) {
   const [wallet, setWallet] = useState<SolarWalletInfo | null>(null);
   const [txs, setTxs] = useState<CreditTransaction[]>([]);
+  const [rules, setRules] = useState<SolarPromoRule[]>([]);
+  const [linked, setLinked] = useState(false);
+  const [solarMode, setSolarMode] = useState("mock");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [promoMsg, setPromoMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [supportAmount, setSupportAmount] = useState("0");
   const countdown = useCountdown(PROMO_ENDS);
 
@@ -56,15 +66,60 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onOpenGames }: Prop
     setLoading(true);
     setError(null);
     try {
-      const [w, history] = await Promise.all([getSolarWallet(), getCreditsHistory()]);
+      const [w, history, integration] = await Promise.all([
+        getSolarWallet(),
+        getCreditsHistory(),
+        getSolarIntegration(),
+      ]);
       setWallet(w);
       setTxs(history.transactions || []);
+      setLinked(Boolean(integration.linked || w.solar_player_uid));
+      setSolarMode(integration.mode || "mock");
+      if (integration.linked || w.solar_player_uid) {
+        try {
+          setRules(await listSolarRules());
+        } catch {
+          setRules([]);
+        }
+      } else {
+        setRules([]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Не удалось загрузить кошелёк");
     } finally {
       setLoading(false);
     }
   }, [user]);
+
+  async function onLinkSolar() {
+    setBusy(true);
+    setPromoMsg(null);
+    try {
+      const { authorize_url } = await startSolarOAuth();
+      window.location.href = authorize_url;
+    } catch (err) {
+      setPromoMsg(err instanceof Error ? err.message : "Не удалось начать Solar SSO");
+      setBusy(false);
+    }
+  }
+
+  async function onBuyPromo(ruleCode: string) {
+    setBusy(true);
+    setPromoMsg(null);
+    try {
+      const res = await grantSolarReward(ruleCode);
+      setPromoMsg(
+        res.promo_code
+          ? `Промокод: ${res.promo_code} (${res.status})`
+          : `Заявка ${res.grant_id}: ${res.status}`,
+      );
+      await load();
+    } catch (err) {
+      setPromoMsg(err instanceof Error ? err.message : "Не удалось выдать промокод");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     void load();
@@ -221,6 +276,38 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onOpenGames }: Prop
           <p className="solar-wallet-bonus-points">
             Баллы из игры: {loading ? "…" : credits.toLocaleString("ru-RU")}
           </p>
+          <p className="solar-wallet-bonus-note">
+            Solar SSO: {linked ? "привязан" : "не привязан"} · режим {solarMode}
+          </p>
+          {!linked ? (
+            <button
+              type="button"
+              className="solar-btn solar-btn-yellow"
+              onClick={() => void onLinkSolar()}
+              disabled={busy}
+            >
+              {busy ? "…" : "Привязать аккаунт Solar"}
+            </button>
+          ) : (
+            <div className="solar-wallet-promo-list">
+              {rules.length === 0 ? (
+                <p className="solar-wallet-hint">Нет доступных промо-правил</p>
+              ) : (
+                rules.map((r) => (
+                  <button
+                    key={r.rule_code}
+                    type="button"
+                    className="solar-btn solar-btn-blue"
+                    disabled={busy}
+                    onClick={() => void onBuyPromo(r.rule_code)}
+                  >
+                    Купить: {r.title}
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+          {promoMsg ? <p className="solar-wallet-msg">{promoMsg}</p> : null}
           {error ? <p className="solar-wallet-msg is-error">{error}</p> : null}
         </div>
         <div className="solar-wallet-bonus-side">

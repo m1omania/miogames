@@ -1058,12 +1058,95 @@ export interface SolarWalletInfo {
   bonus_usd: number;
   credits_per_dollar: number;
   promo_codes_count: number;
+  solar_player_uid?: string | null;
 }
 
 export async function getSolarWallet(): Promise<SolarWalletInfo> {
   const response = await apiFetch("/api/solar/wallet");
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить кошелёк");
+  }
+  return response.json();
+}
+
+export interface SolarIntegrationStatus {
+  mode: string;
+  configured: boolean;
+  base_url?: string | null;
+  app_id_set?: boolean;
+  redirect_uri?: string | null;
+  linked: boolean;
+  solar_player_uid?: string | null;
+}
+
+export async function getSolarIntegration(): Promise<SolarIntegrationStatus> {
+  const response = await apiFetch("/api/solar/integration");
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось проверить интеграцию Solar");
+  }
+  return response.json();
+}
+
+export async function startSolarOAuth(): Promise<{ authorize_url: string; state: string; mode: string }> {
+  const response = await apiFetch("/api/solar/oauth/start");
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось начать вход Solar");
+  }
+  return response.json();
+}
+
+export async function completeSolarOAuth(code: string, state: string): Promise<{
+  player_uid: string;
+  display_name?: string | null;
+  linked_user_id?: number | null;
+  mode: string;
+}> {
+  const response = await apiFetch("/api/solar/oauth/callback", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code, state }),
+  });
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось завершить вход Solar");
+  }
+  return response.json();
+}
+
+export interface SolarPromoRule {
+  rule_code: string;
+  title: string;
+  remaining_quota?: number | null;
+}
+
+export async function listSolarRules(): Promise<SolarPromoRule[]> {
+  const response = await apiFetch("/api/solar/rules");
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось загрузить правила промокодов");
+  }
+  return response.json();
+}
+
+export async function grantSolarReward(
+  ruleCode: string,
+  idempotencyKey?: string,
+): Promise<{
+  grant_id: string;
+  status: string;
+  promo_code?: string | null;
+  rule_code?: string | null;
+  credits_charged: number;
+  credits_balance?: number | null;
+}> {
+  const response = await apiFetch("/api/solar/rewards/grant", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      rule_code: ruleCode,
+      idempotency_key: idempotencyKey || crypto.randomUUID(),
+    }),
+  });
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось выдать промокод Solar");
   }
   return response.json();
 }

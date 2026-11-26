@@ -15,6 +15,7 @@ import { SolarHomePage } from "./pages/SolarHomePage";
 import { SolarPromoInvestorsPage } from "./pages/SolarPromoInvestorsPage";
 import { SolarLoyaltyHowPage } from "./pages/SolarLoyaltyHowPage";
 import { SolarWalletPage } from "./pages/SolarWalletPage";
+import { SolarOAuthCallbackPage } from "./pages/SolarOAuthCallbackPage";
 import { SolarAuthPage } from "./pages/SolarAuthPage";
 import { MIOGAMES_GAME_PATH, MIOGAMES_GAME_SLUG, applyTelegramMiogamesStartParam } from "./lib/miogames";
 import { isSolarHost, SOLAR_GAME_PATH, SOLAR_GAME_SLUG, solarCanCreateGames } from "./lib/solarHost";
@@ -419,6 +420,19 @@ export default function App() {
   // While Telegram identity is resolving, keep contest shells mounted but hide auth flash.
   if (authBooting && !user && isTelegramClientLikely()) {
     return renderTelegramBoot();
+  }
+
+  // Solar: OAuth callback from Solar Game Platform
+  if (isSolarHost() && path === "/auth/solar/callback") {
+    if (authBooting) return renderTelegramBoot();
+    return withAuthGate(
+      <SolarOAuthCallbackPage
+        user={user}
+        onNavigate={navigate}
+        onLogin={() => navigate("/login?next=/wallet")}
+        onOpenGames={solarOpenPlay}
+      />,
+    );
   }
 
   // Solar: wallet

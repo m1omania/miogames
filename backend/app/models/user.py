@@ -30,6 +30,8 @@ class User(Base):
     email_notify_enabled: Mapped[bool] = mapped_column(default=False, nullable=False)
     public_profile_enabled: Mapped[bool] = mapped_column(default=True, nullable=False)
     is_bot: Mapped[bool] = mapped_column(default=False, nullable=False)
+    # Solar Game Platform player id (from /api/games/v1/me)
+    solar_player_uid: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, unique=True, index=True)
     deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
