@@ -87,34 +87,38 @@ export async function register(payload: {
   email: string;
   password: string;
   display_name?: string;
+  remember?: boolean;
 }): Promise<AuthResult> {
+  const { remember = true, ...body } = payload;
   const response = await fetch(`${API_BASE}/api/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(body),
   });
   if (!response.ok) {
     throw await parseError(response, "Не удалось зарегистрироваться");
   }
   const data = (await response.json()) as AuthResult;
-  storeAuth(data.token, data.user);
+  storeAuth(data.token, data.user, remember);
   return data;
 }
 
 export async function login(payload: {
   email: string;
   password: string;
+  remember?: boolean;
 }): Promise<AuthResult> {
+  const { remember = true, email, password } = payload;
   const response = await fetch(`${API_BASE}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ email, password }),
   });
   if (!response.ok) {
     throw await parseError(response, "Не удалось войти");
   }
   const data = (await response.json()) as AuthResult;
-  storeAuth(data.token, data.user);
+  storeAuth(data.token, data.user, remember);
   return data;
 }
 
@@ -1044,6 +1048,22 @@ export async function getCreditsHistory(): Promise<CreditsHistory> {
   const response = await apiFetch("/api/credits/history");
   if (!response.ok) {
     throw await parseError(response, "Не удалось загрузить историю кредитов");
+  }
+  return response.json();
+}
+
+export interface SolarWalletInfo {
+  credits_balance: number;
+  bonus_cents: number;
+  bonus_usd: number;
+  credits_per_dollar: number;
+  promo_codes_count: number;
+}
+
+export async function getSolarWallet(): Promise<SolarWalletInfo> {
+  const response = await apiFetch("/api/solar/wallet");
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось загрузить кошелёк");
   }
   return response.json();
 }

@@ -57,11 +57,13 @@ export function getStoredUser(): AuthUser | null {
   }
 }
 
-export function storeAuth(token: string, user: AuthUser): void {
-  writeStorage(localStorage, TOKEN_KEY, token);
-  writeStorage(localStorage, USER_KEY, JSON.stringify(user));
-  removeStorage(sessionStorage, TOKEN_KEY);
-  removeStorage(sessionStorage, USER_KEY);
+export function storeAuth(token: string, user: AuthUser, remember = true): void {
+  const primary = remember ? localStorage : sessionStorage;
+  const secondary = remember ? sessionStorage : localStorage;
+  writeStorage(primary, TOKEN_KEY, token);
+  writeStorage(primary, USER_KEY, JSON.stringify(user));
+  removeStorage(secondary, TOKEN_KEY);
+  removeStorage(secondary, USER_KEY);
 }
 
 export function clearAuth(): void {

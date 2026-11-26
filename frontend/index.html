@@ -3,28 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <title>MioGames — игровые турниры</title>
+    <title>MioGames — турниры в мини играх с живым банком</title>
     <meta
       name="description"
-      content="MioGames — игровые турниры. Соревнуйся, зарабатывай, веселись!"
+      content="MioGames — игровые турниры в Telegram. Короткие партии, общий банк кампании и доля по результату. Бесплатный вход без карты."
     />
     <meta property="og:site_name" content="MioGames" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="MioGames — игровые турниры" />
+    <meta property="og:title" content="MioGames — турниры в мини играх с живым банком" />
     <meta
       property="og:description"
-      content="Игровые турниры. Соревнуйся, зарабатывай, веселись!"
+      content="Короткие партии в Telegram, общий банк кампании и доля по результату. Бесплатно, без карты."
     />
     <meta property="og:locale" content="ru_RU" />
-    <meta property="og:image" content="/frog/frame-001.webp" />
-    <meta property="og:image:secure_url" content="/frog/frame-001.webp" />
+    <meta property="og:url" content="https://miogames.ru/" />
+    <meta property="og:image" content="https://miogames.ru/mio-games-logo.png" />
+    <meta property="og:image:secure_url" content="https://miogames.ru/mio-games-logo.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="MioGames — игровые турниры" />
+    <meta name="twitter:title" content="MioGames — турниры в мини играх с живым банком" />
     <meta
       name="twitter:description"
-      content="Игровые турниры. Соревнуйся, зарабатывай, веселись!"
+      content="Короткие партии в Telegram, общий банк кампании и доля по результату. Бесплатно, без карты."
     />
-    <meta name="twitter:image" content="/frog/frame-001.webp" />
+    <meta name="twitter:image" content="https://miogames.ru/mio-games-logo.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -33,7 +34,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Nunito:wght@700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Manrope:wght@500;600;700&family=Montserrat:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap"
       rel="stylesheet"
     />
     <!-- Telegram Mini App: same boot as Skachuha (sync script + expand/fullscreen).
@@ -41,6 +42,22 @@
     <script src="/telegram-web-app.js"></script>
     <script>
       (function () {
+        // Solar Group white-label host (solar.miogames.ru).
+        try {
+          var host = (location.hostname || "").toLowerCase();
+          var isSolar =
+            host === "solar.miogames.ru" ||
+            host === "www.solar.miogames.ru" ||
+            /[?&]site=solar(?:&|$)/.test(location.search) ||
+            localStorage.getItem("solar.dev") === "1";
+          if (isSolar) {
+            document.title = "SOLARGROUP — личный кабинет";
+            document.documentElement.classList.add("solar-host");
+            document.documentElement.style.background = "#ffffff";
+            var theme = document.querySelector('meta[name="theme-color"]');
+            if (theme) theme.setAttribute("content", "#ffffff");
+          }
+        } catch (e) {}
         function maximize() {
           var wa = window.Telegram && window.Telegram.WebApp;
           if (!wa) return false;

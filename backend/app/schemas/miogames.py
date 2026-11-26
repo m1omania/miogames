@@ -163,7 +163,7 @@ class MiogamesPartnerSlugCheckOut(BaseModel):
     available: bool
 
 
-MIOGAMES_PARTNER_THEMES = ("frog", "whale")
+MIOGAMES_PARTNER_THEMES = ("frog", "whale", "airship", "tappy")
 
 
 class MiogamesPartnerCreateIn(BaseModel):

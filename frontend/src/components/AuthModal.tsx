@@ -1,7 +1,9 @@
 import { useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import type { AuthUser } from "../lib/auth";
+import { isSolarHost } from "../lib/solarHost";
 import { AuthForm } from "./AuthForm";
+import { SolarAuthForm } from "./SolarAuthForm";
 
 export function AuthModal({
   open,
@@ -15,6 +17,7 @@ export function AuthModal({
   onAuthenticated: (user: AuthUser) => void;
 }) {
   const titleId = useId();
+  const solar = isSolarHost();
 
   useEffect(() => {
     if (!open) return;
@@ -35,7 +38,12 @@ export function AuthModal({
   return createPortal(
     <div className="auth-modal-root" data-testid="auth-modal">
       <button type="button" className="auth-modal-backdrop" aria-label="Закрыть" onClick={onClose} />
-      <div className="auth-modal" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div
+        className={`auth-modal${solar ? " auth-modal-solar" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
         <div className="auth-modal-top">
           <h2 id={titleId} className="visually-hidden">
             Вход и регистрация
@@ -57,12 +65,16 @@ export function AuthModal({
             </svg>
           </button>
         </div>
-        <AuthForm
-          compact
-          onAuthenticated={onAuthenticated}
-          title="Авторизация"
-          subtitle={reason?.trim() || "Выберите способ входа"}
-        />
+        {solar ? (
+          <SolarAuthForm compact onAuthenticated={onAuthenticated} />
+        ) : (
+          <AuthForm
+            compact
+            onAuthenticated={onAuthenticated}
+            title="Авторизация"
+            subtitle={reason?.trim() || "Выберите способ входа"}
+          />
+        )}
       </div>
     </div>,
     document.body,

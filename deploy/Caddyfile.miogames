@@ -3,7 +3,7 @@
 #
 # DNS: miogames.ru + www → same VPS IP as skachuha.ru
 
-miogames.ru, www.miogames.ru {
+miogames.ru, www.miogames.ru, solar.miogames.ru, www.solar.miogames.ru {
 	encode gzip
 	reverse_proxy miogames-app-1:80 {
 		transport http {

@@ -1957,6 +1957,138 @@ button:focus-visible{
   max-width: 100%;
 }
 
+/* Lite HUD: creator chip in the top board row; timer+bank under personal score. */
+.miogames-tug-board.is-lite-hud{
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.miogames-creator-chip{
+  --miogames-timer-h: 32px;
+  justify-self: center;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  height: var(--miogames-timer-h);
+  min-height: var(--miogames-timer-h);
+  max-width: min(72vw, 260px);
+  margin-top: clamp(
+    8px,
+    calc(
+      (
+        var(--tg-content-safe-area-inset-top, 44px)
+        - var(--miogames-timer-h)
+      ) / 2
+    ),
+    18px
+  );
+  padding: 0 12px 0 4px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #1a1a1a;
+  font-family: "Nunito", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", ui-rounded,
+    system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
+}
+
+.miogames-creator-chip .miogames-tug-face{
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  font-size: 11px;
+}
+
+.miogames-creator-chip-name{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* One repeated cell: [icon][value]. Swap only those two. */
+.miogames-lite-plaque{
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: min(96vw, 380px);
+  height: 22px;
+  padding: 0;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff;
+  font-family: "Nunito", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", ui-rounded,
+    system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+}
+
+.miogames-lite-plaque.is-active,
+.miogames-lite-plaque.is-urgent,
+.miogames-lite-plaque.is-over{
+  background: transparent;
+  color: #fff;
+}
+
+.miogames-lite-plaque-item{
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  color: #fff;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.miogames-lite-plaque-icon,
+.miogames-lite-plaque-value{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+}
+
+.miogames-lite-plaque-icon{
+  width: 18px;
+  flex-shrink: 0;
+  text-shadow: none;
+}
+
+.miogames-page--lite-hud .miogames-play-hud .miogames-me-center-wrap{
+  top: clamp(92px, 14vh, 140px);
+}
+
 .miogames-tug-col{
   display: flex;
   flex-direction: column;
@@ -3467,15 +3599,15 @@ button:focus-visible{
 }
 
 .miogames-menu-btn--chat{
-  color: #16a34a;
+  color: #2563eb;
 }
 
 .miogames-menu-btn--notify{
-  color: #94a3b8;
+  color: #22c55e;
 }
 
 .miogames-menu-btn--notify.is-on{
-  color: #2b5ce7;
+  color: #22c55e;
 }
 
 .miogames-menu-btn--notify.is-off{
@@ -3493,90 +3625,69 @@ button:focus-visible{
   height: 72px;
 }
 
-.miogames-menu-btn--sos .miogames-menu-icon{
+.miogames-menu-btn--sos .miogames-menu-icon--sos{
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 2px;
   width: 72px;
   height: 72px;
-  color: #fff;
-  background:
-    linear-gradient(
-      170deg,
-      rgba(255, 255, 255, 0.55) 0%,
-      rgba(255, 255, 255, 0.22) 20%,
-      rgba(255, 255, 255, 0.06) 48%,
-      rgba(0, 0, 0, 0) 52%
-    ),
-    linear-gradient(180deg, #ff6b6b 0%, #ef4444 45%, #b91c1c 100%);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  border-style: inset;
-  box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.55) inset,
-    0 2px 10px rgba(185, 28, 28, 0.35),
-    0 10px 0 rgba(0, 0, 0, 0.08) inset;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: transparent;
+  box-shadow: none;
+  box-sizing: border-box;
 }
 
-.miogames-menu-btn--sos .miogames-menu-icon::after{
-  content: "";
+.miogames-sos-bar{
+  display: block;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.miogames-sos-bar-fill{
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fda4af;
+}
+
+.miogames-menu-btn--sos .miogames-sos-layer{
   position: absolute;
   left: 50%;
-  top: 10%;
-  width: 46%;
-  height: 46%;
+  bottom: 0;
+  width: 64px;
+  height: 64px;
   transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 35%,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(255, 255, 255, 0.35) 45%,
-    rgba(255, 255, 255, 0) 72%
-  );
+  object-fit: contain;
   pointer-events: none;
+  user-select: none;
+}
+
+.miogames-menu-btn--sos .miogames-menu-icon--sos > img:not(.miogames-sos-layer){
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.miogames-menu-btn--sos .miogames-sos-layer--on{
+  /* Color reveals top→bottom as cooldown remaining shrinks (clip bottom %). */
+  will-change: clip-path;
 }
 
 .miogames-menu-btn--sos:disabled{
-  opacity: 0.45;
+  opacity: 1;
 }
 
-.miogames-menu-btn--sos.is-cooling .miogames-menu-icon{
-  opacity: 0.88;
-  filter: saturate(0.85);
-}
-
-.miogames-menu-icon--sos-label{
-  position: relative;
-  z-index: 1;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-transform: lowercase;
-  line-height: 1;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(127, 29, 29, 0.45);
-}
-
-.miogames-sos-ring{
-  position: absolute;
-  inset: -4px;
-  width: calc(100% + 8px);
-  height: calc(100% + 8px);
-  transform: rotate(-90deg);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.miogames-sos-ring-track{
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.28);
-  stroke-width: 2.75;
-}
-
-.miogames-sos-ring-progress{
-  fill: none;
-  stroke: #fecaca;
-  stroke-width: 2.75;
-  stroke-linecap: round;
+.miogames-menu-btn--sos.is-cooling .miogames-menu-icon--sos,
+.miogames-menu-btn--sos.is-busy .miogames-menu-icon--sos{
+  opacity: 1;
+  filter: none;
 }
 
 .miogames-menu-btn.is-open .miogames-menu-icon{
@@ -3600,21 +3711,75 @@ button:focus-visible{
   display: block;
 }
 
+.miogames-menu-icon--asset{
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.miogames-menu-icon--asset img{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.miogames-menu-btn.is-open .miogames-menu-icon--asset{
+  box-shadow: none;
+  outline: 2px solid color-mix(in srgb, currentColor 45%, transparent);
+  outline-offset: 2px;
+}
+
+
 .miogames-sheet--tall{
   max-height: min(85vh, 640px);
+}
+
+.miogames-sheet--chat{
+  overflow: visible;
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  margin-bottom: 12px;
+}
+
+.miogames-sheet--chat .miogames-sheet-body{
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
 }
 
 .miogames-sheet-chat{
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 280px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: visible;
 }
 
 .miogames-sheet-chat .miogames-chat-log{
   flex: 1 1 auto;
-  min-height: 200px;
-  max-height: 45vh;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.miogames-sheet-chat .miogames-chat-quick,
+.miogames-sheet-chat .miogames-chat-form{
+  flex: 0 0 auto;
+}
+
+.miogames-sheet--chat .miogames-chat-quick{
+  /* Bleed past sheet side padding so chips scroll past the curtain edge. */
+  margin-left: -18px;
+  margin-right: -18px;
+  padding-left: 18px;
+  padding-right: 18px;
 }
 
 .miogames-chat-quick{
@@ -3698,17 +3863,126 @@ button:focus-visible{
 }
 
 .miogames-sheet--entry{
-  max-height: min(72vh, 560px);
+  max-height: min(78vh, 620px);
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding-top: 0;
   padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
-  overflow: hidden;
+  overflow: visible;
   touch-action: pan-y;
 }
 
 .miogames-sheet--entry .miogames-sheet-body{
   display: contents;
+}
+
+.miogames-sheet--intro{
+  overflow: visible;
+  margin-top: 56px;
+}
+
+.miogames-sheet-root:has(.miogames-sheet--intro){
+  overflow: visible;
+}
+
+.miogames-sheet-head.is-minimal{
+  justify-content: flex-end;
+  min-height: 32px;
+}
+
+.miogames-sheet-head.is-minimal h2{
+  display: none;
+}
+
+.miogames-game-intro{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  padding-top: 4px;
+}
+
+.miogames-game-intro-hero{
+  width: min(220px, 58vw);
+  height: auto;
+  margin: -72px auto -4px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.miogames-game-intro-hero img{
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 160px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.18));
+}
+
+.miogames-game-intro-title{
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #1a1a1a;
+}
+
+.miogames-game-intro-desc{
+  margin: 0;
+  max-width: 28em;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgba(28, 28, 28, 0.72);
+}
+
+.miogames-game-intro-desc p{
+  margin: 0;
+}
+
+.miogames-contest-facts{
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 4px 2px 0;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+
+.miogames-contest-facts-row{
+  display: grid;
+  grid-template-columns: auto minmax(12px, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.25;
+  color: #1a1a1a;
+}
+
+.miogames-contest-facts-row dt{
+  margin: 0;
+  font-weight: 650;
+  color: rgba(28, 28, 28, 0.78);
+  white-space: nowrap;
+}
+
+.miogames-contest-facts-lead{
+  display: block;
+  min-width: 12px;
+  height: 0;
+  border-bottom: 1px dotted rgba(28, 28, 28, 0.22);
+  transform: translateY(-0.35em);
+}
+
+.miogames-contest-facts-row dd{
+  margin: 0;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #1a1a1a;
 }
 
 .miogames-entry-scroll{
@@ -3719,7 +3993,7 @@ button:focus-visible{
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-right: 2px;
+  padding: 8px 2px 0;
 }
 
 .miogames-entry-messages{
@@ -3761,11 +4035,6 @@ button:focus-visible{
   font-size: 13px;
   line-height: 1.4;
   color: #334155;
-}
-
-.miogames-info-sheet .miogames-contest-terms,
-.miogames-sheet-body .miogames-contest-terms{
-  margin-top: 12px;
 }
 
 .miogames-entry-footer{
@@ -4876,13 +5145,14 @@ button:focus-visible{
 }
 
 .miogames-result-sheet{
-  max-height: min(78vh, 560px);
+  max-height: min(88vh, 720px);
 }
 
 .miogames-result-sheet-body{
   display: grid;
   gap: 14px;
   padding-bottom: max(16px, env(safe-area-inset-bottom));
+  overflow: auto;
 }
 
 .miogames-result-card{
@@ -4980,6 +5250,93 @@ button:focus-visible{
   font-size: 12px;
   font-weight: 550;
   color: rgba(40, 40, 40, 0.48);
+}
+
+.miogames-result-rank{
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+
+.miogames-result-rank-head{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: rgba(40, 40, 40, 0.45);
+}
+
+.miogames-result-rank-list{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: min(36vh, 280px);
+  overflow: auto;
+}
+
+.miogames-result-rank-list li{
+  display: grid;
+  grid-template-columns: 22px 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.035);
+}
+
+.miogames-result-rank-list li.is-me{
+  background: rgba(255, 122, 24, 0.12);
+}
+
+.miogames-result-rank-pos{
+  font-size: 13px;
+  font-weight: 750;
+  color: rgba(40, 40, 40, 0.45);
+  text-align: center;
+}
+
+.miogames-result-rank-name{
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(28, 28, 28, 0.92);
+  line-height: 1.15;
+}
+
+.miogames-result-rank-name em{
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ff7a18;
+}
+
+.miogames-result-rank-name small{
+  font-size: 11px;
+  font-weight: 550;
+  color: rgba(40, 40, 40, 0.45);
+}
+
+.miogames-result-rank-reward{
+  font-size: 14px;
+  font-weight: 750;
+  color: rgba(28, 28, 28, 0.9);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.miogames-result-rank-list .miogames-board-avatar,
+.miogames-result-rank-list .miogames-user-face{
+  width: 32px;
+  height: 32px;
 }
 
 .miogames-result-share-btn{
@@ -6345,6 +6702,20 @@ button:focus-visible{
   flex-direction: row-reverse;
 }
 
+.miogames-chat-row .miogames-bubble-wrap{
+  max-width: 100%;
+}
+
+.miogames-chat-row .miogames-bubble.is-right{
+  --bubble-bg: #ffedd9;
+  color: rgba(28, 28, 28, 0.92);
+}
+
+.miogames-chat-row .miogames-chat-avatar{
+  margin-bottom: 10px; /* align with bubble body above hanging tail */
+}
+
+
 .miogames-chat-sticker{
   display: block;
   width: auto;
@@ -6437,31 +6808,51 @@ button:focus-visible{
 }
 
 .miogames-chat-form{
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
+  display: block;
 }
 
-.miogames-chat-form input{
+.miogames-chat-field{
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.miogames-chat-field input{
+  width: 100%;
+  box-sizing: border-box;
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 999px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   font: inherit;
   font-size: 13px;
   background: #fff;
 }
 
-.miogames-chat-form button{
+.miogames-chat-field.has-send input{
+  padding-right: 46px;
+}
+
+.miogames-chat-field button{
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
   border: 0;
   border-radius: 999px;
-  width: 40px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
   background: #ff7a18;
   color: #fff;
   font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
   cursor: pointer;
 }
 
-.miogames-chat-form button:disabled{
+.miogames-chat-field button:disabled{
   opacity: 0.45;
   cursor: default;
 }
@@ -7182,7 +7573,7 @@ button:focus-visible{
   max-height: 95%;
 }
 
-.miogames-me-center{
+.miogames-me-center-wrap{
   position: absolute;
   left: 50%;
   top: 1%;
@@ -7190,6 +7581,20 @@ button:focus-visible{
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
   z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.miogames-me-center{
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  transition: none;
+  will-change: auto;
+  z-index: auto;
   margin: 0;
   padding: 6px 14px;
   border: 0;
@@ -7232,14 +7637,21 @@ button:focus-visible{
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
 }
 
-.miogames-me-center-score .miogames-odometer--fixed{
-  color: #1a1a1a;
+.miogames-me-center-score .miogames-odometer--fixed,
+.miogames-me-center-score .miogames-tug-amount.is-up,
+.miogames-me-center-score .miogames-tug-amount.is-down,
+.miogames-me-center-score .miogames-tug-amount.is-flat{
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
 }
 
 .miogames-me-center-score .miogames-odometer--fixed.is-cashed-amount{
-  color: #16a34a;
+  color: #86efac;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
 }
 
 .miogames-me-center-meta{
@@ -7923,6 +8335,198 @@ button:focus-visible{
 }
 
 /*
+ * Speech bubbles: even rounded body + simple triangle tail.
+ */
+.miogames-bubble-wrap{
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: min(280px, 78vw);
+  padding-bottom: 10px;
+}
+
+.miogames-bubble-wrap.is-right{
+  margin-left: auto;
+}
+
+.miogames-bubble-wrap.is-compact{
+  max-width: min(240px, 72vw);
+}
+
+.miogames-bubble-shell{
+  /* No die-cut rim — it broke the speech-tail silhouette. */
+  filter: none;
+}
+
+.miogames-bubble-wrap.is-plain{
+  padding-bottom: 8px;
+}
+
+.miogames-bubble{
+  --bubble-bg: #ffffff;
+  --bubble-r: 18px;
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 0;
+  color: #1a1a1a;
+  background: var(--bubble-bg);
+  border-radius: var(--bubble-r);
+}
+
+/* Simple triangle tail — no SVG masks. */
+.miogames-bubble::after{
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  width: 14px;
+  height: 10px;
+  background: var(--bubble-bg);
+  pointer-events: none;
+}
+
+.miogames-bubble.is-left{
+  border-bottom-left-radius: 6px;
+}
+
+.miogames-bubble.is-left::after{
+  left: 14px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.miogames-bubble.is-right{
+  --bubble-bg: #549ef5;
+  color: #fff;
+  border-bottom-right-radius: 6px;
+}
+
+.miogames-bubble.is-right::after{
+  right: 14px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.miogames-bubble[data-tone="up"],
+.miogames-bubble[data-tone="you"]{
+  --bubble-bg: #d9f8e6;
+}
+
+.miogames-bubble[data-tone="down"]{
+  --bubble-bg: #ffe4e8;
+}
+
+.miogames-bubble[data-tone="floor"]{
+  --bubble-bg: #dcecff;
+}
+
+.miogames-bubble[data-tone="full"],
+.miogames-bubble[data-tone="credit"]{
+  --bubble-bg: #ffe3d2;
+}
+
+.miogames-bubble[data-tone="gift"]{
+  --bubble-bg: #ffe4f2;
+}
+
+.miogames-bubble[data-tone="sos"]{
+  --bubble-bg: #ffe0e0;
+}
+
+.miogames-bubble.is-compact{
+  --bubble-r: 16px;
+}
+
+.miogames-bubble.is-compact::after{
+  width: 12px;
+  height: 9px;
+  bottom: -6px;
+}
+
+.miogames-bubble-text{
+  position: relative;
+  margin: 0;
+  padding: 12px 14px;
+  font-family: "Nunito", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", ui-rounded,
+    system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: inherit;
+  word-break: break-word;
+}
+
+.miogames-bubble.is-compact .miogames-bubble-text{
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.miogames-bubble-media{
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  vertical-align: top;
+}
+
+.miogames-bubble-badge{
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-size: 22px;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(15, 23, 42, 0.18));
+}
+
+.miogames-bubble.is-compact .miogames-bubble-badge{
+  width: 26px;
+  height: 26px;
+  font-size: 18px;
+  top: -6px;
+  right: -2px;
+}
+
+.miogames-bubble-badge .miogames-live-status-avatar,
+.miogames-bubble-badge .miogames-user-face,
+.miogames-bubble-badge img{
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.miogames-bubble-badge .miogames-live-status-avatar{
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  overflow: hidden;
+}
+
+.miogames-status-dock .miogames-bubble-wrap{
+  pointer-events: auto;
+}
+
+.miogames-cursor-chip-status{
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/*
  * Die-cut stickers — CodePen vii120/vEggVwV
  * (-webkit-text-stroke + paint-order + drop-shadow + ::before gradient).
  * Font: Nunito (not Cherry Bomb One).
@@ -8130,8 +8734,7 @@ img.miogames-chat-sticker{
   text-align: left;
 }
 
-.miogames-sticker-face,
-.miogames-cursor-chip-status .miogames-live-status-avatar{
+.miogames-sticker-face{
   width: 40px !important;
   height: 40px !important;
   border-radius: 50%;
@@ -8150,13 +8753,29 @@ img.miogames-chat-sticker{
   margin: 0;
 }
 
-/* Chat/join: avatar beside text — never overlap the message. */
-
+/* User message: small avatar before the bubble (not a corner sticker). */
+.miogames-cursor-chip-status.has-avatar,
 .miogames-cursor-chip-status:has(.miogames-live-status-avatar){
   flex-direction: row;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-end;
+  gap: 6px;
   max-width: min(420px, 96vw);
+}
+
+.miogames-cursor-chip-status .miogames-live-status-avatar{
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fff;
+  background: #8a7f76;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+  flex-shrink: 0;
+  margin: 0 0 10px; /* sit with bubble body above hanging tail */
 }
 
 .miogames-cursor-chip-status:has(.miogames-live-status-avatar) .miogames-sticker-text{
@@ -9166,4 +9785,1048 @@ img.miogames-chat-sticker{
   font-size: 13px;
   pointer-events: none;
   z-index: 5;
+}
+
+.miogames-scene--airship{
+  --miogames-fw: 390;
+  --miogames-fh: 720;
+  background: linear-gradient(180deg, #3a8bcf 0%, #c5e8fb 100%);
+  place-items: stretch;
+}
+
+.miogames-scene--airship .miogames-frame{
+  display: none !important;
+}
+
+.miogames-airship-board{
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  /* Sky on ::before so Pixi grayscale doesn't stack with CSS filter on canvas. */
+}
+
+.miogames-airship-board::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* Furthest sky: radial from top-right + warm screen wash at bottom; stretches with width. */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(255, 221, 169, 0.82) 100%
+    ),
+    radial-gradient(
+      132.51% 123.06% at 100% 0%,
+      #f8e8eb 0%,
+      #55c4ed 30.77%,
+      #1370d4 60.58%
+    );
+  background-blend-mode: screen, normal;
+}
+
+.miogames-airship-board.is-desaturated::before{
+  filter: grayscale(1);
+}
+
+.miogames-airship-board canvas{
+  position: relative;
+  z-index: 1;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  touch-action: none;
+  background: transparent;
+}
+
+/* Finished contest: desaturate squeeze (frog/whale) playfield. */
+.miogames-page--settled:not(.miogames-page--pixi-play) .miogames-scene{
+  filter: grayscale(0.95) contrast(0.94);
+}
+
+.miogames-page--settled.miogames-page--pixi-play .miogames-scene--tappy{
+  background: #9ca3af;
+}
+
+.miogames-page--settled.miogames-page--pixi-play .miogames-tappy-board.is-desaturated::before{
+  filter: grayscale(1);
+}
+
+.miogames-scene--tappy{
+  --miogames-fw: 390;
+  --miogames-fh: 720;
+  background: transparent;
+  place-items: stretch;
+}
+
+.miogames-scene--tappy .miogames-frame{
+  display: none !important;
+}
+
+.miogames-tappy-board{
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.miogames-tappy-board::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* Same furthest sky as Dirigible. */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(255, 221, 169, 0.82) 100%
+    ),
+    radial-gradient(
+      132.51% 123.06% at 100% 0%,
+      #f8e8eb 0%,
+      #55c4ed 30.77%,
+      #1370d4 60.58%
+    );
+  background-blend-mode: screen, normal;
+}
+
+.miogames-tappy-board.is-desaturated::before{
+  filter: grayscale(1);
+}
+
+.miogames-tappy-board canvas{
+  position: relative;
+  z-index: 1;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  touch-action: none;
+  background: transparent;
+}
+
+/*
+ * Pixi play (airship / tappy): interactive board is a full-bleed background;
+ * all chrome sits above it. Frog/whale keep the flex slot under the bank.
+ */
+.miogames-page--pixi-play{
+  background: #7ec4ef;
+}
+
+.miogames-page--pixi-play .miogames-pixi-play-spacer{
+  order: 3;
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.miogames-page--partner.miogames-page--pixi-play .miogames-scene,
+.miogames-page--partner.miogames-page--pixi-play.miogames-page--ui-hidden .miogames-scene,
+.miogames-page--pixi-play.miogames-page--ui-hidden .miogames-scene{
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  order: unset !important;
+  flex: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  place-items: stretch !important;
+  background: transparent !important;
+}
+
+.miogames-page--pixi-play .miogames-airship-board,
+.miogames-page--pixi-play .miogames-tappy-board{
+  z-index: 1;
+}
+
+.miogames-page--pixi-play .miogames-tug,
+.miogames-page--partner.miogames-page--pixi-play .miogames-tug.miogames-swipe-layer{
+  position: relative;
+  z-index: 42;
+  pointer-events: none;
+}
+
+.miogames-page--pixi-play .miogames-tug button,
+.miogames-page--pixi-play .miogames-tug a,
+.miogames-page--pixi-play .miogames-tug [role="button"],
+.miogames-page--pixi-play .miogames-tug .miogames-tug-col--partner,
+.miogames-page--pixi-play .miogames-tug .miogames-tug-col--players,
+.miogames-page--pixi-play .miogames-tug .miogames-tug-col--me,
+.miogames-page--pixi-play .miogames-tug .miogames-tug-profile{
+  pointer-events: auto;
+}
+
+.miogames-page--pixi-play .miogames-campaign-header,
+.miogames-page--partner.miogames-page--pixi-play .miogames-campaign-header{
+  position: relative;
+  z-index: 42;
+  pointer-events: none;
+  background: transparent;
+}
+
+.miogames-page--pixi-play .miogames-campaign-header button,
+.miogames-page--pixi-play .miogames-campaign-header a,
+.miogames-page--pixi-play .miogames-campaign-header [role="button"],
+.miogames-page--pixi-play .miogames-campaign-header .miogames-top-chip,
+.miogames-page--pixi-play .miogames-campaign-header .miogames-tug-profile,
+.miogames-page--pixi-play .miogames-campaign-header .miogames-brand-logo-btn{
+  pointer-events: auto;
+}
+
+.miogames-page--pixi-play .miogames-bottom-chrome,
+.miogames-page--partner.miogames-page--pixi-play .miogames-bottom-chrome.miogames-swipe-layer{
+  position: relative;
+  z-index: 32;
+}
+
+.miogames-page--pixi-play .miogames-menu-campaign{
+  z-index: 33;
+}
+
+.miogames-page--pixi-play .miogames-cursor-canvas,
+.miogames-page--pixi-play canvas.miogames-cursor-canvas{
+  z-index: 18;
+}
+
+.miogames-page--pixi-play .miogames-press-ring,
+.miogames-page--pixi-play .miogames-float-pops,
+.miogames-page--pixi-play .miogames-coin-fountain{
+  z-index: 22;
+}
+
+.miogames-page--pixi-play .miogames-partner-banner{
+  position: relative;
+  z-index: 30;
+}
+
+/* Score only — status lives in bottom-chrome above the buttons (DOM order). */
+.miogames-page--loading .miogames-play-hud{
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.miogames-play-hud{
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.miogames-play-hud .miogames-me-center-wrap{
+  pointer-events: none;
+  /* Under bank/timer, but higher in the playfield. */
+  top: clamp(108px, 16vh, 168px);
+  z-index: 2;
+}
+
+.miogames-play-hud .miogames-me-center{
+  pointer-events: auto;
+}
+
+/* ── MioGames marketing landing (toy / sky world) ── */
+.mio-land{
+  --mio-sky-top: #3a8bcf;
+  --mio-sky-bot: #d7eefc;
+  --mio-cream: #fff8eb;
+  --mio-grass: #6bc24a;
+  --mio-ink: #1a2a3a;
+  --mio-muted: #3d5a73;
+  --mio-orange: #ff7a18;
+  --mio-orange-deep: #f05900;
+  --mio-gold: #ffd56a;
+  --mio-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mio-display: "Cherry Bomb One", "Nunito", ui-rounded, system-ui, sans-serif;
+  --mio-body: "Nunito", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif;
+  min-height: 100dvh;
+  background: var(--mio-cream);
+  color: var(--mio-ink);
+  font-family: var(--mio-body);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.mio-land *,
+.mio-land *::before,
+.mio-land *::after{ box-sizing: border-box; }
+.mio-land button,
+.mio-land a{ font: inherit; }
+
+.mio-land-skip{
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 100;
+  padding: 8px 12px;
+  background: var(--mio-ink);
+  color: #fff;
+  border-radius: 12px;
+  transform: translateY(-160%);
+  transition: transform 0.3s var(--mio-ease);
+}
+.mio-land-skip:focus{ transform: translateY(0); }
+
+.mio-land-nav-wrap{
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 16px 16px 0;
+  pointer-events: none;
+}
+.mio-land-nav{
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px 8px 8px 16px;
+  background: rgba(255,255,255,0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 2px solid rgba(255,255,255,0.9);
+  border-radius: 999px;
+  box-shadow: 0 10px 28px rgba(26, 80, 140, 0.18);
+}
+.mio-land-nav-brand{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mio-ink);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 15px;
+}
+.mio-land-nav-brand img{ display: block; border-radius: 8px; }
+.mio-land-nav-actions{ display: none; align-items: center; gap: 8px; }
+.mio-land-nav-burger{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mio-ink);
+  cursor: pointer;
+}
+.mio-land-nav-burger:hover{ background: rgba(58,139,207,0.12); }
+.mio-land-nav-burger:focus-visible,
+.mio-land-btn:focus-visible,
+.mio-land-faq-q:focus-visible{
+  outline: 3px solid #ffe08a;
+  outline-offset: 2px;
+}
+
+.mio-land-btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 0;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.2s var(--mio-ease), filter 0.25s var(--mio-ease), box-shadow 0.25s var(--mio-ease);
+}
+.mio-land-btn:active{ transform: scale(0.97) translateY(1px); }
+.mio-land-btn-primary{
+  color: #fff;
+  background: linear-gradient(180deg, #ff9a3c 0%, #ff7a18 55%, #f05900 100%);
+  box-shadow: 0 8px 0 #c2410c, 0 14px 24px rgba(240, 89, 0, 0.35);
+}
+.mio-land-btn-primary:hover{ filter: brightness(1.05); transform: translateY(-1px); }
+.mio-land-btn-ghost{
+  background: rgba(255,255,255,0.7);
+  color: var(--mio-ink);
+  border: 2px solid rgba(26,42,58,0.12);
+}
+.mio-land-btn-ghost:hover{ background: #fff; }
+.mio-land-btn-xl{
+  padding: 16px 28px;
+  font-size: 18px;
+  box-shadow: 0 10px 0 #c2410c, 0 18px 32px rgba(240, 89, 0, 0.4);
+}
+
+.mio-land-drawer{
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: linear-gradient(180deg, #3a8bcf 0%, #7ec8f0 45%, #d7eefc 100%);
+  padding: 96px 24px 40px;
+}
+.mio-land-drawer[hidden]{ display: none !important; }
+.mio-land-drawer-inner{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.mio-land-drawer-link{
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 16px 0;
+  border: 0;
+  border-bottom: 2px solid rgba(255,255,255,0.35);
+  background: transparent;
+  color: #fff;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  text-shadow: 0 2px 0 rgba(0,60,120,0.25);
+}
+
+/* Hero: full-bleed sky world */
+.mio-land-hero{
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-items: end;
+  padding: 0;
+  overflow: hidden;
+}
+.mio-land-hero-sky{
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.mio-land-hero-bg{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.mio-land-hero-wash{
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(26,80,140,0.18) 0%, transparent 28%),
+    linear-gradient(180deg, transparent 45%, rgba(255,248,235,0.55) 78%, var(--mio-cream) 100%);
+  pointer-events: none;
+}
+.mio-land-float{
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 10px 18px rgba(20,60,100,0.22));
+}
+.mio-land-float-sun{
+  top: 10%;
+  right: 8%;
+  width: clamp(72px, 16vw, 140px);
+  animation: mio-land-bob 5s var(--mio-ease) infinite;
+}
+.mio-land-float-cloud-a{
+  top: 18%;
+  left: -4%;
+  width: clamp(180px, 42vw, 420px);
+  opacity: 0.95;
+  animation: mio-land-drift 28s linear infinite;
+}
+.mio-land-float-cloud-b{
+  top: 32%;
+  right: -8%;
+  width: clamp(200px, 48vw, 480px);
+  opacity: 0.9;
+  animation: mio-land-drift-rev 36s linear infinite;
+}
+.mio-land-float-cloud-c{
+  top: 48%;
+  left: 18%;
+  width: clamp(90px, 18vw, 160px);
+  animation: mio-land-bob 4.2s 0.4s var(--mio-ease) infinite;
+}
+.mio-land-float-island{
+  bottom: 18%;
+  right: 4%;
+  width: clamp(120px, 28vw, 260px);
+  animation: mio-land-bob 6s 0.8s var(--mio-ease) infinite;
+}
+.mio-land-float-star{
+  top: 22%;
+  left: 12%;
+  width: clamp(36px, 7vw, 64px);
+  animation: mio-land-spin 8s linear infinite;
+}
+@keyframes mio-land-bob{
+  0%, 100%{ transform: translateY(0); }
+  50%{ transform: translateY(-14px); }
+}
+@keyframes mio-land-drift{
+  from{ transform: translateX(0); }
+  to{ transform: translateX(18vw); }
+}
+@keyframes mio-land-drift-rev{
+  from{ transform: translateX(0); }
+  to{ transform: translateX(-16vw); }
+}
+@keyframes mio-land-spin{
+  from{ transform: rotate(0deg); }
+  to{ transform: rotate(360deg); }
+}
+
+.mio-land-hero-copy{
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 120px 24px 72px;
+}
+.mio-land-hero-logo{
+  width: clamp(120px, 28vw, 180px);
+  height: auto;
+  filter: drop-shadow(0 12px 20px rgba(0,40,80,0.28));
+  animation: mio-land-pop 0.8s var(--mio-ease) both;
+}
+.mio-land-hero-title{
+  margin: 0;
+  font-family: var(--mio-display);
+  font-size: clamp(42px, 11vw, 72px);
+  line-height: 0.95;
+  font-weight: 400;
+  color: #fff;
+  text-shadow:
+    0 3px 0 #1a4f86,
+    0 8px 0 rgba(20,70,120,0.35),
+    0 16px 28px rgba(10,40,80,0.35);
+  text-wrap: balance;
+  animation: mio-land-pop 0.8s 0.08s var(--mio-ease) both;
+}
+.mio-land-hero-sub{
+  margin: 0;
+  max-width: 28rem;
+  font-size: 18px;
+  line-height: 1.45;
+  color: #12324f;
+  background: rgba(255,255,255,0.78);
+  border: 2px solid rgba(255,255,255,0.95);
+  border-radius: 18px;
+  padding: 12px 16px;
+  box-shadow: 0 10px 24px rgba(20,70,120,0.16);
+  text-wrap: pretty;
+  animation: mio-land-pop 0.8s 0.14s var(--mio-ease) both;
+}
+.mio-land-hero-cta{ animation: mio-land-pop 0.8s 0.2s var(--mio-ease) both; }
+.mio-land-proof{
+  margin: 0;
+  font-size: 14px;
+  color: #1f4d73;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+  animation: mio-land-pop 0.8s 0.26s var(--mio-ease) both;
+}
+@keyframes mio-land-pop{
+  from{ opacity: 0; transform: translateY(28px) scale(0.96); }
+  to{ opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.mio-land-tagline{
+  position: relative;
+  padding: 80px 24px;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255,224,138,0.55), transparent 40%),
+    radial-gradient(circle at 85% 70%, rgba(107,194,74,0.28), transparent 42%),
+    linear-gradient(180deg, #fff1c9 0%, #ffe8a3 100%);
+  overflow: hidden;
+}
+.mio-land-tagline-text{
+  position: relative;
+  z-index: 1;
+  margin: 0 auto;
+  max-width: 720px;
+  font-family: var(--mio-display);
+  font-size: clamp(32px, 7vw, 56px);
+  line-height: 1.05;
+  font-weight: 400;
+  text-align: center;
+  text-wrap: balance;
+}
+.mio-land-tagline-word{
+  color: rgba(26,42,58,0.28);
+  transition: color 0.5s var(--mio-ease), text-shadow 0.5s var(--mio-ease);
+}
+.mio-land-tagline-word.is-on{
+  color: #c2410c;
+  text-shadow: 0 3px 0 rgba(255,255,255,0.65);
+}
+.mio-land-tagline-star{
+  position: absolute;
+  right: 8%;
+  bottom: 12%;
+  width: 72px;
+  animation: mio-land-bob 4s var(--mio-ease) infinite;
+}
+
+.mio-land-section{ padding: 72px 24px 0; }
+.mio-land-section-inner{
+  position: relative;
+  max-width: 960px;
+  margin: 0 auto;
+}
+.mio-land-kicker{
+  margin: 0 0 8px;
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffe08a;
+  color: #8a4b00;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.mio-land-h2{
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--mio-display);
+  font-size: clamp(28px, 5.5vw, 44px);
+  line-height: 1.05;
+  font-weight: 400;
+  color: var(--mio-ink);
+  text-wrap: balance;
+}
+.mio-land-lead{
+  margin: 16px 0 0;
+  max-width: 40rem;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--mio-muted);
+  text-wrap: pretty;
+}
+
+.mio-land-problem{
+  background: linear-gradient(180deg, var(--mio-cream) 0%, #e8f7ff 100%);
+}
+.mio-land-problem-art{
+  position: absolute;
+  right: 0;
+  top: -20px;
+  display: flex;
+  gap: 8px;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.mio-land-problem-art img{
+  width: clamp(56px, 12vw, 100px);
+  height: auto;
+  filter: drop-shadow(0 8px 12px rgba(0,0,0,0.15));
+}
+.mio-land-problem-art img:last-child{ transform: translateY(28px); }
+
+.mio-land-benefits-sec{
+  padding-top: 80px;
+  background: linear-gradient(180deg, #e8f7ff 0%, #d7eefc 40%, #b8e4a8 100%);
+}
+.mio-land-benefits{
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.mio-land-benefit{
+  position: relative;
+  padding: 24px 20px 20px;
+  border-radius: 24px;
+  border: 3px solid rgba(255,255,255,0.85);
+  box-shadow: 0 12px 0 rgba(20,70,120,0.12), 0 18px 32px rgba(20,70,120,0.12);
+  overflow: hidden;
+  transition: transform 0.35s var(--mio-ease);
+}
+.mio-land-benefit:hover{ transform: translateY(-4px); }
+.mio-land-benefit--gold{ background: linear-gradient(160deg, #fff7d6 0%, #ffd56a 100%); }
+.mio-land-benefit--sun{ background: linear-gradient(160deg, #fff1e0 0%, #ffb347 100%); }
+.mio-land-benefit--island{ background: linear-gradient(160deg, #e8ffe0 0%, #7ed957 100%); }
+.mio-land-benefit--cloud{ background: linear-gradient(160deg, #f4fbff 0%, #8fd3ff 100%); }
+.mio-land-benefit-sprite{
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 6px 8px rgba(0,0,0,0.12));
+}
+.mio-land-benefit-title{
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+.mio-land-benefit-detail{
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--mio-muted);
+}
+
+.mio-land-how{
+  background: linear-gradient(180deg, #b8e4a8 0%, #fff8eb 55%);
+  padding-top: 80px;
+}
+.mio-land-steps{
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.mio-land-step{
+  position: relative;
+  padding: 24px 20px 20px;
+  background: #fff;
+  border-radius: 24px;
+  border: 3px solid #ffe08a;
+  box-shadow: 0 10px 0 #f59e0b;
+}
+.mio-land-step-n{
+  position: absolute;
+  top: -14px;
+  left: 18px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff9a3c, #f05900);
+  color: #fff;
+  font-weight: 900;
+  font-size: 16px;
+  box-shadow: 0 4px 0 #c2410c;
+}
+.mio-land-step-art{
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin: 8px 0 4px;
+}
+.mio-land-step-title{
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.mio-land-step-detail{
+  margin: 8px 0 0;
+  color: var(--mio-muted);
+  font-size: 16px;
+}
+
+.mio-land-proof-block{
+  padding-top: 72px;
+  background: linear-gradient(180deg, #fff8eb 0%, #fff1c9 100%);
+}
+.mio-land-playfield{
+  position: relative;
+  margin: 28px 0 0;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 4px solid #fff;
+  box-shadow: 0 16px 0 rgba(26,80,140,0.12), 0 24px 40px rgba(26,80,140,0.18);
+  aspect-ratio: 16 / 9;
+  background: #3a8bcf;
+}
+.mio-land-playfield-bg{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mio-land-playfield-hud{
+  position: absolute;
+  inset: auto 16px 16px auto;
+  display: flex;
+  gap: 10px;
+}
+.mio-land-chip{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 88px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.94);
+  border: 2px solid #fff;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.18);
+}
+.mio-land-chip span{
+  font-size: 12px;
+  color: var(--mio-muted);
+}
+.mio-land-chip strong{
+  font-size: 24px;
+  line-height: 1.1;
+  font-weight: 900;
+  color: var(--mio-ink);
+}
+.mio-land-chip-pool strong{ color: #c2410c; }
+
+.mio-land-quote{
+  margin: 24px 0 0;
+  padding: 24px;
+  background: #fff;
+  border-radius: 24px;
+  border: 3px solid #8fd3ff;
+  box-shadow: 0 10px 0 #3a8bcf;
+}
+.mio-land-quote blockquote{
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.mio-land-quote figcaption{
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--mio-muted);
+}
+.mio-land-stats{
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.mio-land-stats li{
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fff 0%, #e8f7ff 100%);
+  border: 2px solid #fff;
+  box-shadow: 0 8px 0 rgba(58,139,207,0.2);
+  text-align: center;
+}
+.mio-land-stats strong{
+  font-size: clamp(18px, 4vw, 24px);
+  font-weight: 900;
+  color: #0f4c81;
+}
+.mio-land-stats span{
+  font-size: 13px;
+  color: var(--mio-muted);
+}
+
+.mio-land-faq-sec{
+  padding-top: 72px;
+  background: linear-gradient(180deg, #fff1c9 0%, #fff8eb 100%);
+}
+.mio-land-faq{
+  margin-top: 28px;
+  background: #fff;
+  border-radius: 24px;
+  border: 3px solid #ffe08a;
+  box-shadow: 0 12px 0 #f59e0b;
+  overflow: hidden;
+}
+.mio-land-faq-item{ border-bottom: 2px solid #fff1c9; }
+.mio-land-faq-item:last-child{ border-bottom: 0; }
+.mio-land-faq-q{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--mio-ink);
+  cursor: pointer;
+}
+.mio-land-faq-chev{
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #ffe08a;
+  color: #8a4b00;
+  font-weight: 900;
+}
+.mio-land-faq-a{ padding: 0 20px 18px; }
+.mio-land-faq-a p{
+  margin: 0;
+  color: var(--mio-muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.mio-land-final{
+  padding: 72px 24px 80px;
+  background: linear-gradient(180deg, #fff8eb 0%, #d7eefc 100%);
+}
+.mio-land-final-stage{
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.85)),
+    linear-gradient(180deg, #7ec8f0, #ffe08a);
+  border-radius: 32px;
+  border: 4px solid #fff;
+  box-shadow: 0 16px 0 rgba(58,139,207,0.25), 0 28px 48px rgba(26,80,140,0.2);
+  overflow: hidden;
+}
+.mio-land-final-cloud{
+  position: absolute;
+  left: -6%;
+  top: 8%;
+  width: 42%;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.mio-land-final-sun{
+  position: absolute;
+  right: 6%;
+  top: 10%;
+  width: 88px;
+  animation: mio-land-bob 5s var(--mio-ease) infinite;
+  pointer-events: none;
+}
+.mio-land-final-logo{
+  position: relative;
+  z-index: 1;
+  width: 100px;
+  height: auto;
+  filter: drop-shadow(0 8px 12px rgba(0,0,0,0.18));
+}
+.mio-land-final-stage .mio-land-h2,
+.mio-land-final-stage .mio-land-lead{
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  max-width: none;
+  text-align: center;
+}
+
+.mio-land-footer{
+  padding: 40px 24px 56px;
+  background: #1a4f86;
+  color: #e8f7ff;
+}
+.mio-land-footer-inner{
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mio-land-footer-brand{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+.mio-land-footer-note{ margin: 0; opacity: 0.85; font-size: 14px; }
+.mio-land-footer-links{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+.mio-land-footer-links a,
+.mio-land-footer-links button{
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #fff;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.mio-land-reveal{
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.7s var(--mio-ease), transform 0.7s var(--mio-ease);
+}
+.mio-land-reveal.is-in{
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (min-width: 860px){
+  .mio-land-nav-actions{ display: flex; }
+  .mio-land-nav-burger{ display: none; }
+  .mio-land-hero-copy{ padding-bottom: 96px; }
+  .mio-land-benefits{ grid-template-columns: 1fr 1fr; gap: 20px; }
+  .mio-land-steps{ grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .mio-land-float-island{ bottom: 22%; right: 8%; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .mio-land-float,
+  .mio-land-hero-logo,
+  .mio-land-hero-title,
+  .mio-land-hero-sub,
+  .mio-land-hero-cta,
+  .mio-land-proof,
+  .mio-land-final-sun,
+  .mio-land-tagline-star,
+  .mio-land-reveal,
+  .mio-land-tagline-word,
+  .mio-land-btn{
+    animation: none !important;
+    transition: none !important;
+  }
+  .mio-land-reveal{ opacity: 1; transform: none; }
+  .mio-land-hero-logo,
+  .mio-land-hero-title,
+  .mio-land-hero-sub,
+  .mio-land-hero-cta,
+  .mio-land-proof{ opacity: 1; transform: none; }
 }

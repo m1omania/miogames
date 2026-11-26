@@ -3,6 +3,7 @@
 Telegram Mini App contests (squeeze / partner pools). Separate product from Skachuha.
 
 - **Domain:** https://miogames.ru  
+- **Solar white-label:** https://solar.miogames.ru (SOLARGROUP cabinet shell; Host → same miogames app)  
 - **Balances:** fresh (not shared with Skachuha)  
 - **Bot:** `@miogames_bot`  
 - **Infra:** same VPS as Skachuha, **second** docker compose
@@ -28,8 +29,10 @@ cp .env.example .env.deploy   # fill secrets
 docker compose up -d --build
 ```
 
-Caddy on the host (or pricewatch caddy) must route `miogames.ru` → `miogames-app:80`.
+Caddy on the host (or pricewatch caddy) must route `miogames.ru` and `solar.miogames.ru` → `miogames-app:80`.
 See `deploy/Caddyfile.miogames` and `deploy/CADDY.md`.
+
+Local preview of Solar shell: open `http://localhost:5174/?site=solar` or `localStorage.setItem('solar.dev','1')`.
 
 ## Telegram URLs (не путать)
 

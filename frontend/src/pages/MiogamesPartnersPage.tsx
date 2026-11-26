@@ -13,13 +13,13 @@ import { isMiogamesWebBrowser } from "../lib/telegramAuth";
 import {
   DEFAULT_DRAIN_DENSITY,
   MIOGAMES_GUARANTEED_FLOOR_ENABLED,
-  MIOGAMES_SQUEEZE_THEMES,
+  MIOGAMES_PARTNER_THEMES,
   computeDrainMetrics,
   formatCreditsAmount,
   formatDrainDurationHours,
   readMiogamesRef,
   rememberMiogamesRef,
-  type SqueezeTheme,
+  type PartnerTheme,
 } from "../lib/miogames";
 import { lockDocumentScroll, resetMobileViewport } from "../lib/mobileViewport";
 import { slugifyContestName } from "../lib/slugify";
@@ -75,9 +75,11 @@ const STEPS = ALL_STEPS.filter(
 
 type StepId = (typeof ALL_STEPS)[number]["id"];
 
-const THEME_LABEL: Record<SqueezeTheme, string> = {
+const THEME_LABEL: Record<PartnerTheme, string> = {
   frog: "Лягушка",
   whale: "Кит",
+  airship: "Дирижабль",
+  tappy: "Тапалка",
 };
 
 export function MiogamesPartnersPage({
@@ -97,7 +99,7 @@ export function MiogamesPartnersPage({
     else requireAuth({ reason: msg });
   };
   const [stepIndex, setStepIndex] = useState(0);
-  const [theme, setTheme] = useState<SqueezeTheme>("frog");
+  const [theme, setTheme] = useState<PartnerTheme>("frog");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -217,7 +219,8 @@ export function MiogamesPartnersPage({
   }, [name]);
 
   function canProceed(id: StepId): boolean {
-    if (id === "theme") return theme === "frog" || theme === "whale";
+    if (id === "theme")
+      return theme === "frog" || theme === "whale" || theme === "airship" || theme === "tappy";
     if (id === "name") {
       if (name.trim().length < 2) return false;
       if (slugAvailable === false) return false;
@@ -415,9 +418,9 @@ export function MiogamesPartnersPage({
           >
             {step.id === "theme" ? (
               <>
-                <p className="miogames-contest-lead">Кого будут нажимать?</p>
+                <p className="miogames-contest-lead">Какая игра?</p>
                 <div className="miogames-contest-theme-grid" role="radiogroup" aria-label="Герой">
-                  {MIOGAMES_SQUEEZE_THEMES.map((opt) => (
+                  {MIOGAMES_PARTNER_THEMES.map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
@@ -431,7 +434,10 @@ export function MiogamesPartnersPage({
                     </button>
                   ))}
                 </div>
-                <p className="miogames-contest-hint">Механика одна и та же — отличается только герой.</p>
+                <p className="miogames-contest-hint">
+                  {MIOGAMES_PARTNER_THEMES.find((t) => t.id === theme)?.hint ??
+                    "Механика вклада одна — отличается управление и герой."}
+                </p>
               </>
             ) : null}
 

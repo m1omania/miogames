@@ -82,6 +82,14 @@ _MIOGAMES_NOTIFY_EXTRA = {
     "last_progress_day": "INTEGER DEFAULT 0",
 }
 
+_CREDIT_WALLET_EXTRA_COLUMNS = {
+    "solar_bonus_cents": "INTEGER DEFAULT 0",
+}
+
+_CREDIT_WALLET_EXTRA_COLUMNS = {
+    "solar_bonus_cents": "INTEGER DEFAULT 0",
+}
+
 
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
@@ -134,6 +142,8 @@ def _ensure_sqlite_columns() -> None:
         _ensure_columns(conn, "miogames_partners", _MIOGAMES_PARTNER_EXTRA_COLUMNS)
         _ensure_columns(conn, "miogames_partner_stats", _MIOGAMES_PARTNER_STAT_EXTRA)
         _ensure_columns(conn, "miogames_partner_notify_subs", _MIOGAMES_NOTIFY_EXTRA)
+        _ensure_columns(conn, "credit_wallets", _CREDIT_WALLET_EXTRA_COLUMNS)
+        _ensure_columns(conn, "credit_wallets", _CREDIT_WALLET_EXTRA_COLUMNS)
 
 
 def _ensure_admins(db: Session) -> None:

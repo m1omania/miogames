@@ -10,6 +10,7 @@ from app.api.routes_auth import router as auth_router
 from app.api.routes_credits import router as credits_router
 from app.api.routes_miogames import router as miogames_router
 from app.api.routes_notifications import router as notifications_router
+from app.api.routes_solar import router as solar_router
 from app.api.routes_telegram import router as telegram_router
 from app.api.routes_users import router as users_router
 from app.config import get_settings
@@ -50,6 +51,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(credits_router)
+app.include_router(solar_router)
 app.include_router(notifications_router)
 app.include_router(telegram_router)
 app.include_router(miogames_router)

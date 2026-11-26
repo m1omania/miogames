@@ -102,7 +102,7 @@ export function MiogamesMyGamesPage({
   onOpenGame: (slug: string) => void;
   onCreateGame?: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>("mine");
+  const [tab, setTab] = useState<Tab>("all");
   const [mine, setMine] = useState<GameRow[]>([]);
   const [all, setAll] = useState<GameRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -116,8 +116,12 @@ export function MiogamesMyGamesPage({
         fetchMyMiogamesGames(),
         listMiogamesPartners(false),
       ]);
-      setMine(mineFromApi(games));
-      setAll(allFromApi(partners));
+      const nextMine = mineFromApi(games);
+      const nextAll = allFromApi(partners);
+      setMine(nextMine);
+      setAll(nextAll);
+      // No games yet → show everyone, no tabs. Once playing → tabs Мои / Все.
+      setTab(nextMine.length > 0 ? "mine" : "all");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Не удалось загрузить игры");
     } finally {
@@ -129,7 +133,9 @@ export function MiogamesMyGamesPage({
     void load();
   }, [load]);
 
-  const rows = tab === "mine" ? mine : all;
+  const showTabs = !loading && mine.length > 0;
+  const activeTab: Tab = showTabs ? tab : "all";
+  const rows = activeTab === "mine" ? mine : all;
 
   const fromGame = useMemo(() => {
     const slug = (fromSlug || "").trim().toLowerCase();
@@ -168,28 +174,30 @@ export function MiogamesMyGamesPage({
           />
         </header>
 
-        <div className="miogames-partners-tabs miogames-my-games-tabs" role="tablist" aria-label="Игры">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "mine"}
-            className={`miogames-partners-tab${tab === "mine" ? " is-active" : ""}`}
-            onClick={() => setTab("mine")}
-          >
-            Мои
-            <span className="miogames-partners-tab-count">{mine.length}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "all"}
-            className={`miogames-partners-tab${tab === "all" ? " is-active" : ""}`}
-            onClick={() => setTab("all")}
-          >
-            Все
-            <span className="miogames-partners-tab-count">{all.length}</span>
-          </button>
-        </div>
+        {showTabs ? (
+          <div className="miogames-partners-tabs miogames-my-games-tabs" role="tablist" aria-label="Игры">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "mine"}
+              className={`miogames-partners-tab${tab === "mine" ? " is-active" : ""}`}
+              onClick={() => setTab("mine")}
+            >
+              Мои
+              <span className="miogames-partners-tab-count">{mine.length}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "all"}
+              className={`miogames-partners-tab${tab === "all" ? " is-active" : ""}`}
+              onClick={() => setTab("all")}
+            >
+              Все
+              <span className="miogames-partners-tab-count">{all.length}</span>
+            </button>
+          </div>
+        ) : null}
 
         <div className="miogames-my-games-body">
           {loading ? <p className="miogames-wallet-note">Загружаем…</p> : null}
@@ -198,7 +206,7 @@ export function MiogamesMyGamesPage({
           {!loading && !error ? (
             rows.length === 0 ? (
               <p className="miogames-wallet-note">
-                {tab === "mine" ? "Вы пока нигде не играете" : "Пока нет состязаний"}
+                {activeTab === "mine" ? "Вы пока нигде не играете" : "Пока нет состязаний"}
               </p>
             ) : (
               <ul className="miogames-my-games-grid" role="tabpanel">
@@ -206,7 +214,7 @@ export function MiogamesMyGamesPage({
                   const finished = isFinished(g.status);
                   const isFrom = fromGame && g.slug === fromGame.slug;
                   return (
-                    <li key={`${tab}-${g.id}`}>
+                    <li key={`${activeTab}-${g.id}`}>
                       <button
                         type="button"
                         className={`miogames-my-games-tile${finished ? " is-past" : ""}${
@@ -230,7 +238,7 @@ export function MiogamesMyGamesPage({
                           ) : null}
                         </span>
                         <strong className="miogames-my-games-tile-name">{g.name}</strong>
-                        <span className="miogames-my-games-tile-stats">{tileStats(g, tab)}</span>
+                        <span className="miogames-my-games-tile-stats">{tileStats(g, activeTab)}</span>
                       </button>
                     </li>
                   );

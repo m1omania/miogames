@@ -26,7 +26,9 @@ class Settings(BaseSettings):
     source_adapter: str = "mock"
     database_url: str = _default_database_url()
     cors_origins: str = (
-        "http://localhost:5173,http://127.0.0.1:5173,"
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,"
+        "https://miogames.ru,https://www.miogames.ru,"
+        "https://solar.miogames.ru,https://www.solar.miogames.ru,"
         "https://miogames.vercel.app"
     )
 

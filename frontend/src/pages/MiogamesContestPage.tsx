@@ -65,7 +65,7 @@ import { MiogamesCoinFountain } from "../components/MiogamesCoinFountain";
 import { MiogamesFloatPops } from "../components/MiogamesFloatPops";
 import { MiogamesRewardFlyToChip } from "../components/MiogamesRewardFlyToChip";
 import { MiogamesTelegramDebug } from "../components/MiogamesTelegramDebug";
-import { MiogamesStatusSticker } from "../components/MiogamesStatusSticker";
+import { MiogamesBubble } from "../components/MiogamesBubble";
 import { MiogamesProfilePanel } from "../components/MiogamesProfilePanel";
 import { MiogamesMoneyOdometer } from "../components/MiogamesMoneyOdometer";
 import { MiogamesWalletCoinBurst } from "../components/MiogamesWalletCoinBurst";
@@ -100,6 +100,9 @@ import {
   formatDrainFlowHourly,
   formatHold,
   miogamesEffectiveGuaranteed,
+  isAirshipTheme,
+  isPixiPlayTheme,
+  isTappyTheme,
   isEarlyScoreAccrual,
   parseServerDateMs,
   tugBarFundLayout,
@@ -113,7 +116,10 @@ import {
   loadMiogamesLifetime,
   loadMiogamesRewards,
   markMiogamesEntrySeen,
+  normalizePartnerTheme,
   normalizeSqueezeTheme,
+  partnerThemeBlurb,
+  partnerThemeHeroUrl,
   readMiogamesRef,
   rememberMiogamesRef,
   resolveMiogamesStatus,
@@ -121,8 +127,12 @@ import {
   saveMiogamesLifetime,
   saveMiogamesRewards,
   walletHistoryTitle,
+  type PartnerTheme,
   type SqueezeTheme,
 } from "../lib/miogames";
+import { MiogamesAirshipBoard } from "../components/MiogamesAirshipBoard";
+import { MiogamesTappyBoard } from "../components/MiogamesTappyBoard";
+import { preloadMiogamesPixiAssets } from "../lib/miogamesPixiPreload";
 import { isMiogamesWebBrowser, isTelegramClientLikely } from "../lib/telegramAuth";
 import {
   miogamesResultShareText,
@@ -132,11 +142,14 @@ import {
 
 gsap.registerPlugin(useGSAP);
 
+/**
+ * Lite HUD experiment (feature/lite-hud): hide fund + common contribution on the
+ * contest surface. Personal score + timer stay. Mechanics unchanged.
+ */
+const MIOGAMES_LITE_HUD = true;
+
 /** Must match backend `SOS_COOLDOWN` (5 minutes). */
 const MIOGAMES_SOS_COOLDOWN_SEC = 300;
-/** Ring for the large center SOS button (~64px). */
-const MIOGAMES_SOS_RING_R = 26;
-const MIOGAMES_SOS_RING_C = 2 * Math.PI * MIOGAMES_SOS_RING_R;
 
 function formatSosWait(sec: number): string {
   if (sec >= 60) {
@@ -262,6 +275,14 @@ function peopleCountLabel(n: number): string {
   return `${n} человек`;
 }
 
+function playersCountLabel(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${n} игрок`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} игрока`;
+  return `${n} игроков`;
+}
+
 /** Countdown as MM:SS for the last hour. */
 function formatUrgentCountdown(leftSec: number): string {
   const sec = Math.max(0, Math.floor(leftSec));
@@ -363,35 +384,6 @@ function updateSceneMagnet(
     el.style.setProperty("--miogames-magnet-x", `${((dx / distPx) * pull).toFixed(2)}px`);
     el.style.setProperty("--miogames-magnet-y", `${((dy / distPx) * pull).toFixed(2)}px`);
   });
-}
-
-function stickerToneColor(tone: string | undefined): string {
-  switch (tone) {
-    case "up":
-    case "you":
-      return "#5fe08a";
-    case "down":
-      return "#ff8a96";
-    case "floor":
-      return "#7eb6ff";
-    case "full":
-    case "credit":
-      return "#ff6b1a";
-    case "gift":
-      return "#ffa3d4";
-    case "chat":
-    case "join":
-    case "system":
-      return "#ffffff";
-    case "sos":
-      return "#ff7b7b";
-    case "idle":
-    case "empty":
-    case "settled":
-      return "#ffffff";
-    default:
-      return "#ffffff";
-  }
 }
 
 function MiogamesBoardAvatar({
@@ -925,7 +917,6 @@ export function MiogamesContestPage({
   const [ready, setReady] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
   const [frameIndex, setFrameIndex] = useState(0);
-  const [hintVisible, setHintVisible] = useState(true);
   const [pressCount, setPressCount] = useState(0);
   const [holdMs, setHoldMs] = useState(0);
   const [panel, setPanel] = useState<Panel>(null);
@@ -938,10 +929,6 @@ export function MiogamesContestPage({
   const [gifts, setGifts] = useState<MiogamesGift[]>([]);
   const [panelLoading, setPanelLoading] = useState(false);
   const [panelError, setPanelError] = useState<string | null>(null);
-  const [rewardToast, setRewardToast] = useState<{
-    type: "credit" | "gift";
-    text: string;
-  } | null>(null);
   const [rewardFly, setRewardFly] = useState<{
     key: number;
     type: "credit" | "gift";
@@ -1041,7 +1028,7 @@ export function MiogamesContestPage({
   const floorHitTimerRef = useRef(0);
   const publishChatToStatusRef = useRef<(msg: MiogamesChatMessage) => void>(() => undefined);
   const tugCoinRef = useRef<HTMLDivElement | null>(null);
-  const tugMeRef = useRef<HTMLButtonElement | null>(null);
+  const tugMeRef = useRef<HTMLDivElement | null>(null);
   const prelimScoreRef = useRef<HTMLSpanElement | null>(null);
   const cursorChipRef = useRef<HTMLDivElement | null>(null);
   const walletBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -1058,6 +1045,8 @@ export function MiogamesContestPage({
   const pressureRef = useRef(0);
   const velocityRef = useRef(0);
   const pressedRef = useRef(false);
+  const beginPressRef = useRef<(opts?: { combo?: boolean }) => void>(() => undefined);
+  const endPressRef = useRef<() => void>(() => undefined);
   const frameIndexRef = useRef(0);
   const squeezePackRef = useRef(MIOGAMES_SQUEEZE_THEME_PACKS.frog);
   const holdMsRef = useRef(0);
@@ -1124,6 +1113,10 @@ export function MiogamesContestPage({
   const partnerDescription =
     partnerMeta?.description || (partnerSlug ? live?.description : "") || "";
   const partnerLogo = partnerMeta?.logo_url || live?.logo_url || null;
+  const partnerTheme: PartnerTheme = normalizePartnerTheme(partnerMeta?.theme);
+  const airshipMode = isAirshipTheme(partnerTheme);
+  const tappyMode = isTappyTheme(partnerTheme);
+  const pixiPlayMode = isPixiPlayTheme(partnerTheme);
   const squeezeTheme: SqueezeTheme = normalizeSqueezeTheme(partnerMeta?.theme);
   const squeezePack = MIOGAMES_SQUEEZE_THEME_PACKS[squeezeTheme];
   squeezePackRef.current = squeezePack;
@@ -1350,7 +1343,20 @@ export function MiogamesContestPage({
       ? `${displayBonusAmount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0кр.`
       : "0.00\u00a0кр.";
   const resultHoldLabel =
-    rewardHoldMs > 0 ? `Удержание ${formatHold(rewardHoldMs)}` : null;
+    rewardHoldMs > 0 ? formatHold(rewardHoldMs) : "—";
+  const resultBankLabel =
+    displayPartnerAmount > 0
+      ? `${formatCreditsExact(displayPartnerAmount)}\u00a0кр.`
+      : "0\u00a0кр.";
+  const resultRankEntries = (board?.entries ?? [])
+    .slice()
+    .sort((a, b) => {
+      const sa = Number(a.estimated_share) || 0;
+      const sb = Number(b.estimated_share) || 0;
+      if (sb !== sa) return sb - sa;
+      return (b.hold_ms || 0) - (a.hold_ms || 0);
+    })
+    .map((entry, idx) => ({ ...entry, rank: idx + 1 }));
   const scoreIdleCta =
     !contestSettled &&
     !pressingUi &&
@@ -1359,13 +1365,6 @@ export function MiogamesContestPage({
   const scoreIdleCtaText = "Играй и копи вклад";
   const scoreEarly =
     !contestSettled && isEarlyScoreAccrual(displayBonusAmount, rewardHoldMs);
-  const scoreOrientLabel = contestSettled
-    ? null
-    : scoreEarly
-      ? pressingUi || prelimTone === "up"
-        ? "растёт"
-        : "твоя доля"
-      : "ориентир.";
   const campaignCountdown = formatCountdownClock(
     live?.status === "settled" ? null : live?.ends_at,
     nowTick,
@@ -1632,12 +1631,6 @@ export function MiogamesContestPage({
     text: string,
     opts?: { count?: number },
   ) {
-    const payload = { type, text };
-    setRewardToast(payload);
-    window.setTimeout(
-      () => setRewardToast((cur) => (cur?.text === text && cur.type === type ? null : cur)),
-      2200,
-    );
     showStatusSpotlight(rewardStatusPayload(type, text), 2800);
     const count =
       type === "gift"
@@ -1696,6 +1689,39 @@ export function MiogamesContestPage({
     setSettleCeremony(null);
     settleStartedRef.current = null;
   }, [partnerSlug]);
+
+  // Guest played free → then logged in: claim real entry without showing the gate again.
+  useEffect(() => {
+    if (!partnerSlug || !user) return;
+    if (!guestEntered) return;
+    if (live?.my_entered || isContestOwner) return;
+    if (entryFee > 0) return;
+    if (entryBusy || entryBurst) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const result = await enterMiogamesPartner(partnerSlug);
+        if (cancelled) return;
+        if (result.balance != null) setWalletBalance(result.balance);
+        setLive((prev) =>
+          prev
+            ? {
+                ...prev,
+                my_entered: true,
+                pool_value: result.pool_value,
+                entry_fee: result.entry_fee,
+              }
+            : prev,
+        );
+      } catch {
+        /* gate will show again if needed */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [partnerSlug, user?.id, guestEntered, live?.my_entered]);
 
   useEffect(() => {
     campaignTransitRef.current = campaignTransit;
@@ -1949,9 +1975,31 @@ export function MiogamesContestPage({
     // Wait for partner meta so we load the correct creature pack.
     if (partnerSlug && !partnerMeta && !partnerMissing) return;
     let cancelled = false;
+    const keepUi = campaignTransitRef.current;
+
+    // Pixi boards (airship / tappy) — preload textures before revealing UI.
+    if (isPixiPlayTheme(partnerMeta?.theme)) {
+      if (!keepUi) {
+        setReady(false);
+        setLoadProgress(0);
+      }
+      setFrameIndex(0);
+      frameIndexRef.current = 0;
+      const theme = isTappyTheme(partnerMeta?.theme) ? "tappy" : "airship";
+      void preloadMiogamesPixiAssets(theme, (p) => {
+        if (!cancelled) setLoadProgress(p);
+      }).then(() => {
+        if (cancelled) return;
+        setLoadProgress(1);
+        setReady(true);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
     const pack = MIOGAMES_SQUEEZE_THEME_PACKS[normalizeSqueezeTheme(partnerMeta?.theme)];
     squeezePackRef.current = pack;
-    const keepUi = campaignTransitRef.current;
     if (!keepUi) {
       setReady(false);
       setLoadProgress(0);
@@ -2252,29 +2300,40 @@ export function MiogamesContestPage({
   useEffect(() => {
     if (!ready) return;
     // Fast squash while held; slow unwind on release (per-theme pack).
+    // Airship still uses this loop for hold accrual / gifts — only skip frame spring.
 
     const tick = (ts: number) => {
       const last = lastTsRef.current || ts;
       const dt = Math.min(0.048, (ts - last) / 1000);
       lastTsRef.current = ts;
       const pack = squeezePackRef.current;
+      const pixiPlay = isPixiPlayTheme(partnerMeta?.theme);
 
       let pressure = pressureRef.current;
       let velocity = velocityRef.current;
-      if (pressedRef.current) {
-        const accel =
-          (1 - pressure) * pack.pressStiffness - velocity * pack.pressDamping;
-        velocity += accel * dt * pack.pressBoost;
-        pressure = clamp01(pressure + velocity * dt);
-      } else if (pressure > 0) {
-        pressure = Math.max(0, pressure - pack.releaseSpeed * dt);
-        velocity = 0;
+      if (!pixiPlay) {
+        if (pressedRef.current) {
+          const accel =
+            (1 - pressure) * pack.pressStiffness - velocity * pack.pressDamping;
+          velocity += accel * dt * pack.pressBoost;
+          pressure = clamp01(pressure + velocity * dt);
+        } else if (pressure > 0) {
+          pressure = Math.max(0, pressure - pack.releaseSpeed * dt);
+          velocity = 0;
+        } else {
+          pressure = 0;
+          velocity = 0;
+        }
+        pressureRef.current = pressure;
+        velocityRef.current = velocity;
+      } else if (pressedRef.current) {
+        // Keep pressure "full" while on course so release audio duration stays sane.
+        pressureRef.current = 1;
+        velocityRef.current = 0;
       } else {
-        pressure = 0;
-        velocity = 0;
+        pressureRef.current = 0;
+        velocityRef.current = 0;
       }
-      pressureRef.current = pressure;
-      velocityRef.current = velocity;
 
       if (pressedRef.current && dt > 0) {
         const mult = Math.max(1, comboUiRef.current.mult || 1);
@@ -2300,12 +2359,14 @@ export function MiogamesContestPage({
         }
       }
 
-      const nextIndex = Math.round(pressure * (pack.frameCount - 1));
-      if (nextIndex !== frameIndexRef.current) {
-        frameIndexRef.current = nextIndex;
-        setFrameIndex(nextIndex);
-        const img = imgRef.current;
-        if (img) img.src = squeezeFrameUrl(pack.id, nextIndex);
+      if (!pixiPlay) {
+        const nextIndex = Math.round(pressure * (pack.frameCount - 1));
+        if (nextIndex !== frameIndexRef.current) {
+          frameIndexRef.current = nextIndex;
+          setFrameIndex(nextIndex);
+          const img = imgRef.current;
+          if (img) img.src = squeezeFrameUrl(pack.id, nextIndex);
+        }
       }
       rafRef.current = requestAnimationFrame(tick);
     };
@@ -2316,7 +2377,7 @@ export function MiogamesContestPage({
       lastTsRef.current = 0;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
+  }, [ready, partnerMeta?.theme]);
 
   useEffect(() => {
     const root = pageRef.current;
@@ -2343,6 +2404,8 @@ export function MiogamesContestPage({
     if (!ready) return;
     const scene = sceneRef.current;
     if (!scene) return;
+    const magnetRoot = pageRef.current ?? scene;
+    const pixiPlay = isPixiPlayTheme(partnerMeta?.theme);
 
     const press = (opts?: { combo?: boolean }) => {
       if (entryBlockedRef.current) return;
@@ -2354,13 +2417,12 @@ export function MiogamesContestPage({
       velocityRef.current = Math.max(0, velocityRef.current);
       unlockMiogamesAudio();
       stopMiogamesRelease();
-      playMiogamesCompress();
+      if (!pixiPlay) playMiogamesCompress();
       if (opts?.combo) miogamesHapticCombo();
       else miogamesHapticPress();
       pressStartHoldRef.current = Math.max(0, liveRef.current?.my_hold_ms ?? 0);
       setPressingUi(true);
       setSessionHoldUi(0);
-      setHintVisible(false);
       setShareNudge(false);
       sessionHoldRef.current = 0;
       giftAccRef.current = 0;
@@ -2369,7 +2431,7 @@ export function MiogamesContestPage({
       setPressCount(pressCountRef.current);
       saveMiogamesLifetime(pressCountRef.current, holdMsRef.current);
       if (pointerRef.current) setCursorPos({ ...pointerRef.current });
-      updateSceneMagnet(scene, pointerRef.current);
+      updateSceneMagnet(magnetRoot, pointerRef.current);
     };
 
     const release = () => {
@@ -2378,14 +2440,16 @@ export function MiogamesContestPage({
       targetRef.current = 0;
       velocityRef.current = 0;
       cursorCanvasRef.current?.clearComboLatch();
-      const releaseSpeed = squeezePackRef.current.releaseSpeed || MIOGAMES_RELEASE_SPEED;
-      const remainSec = pressureRef.current / releaseSpeed;
-      playMiogamesRelease(Math.max(0.45, Math.min(2.2, remainSec)));
+      if (!pixiPlay) {
+        const releaseSpeed = squeezePackRef.current.releaseSpeed || MIOGAMES_RELEASE_SPEED;
+        const remainSec = pressureRef.current / releaseSpeed;
+        playMiogamesRelease(Math.max(0.45, Math.min(2.2, remainSec)));
+      }
       miogamesHapticRelease();
       setPressingUi(false);
       setSessionHoldUi(0);
       setHoldMs(holdMsRef.current);
-      updateSceneMagnet(scene, null);
+      updateSceneMagnet(magnetRoot, null);
       syncRemotePresenceRef.current(pointerRef.current, false);
       saveMiogamesLifetime(pressCountRef.current, holdMsRef.current);
       if (sessionHoldRef.current >= MIOGAMES_SIGNIFICANT_HOLD_MS) {
@@ -2394,12 +2458,22 @@ export function MiogamesContestPage({
       void flushSync();
     };
 
+    beginPressRef.current = press;
+    endPressRef.current = release;
+
+    if (pixiPlay) {
+      return () => {
+        beginPressRef.current = () => undefined;
+        endPressRef.current = () => undefined;
+      };
+    }
+
     const flushPointerUi = () => {
       pointerRafRef.current = 0;
       if (pointerRef.current && pressedRef.current) {
         setCursorPos({ ...pointerRef.current });
         syncRemotePresenceRef.current(pointerRef.current, true);
-        updateSceneMagnet(scene, pointerRef.current);
+        updateSceneMagnet(magnetRoot, pointerRef.current);
       }
     };
 
@@ -2470,7 +2544,9 @@ export function MiogamesContestPage({
     window.addEventListener("blur", onBlur);
     return () => {
       if (pointerRafRef.current) cancelAnimationFrame(pointerRafRef.current);
-      updateSceneMagnet(scene, null);
+      updateSceneMagnet(magnetRoot, null);
+      beginPressRef.current = () => undefined;
+      endPressRef.current = () => undefined;
       scene.removeEventListener("pointerdown", onPointerDown);
       scene.removeEventListener("pointermove", onPointerMove);
       scene.removeEventListener("pointerup", onPointerUp);
@@ -2482,7 +2558,7 @@ export function MiogamesContestPage({
       window.removeEventListener("blur", onBlur);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, user?.id]);
+  }, [ready, user?.id, partnerMeta?.theme]);
 
   async function copyShareLink() {
     try {
@@ -2710,11 +2786,11 @@ export function MiogamesContestPage({
     setEntryError(null);
 
     if (!user) {
-      if (entryFee > 0 || isTelegramClientLikely()) {
-        // Mini App: silent Telegram login, then enter as a real account.
-        // Web (paid): open auth modal with deep link.
+      // Paid entry needs an account. Free games: play as guest first;
+      // auth is offered later to save credits / join the pool for real.
+      if (entryFee > 0) {
         requireAuth({
-          reason: entryFee > 0 ? "Войдите, чтобы оплатить вход и сыграть" : undefined,
+          reason: "Войдите, чтобы оплатить вход и сыграть",
           then: () => {
             void confirmEntry();
           },
@@ -3054,6 +3130,17 @@ export function MiogamesContestPage({
 
   function onBannerSwipePointerDown(e: ReactPointerEvent<HTMLElement>) {
     if (!swipeEnabled || swipeBusy || e.button !== 0) return;
+    // Don't steal clicks from Play / other controls (pointer capture on the sheet
+    // otherwise eats the button click on some browsers).
+    const hit = e.target;
+    if (
+      hit instanceof Element &&
+      hit.closest(
+        "button, a, input, textarea, select, [role='button'], .miogames-entry-play",
+      )
+    ) {
+      return;
+    }
     const g = swipeGestureRef.current;
     g.active = true;
     g.pointerId = e.pointerId;
@@ -3275,7 +3362,9 @@ export function MiogamesContestPage({
         settleCeremony?.phase === "announce" || settleCeremony?.phase === "fly"
           ? " miogames-page--settle-ceremony"
           : ""
-      } miogames-page--ui-hidden${swipeBusy ? " is-swipe-settling" : ""}${
+      } miogames-page--ui-hidden${pixiPlayMode ? " miogames-page--pixi-play" : ""}${MIOGAMES_LITE_HUD ? " miogames-page--lite-hud" : ""}${
+        !ready || campaignTransit ? " miogames-page--loading" : ""
+      }${swipeBusy ? " is-swipe-settling" : ""}${
         partnerSlug && swipeX !== 0 ? " is-swiping" : ""
       }`}
       style={partnerSlug ? ({ ["--miogames-swipe-x"]: `${swipeX}px` } as CSSProperties) : undefined}
@@ -3311,11 +3400,6 @@ export function MiogamesContestPage({
             <div className="miogames-campaign-header-slot miogames-campaign-header-slot--center">
               <div className="miogames-top-chips" aria-label="Кошелёк, друзья и подарки">
                 <div className="miogames-top-chip-wrap">
-                  {rewardToast?.type === "credit" ? (
-                    <div className="miogames-top-chip-toast" role="status">
-                      {rewardToast.text}
-                    </div>
-                  ) : null}
                   <button
                     ref={walletBtnRef}
                     type="button"
@@ -3346,11 +3430,6 @@ export function MiogamesContestPage({
                   </button>
                 </div>
                 <div className="miogames-top-chip-wrap">
-                  {rewardToast?.type === "gift" ? (
-                    <div className="miogames-top-chip-toast" role="status">
-                      {rewardToast.text}
-                    </div>
-                  ) : null}
                   <button
                     ref={giftsBtnRef}
                     type="button"
@@ -3395,12 +3474,13 @@ export function MiogamesContestPage({
             ref={swipeViewportRef}
             className={`miogames-tug miogames-swipe-layer${(live.pressers_count ?? 0) > 0 ? " is-pulling" : ""}${
               atFloorNow ? " is-bar-flat is-at-floor" : ""
-            }${floorHitActive ? " is-floor-hit" : ""}`}
-            aria-label={`Остаток фонда ${formatCreditsExact(displayPartnerAmount)}, общий вклад ${formatCreditsExact(displayContributionAmount)} кр., вы ${displayBonusAmount}${
+            }${floorHitActive ? " is-floor-hit" : ""}${MIOGAMES_LITE_HUD ? " is-lite-hud" : ""}`}
+            aria-label={`Вы ${displayBonusAmount}${
               campaignCountdown ? `, осталось ${campaignCountdown}` : ""
             }`}
           >
-            <div className="miogames-tug-board">
+            <div className={`miogames-tug-board${MIOGAMES_LITE_HUD ? " is-lite-hud" : ""}`}>
+              {MIOGAMES_LITE_HUD ? null : (
               <button
                 type="button"
                 className="miogames-tug-col miogames-tug-col--partner"
@@ -3433,8 +3513,30 @@ export function MiogamesContestPage({
                   />
                 </div>
               </button>
+              )}
 
-              {campaignTimer ? (
+              {MIOGAMES_LITE_HUD ? (
+                <button
+                  type="button"
+                  className="miogames-creator-chip"
+                  aria-label={`${partnerName || "Состязание"}. Открыть описание и условия`}
+                  onClick={() => (sheet === "info" ? closeSheet() : openSheet("info"))}
+                >
+                  <div
+                    className={`miogames-tug-face miogames-tug-face--logo${partnerLogo ? " has-image" : ""}`}
+                    aria-hidden
+                  >
+                    {partnerLogo ? (
+                      <img src={partnerLogo} alt="" />
+                    ) : (
+                      <span>{partnerInitial(partnerName)}</span>
+                    )}
+                  </div>
+                  <span className="miogames-creator-chip-name" title={partnerName || undefined}>
+                    {partnerName || "Состязание"}
+                  </span>
+                </button>
+              ) : campaignTimer ? (
                 <div
                   className={`miogames-tug-timer is-${campaignTimer.mode}`}
                   role="timer"
@@ -3453,6 +3555,7 @@ export function MiogamesContestPage({
                 <div className="miogames-tug-timer is-spacer" aria-hidden />
               )}
 
+              {MIOGAMES_LITE_HUD ? null : (
               <button
                 type="button"
                 className="miogames-tug-col miogames-tug-col--players"
@@ -3565,8 +3668,10 @@ export function MiogamesContestPage({
                   );
                 })()}
               </button>
+              )}
             </div>
 
+            {MIOGAMES_LITE_HUD ? null : (
             <div
               className={`miogames-tug-bar${tugFlowing ? " is-flowing" : ""}`}
               role="progressbar"
@@ -3629,6 +3734,7 @@ export function MiogamesContestPage({
                 ) : null}
               </div>
             </div>
+            )}
           </div>
         </>
       ) : null}
@@ -3637,7 +3743,7 @@ export function MiogamesContestPage({
         <div className="miogames-sheet-root miogames-sheet-root--entry" role="presentation">
           <div className="miogames-sheet-backdrop miogames-sheet-backdrop--entry" aria-hidden />
           <div
-            className="miogames-sheet miogames-sheet--entry miogames-swipe-layer"
+            className="miogames-sheet miogames-sheet--entry miogames-sheet--intro miogames-swipe-layer"
             role="dialog"
             aria-modal="true"
             aria-label="Правила и вход. Свайп влево или вправо — другое состязание"
@@ -3647,31 +3753,30 @@ export function MiogamesContestPage({
             onPointerCancel={onBannerSwipePointerUp}
           >
             <div className="miogames-sheet-handle" aria-hidden />
-            <div className="miogames-sheet-head miogames-entry-head">
-              <div
-                className={`miogames-entry-company-logo${partnerLogo ? " has-image" : ""}`}
-                aria-hidden
-              >
-                {partnerLogo ? (
-                  <img src={partnerLogo} alt="" draggable={false} />
-                ) : (
-                  <span>{partnerInitial(partnerName || "С")}</span>
-                )}
-              </div>
-              <h2>{partnerName || "Состязание"}</h2>
-            </div>
             <div className="miogames-sheet-body miogames-entry-body">
               <div className="miogames-entry-scroll">
-                {partnerDescription.trim() ? (
-                  <div className="miogames-entry-messages">
-                    <PartnerRichText text={partnerDescription} />
+                <div className="miogames-game-intro">
+                  <div className="miogames-game-intro-hero" aria-hidden>
+                    <img
+                      src={partnerThemeHeroUrl(partnerTheme)}
+                      alt=""
+                      draggable={false}
+                    />
                   </div>
-                ) : (
-                  <p className="miogames-entry-messages miogames-entry-messages--empty">
-                    Сообщения от организатора появятся здесь.
-                  </p>
-                )}
-                {contestTerms}
+                  <h2 className="miogames-game-intro-title">
+                    {partnerName || "Состязание"}
+                  </h2>
+                  {partnerDescription.trim() ? (
+                    <div className="miogames-game-intro-desc">
+                      <PartnerRichText text={partnerDescription} />
+                    </div>
+                  ) : (
+                    <p className="miogames-game-intro-desc">
+                      {partnerThemeBlurb(partnerTheme)}
+                    </p>
+                  )}
+                  {contestTerms}
+                </div>
                 {entryError ? <p className="error-message">{entryError}</p> : null}
               </div>
               <div className="miogames-entry-footer">
@@ -3737,6 +3842,8 @@ export function MiogamesContestPage({
               sheet === "chat" || sheet === "partners" || sheet === "profile"
                 ? " miogames-sheet--tall"
                 : ""
+            }${sheet === "chat" ? " miogames-sheet--chat" : ""}${
+              sheet === "info" && !infoEditing ? " miogames-sheet--intro" : ""
             }`}
             role="dialog"
             aria-modal="true"
@@ -3744,8 +3851,13 @@ export function MiogamesContestPage({
             onAnimationEnd={onSheetAnimEnd}
           >
             <div className="miogames-sheet-handle" aria-hidden />
-            <div className="miogames-sheet-head">
-              <h2>{sheetTitle(sheet)}</h2>
+            {sheet === "chat" ? null : (
+            <div
+              className={`miogames-sheet-head${
+                sheet === "info" && !infoEditing ? " is-minimal" : ""
+              }`}
+            >
+              {sheet === "info" && !infoEditing ? null : <h2>{sheetTitle(sheet)}</h2>}
               <div className="miogames-sheet-head-actions">
                 {sheet === "info" && isContestOwner && !infoEditing ? (
                   <button
@@ -3776,6 +3888,7 @@ export function MiogamesContestPage({
                 </button>
               </div>
             </div>
+            )}
             <div className="miogames-sheet-body">
               {sheet === "info" ? (
                 infoEditing ? (
@@ -3849,14 +3962,28 @@ export function MiogamesContestPage({
                     />
                   </form>
                 ) : (
-                  <>
+                  <div className="miogames-game-intro">
+                    <div className="miogames-game-intro-hero" aria-hidden>
+                      <img
+                        src={partnerThemeHeroUrl(partnerTheme)}
+                        alt=""
+                        draggable={false}
+                      />
+                    </div>
+                    <h2 className="miogames-game-intro-title">
+                      {partnerName || "Состязание"}
+                    </h2>
                     {partnerDescription.trim() ? (
-                      <PartnerRichText text={partnerDescription} />
+                      <div className="miogames-game-intro-desc">
+                        <PartnerRichText text={partnerDescription} />
+                      </div>
                     ) : (
-                      <p>Описание состязания пока не добавлено.</p>
+                      <p className="miogames-game-intro-desc">
+                        {partnerThemeBlurb(partnerTheme)}
+                      </p>
                     )}
                     {contestTerms}
-                  </>
+                  </div>
                 )
               ) : null}
               {sheet === "wallet" ? (
@@ -4120,12 +4247,12 @@ export function MiogamesContestPage({
                               {!mine ? (
                                 <div className="miogames-chat-name">{m.display_name}</div>
                               ) : null}
-                              <MiogamesStatusSticker
+                              <MiogamesBubble
                                 text={m.text}
-                                toneColor={mine ? "#5fe08a" : "#ffffff"}
-                                className="miogames-chat-sticker"
-                                label={m.text}
+                                side={mine ? "right" : "left"}
                                 compact
+                                plain
+                                label={m.text}
                               />
                             </div>
                           </div>
@@ -4153,16 +4280,24 @@ export function MiogamesContestPage({
                       sendChatMessage(chatText);
                     }}
                   >
-                    <input
-                      value={chatText}
-                      onChange={(e) => setChatText(e.target.value)}
-                      maxLength={400}
-                      placeholder="Сообщение в пруд…"
-                      aria-label="Сообщение чата"
-                    />
-                    <button type="submit" disabled={chatSending || !chatText.trim()}>
-                      →
-                    </button>
+                    <div
+                      className={`miogames-chat-field${
+                        chatText.trim() ? " has-send" : ""
+                      }`}
+                    >
+                      <input
+                        value={chatText}
+                        onChange={(e) => setChatText(e.target.value)}
+                        maxLength={400}
+                        placeholder="Сообщение"
+                        aria-label="Сообщение чата"
+                      />
+                      {chatText.trim() ? (
+                        <button type="submit" disabled={chatSending} aria-label="Отправить">
+                          →
+                        </button>
+                      ) : null}
+                    </div>
                   </form>
                 </div>
               ) : null}
@@ -4592,11 +4727,6 @@ export function MiogamesContestPage({
       {ready && !partnerSlug ? (
         <nav className="miogames-actions-bar" aria-label="Кошелёк и подарки">
           <div className="miogames-actions-slot">
-            {rewardToast?.type === "credit" ? (
-              <div className="miogames-actions-toast" role="status">
-                {rewardToast.text}
-              </div>
-            ) : null}
             <button
               ref={walletBtnRef}
               type="button"
@@ -4611,11 +4741,6 @@ export function MiogamesContestPage({
             </button>
           </div>
           <div className="miogames-actions-slot">
-            {rewardToast?.type === "gift" ? (
-              <div className="miogames-actions-toast" role="status">
-                {rewardToast.text}
-              </div>
-            ) : null}
             <button
               ref={giftsBtnRef}
               type="button"
@@ -4833,12 +4958,12 @@ export function MiogamesContestPage({
                             <div className="miogames-chat-name">{m.display_name}</div>
                           ) : null}
                           <div className="miogames-chat-bubble-row">
-                            <MiogamesStatusSticker
+                            <MiogamesBubble
                               text={m.text}
-                              toneColor={mine ? "#5fe08a" : "#ffffff"}
-                              className="miogames-chat-sticker"
-                              label={m.text}
+                              side={mine ? "right" : "left"}
                               compact
+                              plain
+                              label={m.text}
                             />
                             <button
                               type="button"
@@ -4918,16 +5043,22 @@ export function MiogamesContestPage({
                     .finally(() => setChatSending(false));
                 }}
               >
-                <input
-                  value={chatText}
-                  onChange={(e) => setChatText(e.target.value)}
-                  maxLength={400}
-                  placeholder="Сообщение в пруд…"
-                  aria-label="Сообщение чата"
-                />
-                <button type="submit" disabled={chatSending || !chatText.trim()}>
-                  →
-                </button>
+                <div
+                  className={`miogames-chat-field${chatText.trim() ? " has-send" : ""}`}
+                >
+                  <input
+                    value={chatText}
+                    onChange={(e) => setChatText(e.target.value)}
+                    maxLength={400}
+                    placeholder="Сообщение"
+                    aria-label="Сообщение чата"
+                  />
+                  {chatText.trim() ? (
+                    <button type="submit" disabled={chatSending} aria-label="Отправить">
+                      →
+                    </button>
+                  ) : null}
+                </div>
               </form>
             </div>
           </aside>
@@ -5067,78 +5198,46 @@ export function MiogamesContestPage({
       ) : null}
 
       {!ready || campaignTransit ? (
-        <div className="miogames-page-loader" role="status" aria-live="polite">
-          <div className="miogames-page-loader-bar" style={{ width: `${Math.round(loadProgress * 100)}%` }} />
-          <p>{partnerSlug ? "Скоро начнётся…" : "Загружаем игру…"}</p>
+        <div
+          className="miogames-page-loader miogames-page-loader--boot"
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <div className="miogames-page-loader-card">
+            <p className="miogames-page-loader-title">
+              {campaignTransit
+                ? "Смена состязания…"
+                : partnerSlug
+                  ? "Загружаем игру…"
+                  : "Загружаем игру…"}
+            </p>
+            <div className="miogames-page-loader-track" aria-hidden>
+              <div
+                className="miogames-page-loader-bar"
+                style={{ width: `${Math.round(Math.min(1, loadProgress) * 100)}%` }}
+              />
+            </div>
+            <p className="miogames-page-loader-pct">
+              {Math.round(Math.min(1, loadProgress) * 100)}%
+            </p>
+          </div>
         </div>
       ) : null}
 
       <section
         ref={sceneRef}
-        className={`miogames-scene miogames-scene--${squeezeTheme}${ready ? " miogames-scene--ready" : ""}${partnerSlug ? " miogames-swipe-layer" : ""}`}
+        className={`miogames-scene miogames-scene--${partnerTheme}${ready ? " miogames-scene--ready" : ""}${partnerSlug ? " miogames-swipe-layer" : ""}`}
         tabIndex={0}
         role="application"
-        aria-label="Игровая зона. Удерживайте, чтобы участвовать."
+        aria-label={
+          tappyMode
+            ? "Игровая зона. Тапай, чтобы дирижабль взлетал между скалами."
+            : airshipMode
+              ? "Игровая зона. Веди дирижабль пальцем, чтобы держать курс."
+              : "Игровая зона. Удерживайте, чтобы участвовать."
+        }
       >
-        {ready && partnerSlug && live ? (
-          <button
-            ref={tugMeRef}
-            type="button"
-            className={`miogames-me-center${
-              settleCeremony?.phase === "fly" ? " is-draining" : ""
-            }${tugMeCashed ? " is-cashed" : ""}`}
-            data-miogames-magnet
-            aria-label={
-              scoreIdleCta
-                ? scoreIdleCtaText
-                : liveContributionPct != null
-                  ? `Счёт ${resultRewardLabel}, вклад ${liveContributionPct.toFixed(1).replace(/\.0$/, "")}%, удержание ${formatHold(rewardHoldMs)}`
-                  : `Счёт ${resultRewardLabel}`
-            }
-            onClick={(e) => {
-              e.stopPropagation();
-              if (scoreIdleCta) return;
-              openResultModal();
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            {scoreIdleCta ? (
-              <span className="miogames-me-center-cta">{scoreIdleCtaText}</span>
-            ) : (
-              <>
-            <span ref={prelimScoreRef} className="miogames-me-center-score">
-              <MiogamesMoneyOdometer
-                value={displayBonusAmount}
-                trend={prelimTone}
-                instant={campaignTransit || scoreInstant}
-                mode="upOnly"
-                signStyle={scoreEarly ? "reward" : "none"}
-                format="score"
-                suffix="кр."
-                className={`miogames-odometer--fixed${tugMeCashed ? " is-cashed-amount" : ""}`}
-              />
-            </span>
-            <div className="miogames-me-center-meta">
-              <span className="miogames-me-center-hold">{formatHold(rewardHoldMs)}</span>
-              <span className="miogames-me-center-pct">
-                {liveContributionPct != null
-                  ? `${liveContributionPct.toFixed(1).replace(/\.0$/, "")}%`
-                  : "—"}
-              </span>
-              {scoreOrientLabel ? (
-                <span
-                  className={`miogames-me-center-orient${
-                    scoreEarly && (pressingUi || prelimTone === "up") ? " is-growing" : ""
-                  }`}
-                >
-                  {scoreOrientLabel}
-                </span>
-              ) : null}
-            </div>
-              </>
-            )}
-          </button>
-        ) : null}
         {pressingUi ? (
           <MiogamesCoinFountain
             targetRef={scoreIdleCta ? tugMeRef : prelimScoreRef}
@@ -5164,11 +5263,45 @@ export function MiogamesContestPage({
         <img
           ref={imgRef}
           className="miogames-frame"
-          src={squeezeFrameUrl(squeezeTheme, frameIndex)}
+          src={pixiPlayMode ? undefined : squeezeFrameUrl(squeezeTheme, frameIndex)}
           alt=""
           draggable={false}
           decoding="sync"
+          hidden={pixiPlayMode}
         />
+        {ready && airshipMode ? (
+          <MiogamesAirshipBoard
+            progress={Math.min(1, Math.max(0, tugContribution / campaignCap))}
+            pressersCount={pressersLive}
+            enabled={Boolean(hasEntered && !contestSettled && !showEntryGate)}
+            desaturated={contestSettled}
+            onCourseChange={(onCourse) => {
+              if (onCourse) beginPressRef.current();
+              else endPressRef.current();
+            }}
+            onPointerNorm={(point) => {
+              pointerRef.current = point;
+              if (point) setCursorPos({ ...point });
+              else if (!pressedRef.current) setCursorPos(null);
+            }}
+          />
+        ) : null}
+        {ready && tappyMode ? (
+          <MiogamesTappyBoard
+            progress={Math.min(1, Math.max(0, tugContribution / campaignCap))}
+            enabled={Boolean(hasEntered && !contestSettled && !showEntryGate)}
+            desaturated={contestSettled}
+            onCourseChange={(onCourse) => {
+              if (onCourse) beginPressRef.current();
+              else endPressRef.current();
+            }}
+            onPointerNorm={(point) => {
+              pointerRef.current = point;
+              if (point) setCursorPos({ ...point });
+              else if (!pressedRef.current) setCursorPos(null);
+            }}
+          />
+        ) : null}
         {contestSettled ? (
           <div className="miogames-settled-cross" aria-hidden>
             <span className="miogames-settled-cross-flag">🏁</span>
@@ -5191,43 +5324,52 @@ export function MiogamesContestPage({
             aria-hidden
           />
         ) : null}
-        {partnerSlug && live ? (
-          <div className="miogames-status-dock" data-miogames-magnet aria-live="polite">
-            <div className="miogames-cursor-stack is-dock">
-              <div
-                ref={cursorChipRef}
-                className={`miogames-cursor-chip${liveStatus ? ` is-${liveStatus.tone}` : ""}${
-                  pressingUi ? " is-pressing" : ""
-                }${comboActive ? " is-combo" : ""}${
-                  holdCoachPhaseNow === "half" || holdCoachPhaseNow === "last10"
-                    ? " is-hold-milestone"
-                    : ""
-                }${holdCoachPhaseNow === "unlocked" ? " is-hold-unlocked" : ""}`}
-              >
-                {comboActive ? (
-                  <div className="miogames-combo-badge miogames-combo-badge--chip" key={comboPopKey} aria-hidden>
-                    <strong>×{comboMult}</strong>
-                    <span>буст</span>
-                  </div>
-                ) : null}
-                {liveStatus ? (
-                  <button
-                    type="button"
-                    ref={liveStatusRef}
-                    className="miogames-cursor-chip-status miogames-status-sticker"
-                    data-tone={liveStatus.tone}
-                    aria-label="Открыть сообщения"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (sheet === "chat") closeSheet();
-                      else openSheet("chat");
-                    }}
-                    onPointerDown={(e) => e.stopPropagation()}
-                  >
-                    {liveStatus.photoUrl || liveStatus.avatarName ? (
-                      <>
+      </section>
+      {/* Keeps chrome layout when the Pixi scene is full-bleed absolute behind UI. */}
+      {pixiPlayMode ? <div className="miogames-pixi-play-spacer" aria-hidden /> : null}
+
+      {ready ? (
+            <div className={`miogames-bottom-chrome${partnerSlug ? " miogames-swipe-layer" : ""}`}>
+          {partnerSlug && live ? (
+            <div className="miogames-status-dock" aria-live="polite">
+              <div className="miogames-cursor-stack is-dock">
+                <div
+                  ref={cursorChipRef}
+                  className={`miogames-cursor-chip${liveStatus ? ` is-${liveStatus.tone}` : ""}${
+                    pressingUi ? " is-pressing" : ""
+                  }${comboActive ? " is-combo" : ""}${
+                    holdCoachPhaseNow === "half" || holdCoachPhaseNow === "last10"
+                      ? " is-hold-milestone"
+                      : ""
+                  }${holdCoachPhaseNow === "unlocked" ? " is-hold-unlocked" : ""}`}
+                >
+                  {comboActive ? (
+                    <div className="miogames-combo-badge miogames-combo-badge--chip" key={comboPopKey} aria-hidden>
+                      <strong>×{comboMult}</strong>
+                      <span>буст</span>
+                    </div>
+                  ) : null}
+                  {liveStatus ? (
+                    <button
+                      type="button"
+                      ref={liveStatusRef}
+                      className={`miogames-cursor-chip-status${
+                        liveStatus.photoUrl || liveStatus.avatarName
+                          ? " has-avatar"
+                          : ""
+                      }`}
+                      data-tone={liveStatus.tone}
+                      aria-label="Открыть сообщения"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (sheet === "chat") closeSheet();
+                        else openSheet("chat");
+                      }}
+                      onPointerDown={(e) => e.stopPropagation()}
+                    >
+                      {liveStatus.photoUrl || liveStatus.avatarName ? (
                         <span
-                          className="miogames-live-status-emoji miogames-live-status-avatar miogames-sticker-face"
+                          className="miogames-live-status-avatar"
                           style={
                             liveStatus.photoUrl
                               ? undefined
@@ -5249,41 +5391,24 @@ export function MiogamesContestPage({
                             miogamesAvatarInitials(liveStatus.avatarName || "Гость")
                           )}
                         </span>
-                        <MiogamesStatusSticker
-                          text={liveStatus.text}
-                          toneColor={stickerToneColor(liveStatus.tone)}
-                          className="miogames-status-sticker-img miogames-live-status-chat-sticker"
-                          label={liveStatus.text}
-                          compact
-                        />
-                      </>
-                    ) : liveStatus.emoji ? (
-                      <MiogamesStatusSticker
-                        emoji={liveStatus.emoji}
+                      ) : null}
+                      <MiogamesBubble
                         text={liveStatus.text}
-                        toneColor={stickerToneColor(liveStatus.tone)}
-                        className="miogames-status-sticker-img"
+                        tone={liveStatus.tone}
+                        side="left"
+                        emoji={
+                          liveStatus.photoUrl || liveStatus.avatarName
+                            ? null
+                            : liveStatus.emoji
+                        }
                         label={liveStatus.text}
                       />
-                    ) : (
-                      <MiogamesStatusSticker
-                        text={liveStatus.text}
-                        toneColor={stickerToneColor(liveStatus.tone)}
-                        className="miogames-status-sticker-img"
-                        label={liveStatus.text}
-                      />
-                    )}
-                  </button>
-                ) : null}
+                    </button>
+                  ) : null}
+                </div>
               </div>
             </div>
-          </div>
-        ) : null}
-        {ready && hintVisible ? <p className="miogames-hint">Играй</p> : null}
-      </section>
-
-      {ready ? (
-            <div className={`miogames-bottom-chrome${partnerSlug ? " miogames-swipe-layer" : ""}`}>
+          ) : null}
             <nav className="miogames-menu-bar" aria-label="Меню">
               <button
                 type="button"
@@ -5294,10 +5419,8 @@ export function MiogamesContestPage({
                   else openSheet("chat");
                 }}
               >
-                <span className="miogames-menu-icon" aria-hidden>
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 3c4.75 0 8.6 3.15 8.6 7.05S16.75 17.1 12 17.1c-.85 0-1.65-.1-2.4-.28l-3.75 1.95a.85.85 0 0 1-1.2-1.05l1.2-3.05A6.7 6.7 0 0 1 3.4 10.05C3.4 6.15 7.25 3 12 3Zm-3.35 6.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm3.35 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm3.35 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z" />
-                  </svg>
+                <span className="miogames-menu-icon miogames-menu-icon--asset" aria-hidden>
+                  <img src="/ui/chat.png?v=3" alt="" width={56} height={56} draggable={false} />
                 </span>
               </button>
               {partnerSlug ? (
@@ -5314,26 +5437,49 @@ export function MiogamesContestPage({
                   disabled={sosBusy}
                   onClick={() => void sendPartnerSos()}
                 >
-                  {sosCooldownRatio > 0 ? (
-                    <svg className="miogames-sos-ring" viewBox="0 0 56 56" aria-hidden>
-                      <circle
-                        className="miogames-sos-ring-track"
-                        cx="28"
-                        cy="28"
-                        r={MIOGAMES_SOS_RING_R}
+                  <span className="miogames-menu-icon miogames-menu-icon--asset miogames-menu-icon--sos" aria-hidden>
+                    {sosCooldownRatio > 0 ? (
+                      <>
+                        <span
+                          className="miogames-sos-bar"
+                          aria-hidden
+                        >
+                          <span
+                            className="miogames-sos-bar-fill"
+                            style={{
+                              width: `${((1 - sosCooldownRatio) * 100).toFixed(2)}%`,
+                            }}
+                          />
+                        </span>
+                        <img
+                          className="miogames-sos-layer miogames-sos-layer--off"
+                          src="/ui/sos-off.png?v=4"
+                          alt=""
+                          width={64}
+                          height={64}
+                          draggable={false}
+                        />
+                        <img
+                          className="miogames-sos-layer miogames-sos-layer--on"
+                          src="/ui/sos.png?v=4"
+                          alt=""
+                          width={64}
+                          height={64}
+                          draggable={false}
+                          style={{
+                            clipPath: `inset(0 0 ${(sosCooldownRatio * 100).toFixed(2)}% 0)`,
+                          }}
+                        />
+                      </>
+                    ) : (
+                      <img
+                        src={sosBusy ? "/ui/sos-off.png?v=4" : "/ui/sos.png?v=4"}
+                        alt=""
+                        width={64}
+                        height={64}
+                        draggable={false}
                       />
-                      <circle
-                        className="miogames-sos-ring-progress"
-                        cx="28"
-                        cy="28"
-                        r={MIOGAMES_SOS_RING_R}
-                        strokeDasharray={MIOGAMES_SOS_RING_C}
-                        strokeDashoffset={MIOGAMES_SOS_RING_C * (1 - sosCooldownRatio)}
-                      />
-                    </svg>
-                  ) : null}
-                  <span className="miogames-menu-icon miogames-menu-icon--sos-label" aria-hidden>
-                    sos
+                    )}
                   </span>
                 </button>
               ) : null}
@@ -5350,22 +5496,122 @@ export function MiogamesContestPage({
                   disabled={notifyBusy}
                   onClick={() => void togglePartnerNotify()}
                 >
-                  <span className="miogames-menu-icon" aria-hidden>
-                    {live?.notify_enabled ? (
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 22a2.4 2.4 0 0 0 2.35-1.9h-4.7A2.4 2.4 0 0 0 12 22Zm7.2-6.35V11a7.2 7.2 0 1 0-14.4 0v4.65L3 17.5V19h18v-1.5l-1.8-1.85Z" />
-                      </svg>
-                    ) : (
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 22a2.4 2.4 0 0 0 2.35-1.9h-4.7A2.4 2.4 0 0 0 12 22Zm7.2-6.35V11c0-1.55-.5-2.98-1.33-4.15L20.5 4.22 19.08 2.8 3.3 18.58 4.72 20l2.2-2.2H21V17.5l-1.8-1.85ZM6.8 15.18 16.55 5.43A7.15 7.15 0 0 0 4.8 11v4.18Z" />
-                      </svg>
-                    )}
+                  <span className="miogames-menu-icon miogames-menu-icon--asset" aria-hidden>
+                    <img
+                      src={
+                        live?.notify_enabled
+                          ? "/ui/notify.png?v=4"
+                          : "/ui/notify-off.png?v=4"
+                      }
+                      alt=""
+                      width={56}
+                      height={56}
+                      draggable={false}
+                    />
                   </span>
                 </button>
               ) : null}
             </nav>
           </div>
         ) : null}
+
+      {/* Score overlay — status sits in bottom-chrome above buttons. */}
+      <div className="miogames-play-hud" aria-live="off">
+          {ready && partnerSlug && live ? (
+            <div
+              ref={tugMeRef}
+              className={`miogames-me-center-wrap${
+                settleCeremony?.phase === "fly" ? " is-draining" : ""
+              }${tugMeCashed ? " is-cashed" : ""}`}
+              data-miogames-magnet
+            >
+            <button
+              type="button"
+              className={`miogames-me-center${
+                settleCeremony?.phase === "fly" ? " is-draining" : ""
+              }${tugMeCashed ? " is-cashed" : ""}`}
+              aria-label={scoreIdleCta ? scoreIdleCtaText : `Счёт ${resultRewardLabel}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (scoreIdleCta) return;
+                openResultModal();
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              {scoreIdleCta ? (
+                <span className="miogames-me-center-cta">{scoreIdleCtaText}</span>
+              ) : (
+                <>
+              <span ref={prelimScoreRef} className="miogames-me-center-score">
+                <MiogamesMoneyOdometer
+                  value={displayBonusAmount}
+                  trend={prelimTone}
+                  instant={campaignTransit || scoreInstant}
+                  mode="upOnly"
+                  signStyle={scoreEarly ? "reward" : "none"}
+                  format="score"
+                  suffix="кр."
+                  className={`miogames-odometer--fixed${tugMeCashed ? " is-cashed-amount" : ""}`}
+                />
+              </span>
+              {MIOGAMES_LITE_HUD ? (
+                (() => {
+                  const playersN = Math.max(
+                    gamePlayersCount ?? 0,
+                    live.participants_count ?? 0,
+                  );
+                  return (
+                    <div
+                      className={`miogames-lite-plaque${
+                        campaignTimer ? ` is-${campaignTimer.mode}` : ""
+                      }`}
+                    >
+                      {campaignTimer ? (
+                        <span
+                          className="miogames-lite-plaque-item"
+                          role="timer"
+                          aria-label={
+                            campaignTimer.mode === "over"
+                              ? "Стоп"
+                              : `Осталось ${campaignTimer.label}`
+                          }
+                        >
+                          <span className="miogames-lite-plaque-icon" aria-hidden>
+                            {campaignTimer.mode === "over" ? "🏁" : "⏰"}
+                          </span>
+                          <span className="miogames-lite-plaque-value">
+                            {campaignTimer.label}
+                          </span>
+                        </span>
+                      ) : null}
+                      <span
+                        className="miogames-lite-plaque-item"
+                        aria-label={`Бюджет игры ${formatCreditsExact(displayPartnerAmount)} кр.`}
+                      >
+                        <span className="miogames-lite-plaque-icon" aria-hidden>🏦</span>
+                        <span className="miogames-lite-plaque-value">
+                          {formatCreditsExact(displayPartnerAmount)}
+                        </span>
+                      </span>
+                      {playersN > 0 ? (
+                        <span
+                          className="miogames-lite-plaque-item"
+                          aria-label={playersCountLabel(playersN)}
+                        >
+                          <span className="miogames-lite-plaque-icon" aria-hidden>👥</span>
+                          <span className="miogames-lite-plaque-value">{playersN}</span>
+                        </span>
+                      ) : null}
+                    </div>
+                  );
+                })()
+              ) : null}
+                </>
+              )}
+            </button>
+            </div>
+          ) : null}
+      </div>
 
       {panel ? (
         <aside className="miogames-board" aria-label="Панель игры">
@@ -5588,13 +5834,10 @@ export function MiogamesContestPage({
             className="miogames-sheet miogames-result-sheet"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="miogames-result-title"
+            aria-label="Результат"
             onAnimationEnd={onResultSheetAnimEnd}
           >
             <div className="miogames-sheet-handle" aria-hidden />
-            <div className="miogames-sheet-head">
-              <h2 id="miogames-result-title">Ваш результат</h2>
-            </div>
             <div className="miogames-sheet-body miogames-result-sheet-body">
               <div ref={resultCardRef} className="miogames-result-card">
                 <div className="miogames-result-card-brand">
@@ -5618,31 +5861,29 @@ export function MiogamesContestPage({
                 <div className="miogames-result-card-name">{tugMeName}</div>
                 <div className="miogames-result-card-stats">
                   <div className="miogames-result-card-stat">
-                    <span className="miogames-result-card-stat-label">Вклад</span>
-                    <strong className="miogames-result-card-stat-value">{resultContributionLabel}</strong>
+                    <span className="miogames-result-card-stat-label">🏦 Бюджет игры</span>
+                    <strong className="miogames-result-card-stat-value">{resultBankLabel}</strong>
                   </div>
                   <div className="miogames-result-card-stat">
                     <span className="miogames-result-card-stat-label">
-                      {contestSettled ? "Начисление" : "Ориентир."}
+                      {contestSettled ? "Начисление" : "Ваша награда"}
                     </span>
                     <strong className="miogames-result-card-stat-value">{resultRewardLabel}</strong>
                   </div>
+                  <div className="miogames-result-card-stat">
+                    <span className="miogames-result-card-stat-label">Ваше время</span>
+                    <strong className="miogames-result-card-stat-value">{resultHoldLabel}</strong>
+                  </div>
+                  <div className="miogames-result-card-stat">
+                    <span className="miogames-result-card-stat-label">Вклад</span>
+                    <strong className="miogames-result-card-stat-value">{resultContributionLabel}</strong>
+                  </div>
                 </div>
-                {resultHoldLabel ? (
-                  <div className="miogames-result-card-hold">{resultHoldLabel}</div>
-                ) : null}
-                <p className="miogames-result-card-legal">
-                  Кр. — бонусные единицы, не деньги. Нельзя вывести; только покупки у партнёров.
-                </p>
                 {contestSettled ? (
                   <a className="miogames-result-spend-cta" href="/partners">
                     Потратить бонусы у партнёров
                   </a>
-                ) : (
-                  <p className="miogames-result-card-hint">
-                    Итог зависит от времени всех участников и считается после завершения.
-                  </p>
-                )}
+                ) : null}
               </div>
               <button
                 type="button"
@@ -5652,6 +5893,36 @@ export function MiogamesContestPage({
               >
                 {resultShareBusy ? "Готовим…" : "Поделиться"}
               </button>
+              {resultRankEntries.length > 0 ? (
+                <div className="miogames-result-rank">
+                  <ol className="miogames-result-rank-list">
+                    {resultRankEntries.map((entry) => (
+                      <li
+                        key={entry.user_id}
+                        className={entry.is_me ? "is-me" : undefined}
+                      >
+                        <span className="miogames-result-rank-pos">{entry.rank}</span>
+                        <MiogamesBoardAvatar
+                          name={entry.display_name}
+                          photoUrl={entry.photo_url}
+                          userId={entry.user_id}
+                        />
+                        <span className="miogames-result-rank-name">
+                          {entry.display_name}
+                          {entry.is_me ? <em>вы</em> : null}
+                          <small>{formatHold(entry.hold_ms)}</small>
+                        </span>
+                        <span className="miogames-result-rank-reward">
+                          {typeof entry.estimated_share === "number" &&
+                          entry.estimated_share > 0
+                            ? `${formatCreditsExact(entry.estimated_share)}\u00a0кр.`
+                            : "—"}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

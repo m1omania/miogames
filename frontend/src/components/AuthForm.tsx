@@ -93,7 +93,7 @@ export function AuthForm({
   onAuthenticated,
   compact = false,
   initialMode = "login",
-  initialMethod = "telegram",
+  initialMethod = "email",
   title = "Авторизация",
   subtitle = "Выберите способ входа",
 }: {
@@ -444,17 +444,6 @@ export function AuthForm({
           <button
             type="button"
             role="tab"
-            aria-selected={method === "telegram"}
-            className={method === "telegram" ? "auth-method active auth-method-tg" : "auth-method"}
-            data-testid="auth-method-telegram"
-            onClick={() => selectMethod("telegram")}
-          >
-            <TelegramIcon />
-            <span>Telegram</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
             aria-selected={method === "email"}
             className={method === "email" ? "auth-method active" : "auth-method"}
             data-testid="auth-method-email"
@@ -462,6 +451,17 @@ export function AuthForm({
           >
             <EmailIcon />
             <span>Email</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={method === "telegram"}
+            className={method === "telegram" ? "auth-method active auth-method-tg" : "auth-method"}
+            data-testid="auth-method-telegram"
+            onClick={() => selectMethod("telegram")}
+          >
+            <TelegramIcon />
+            <span>Telegram</span>
           </button>
         </div>
       ) : null}

@@ -50,7 +50,36 @@ REASON_LABELS_RU: dict[str, str] = {
     "service_support": "На развитие сервиса",
     "withdraw_request": "Заявка на вывод",
     "account_merge": "Объединение аккаунтов",
+    "solar_bonus_withdraw": "Вывод на бонусный счёт",
 }
+
+# Game credits → Solar bonus USD. 100 credits = $1.00
+SOLAR_CREDITS_PER_DOLLAR = 100
+
+
+def get_solar_bonus_cents(db: Session, user: User) -> int:
+    wallet = ensure_wallet(db, user)
+    return max(0, int(getattr(wallet, "solar_bonus_cents", 0) or 0))
+
+
+def withdraw_credits_to_solar_bonus(db: Session, user: User, amount: int) -> CreditWallet:
+    """Move game credits onto Solar bonus account (USD cents)."""
+    cost = abs(int(amount))
+    if cost <= 0:
+        raise HTTPException(status_code=400, detail="Укажите сумму больше нуля")
+    cents = cost  # 1 credit = 1 cent
+    wallet = charge_credits(
+        db,
+        user,
+        amount=cost,
+        reason="solar_bonus_withdraw",
+        note=f"Вывод {cost} б. → бонусный счёт (+{cents / 100:.2f} $)",
+    )
+    wallet.solar_bonus_cents = max(0, int(getattr(wallet, "solar_bonus_cents", 0) or 0)) + cents
+    db.add(wallet)
+    db.commit()
+    db.refresh(wallet)
+    return wallet
 
 
 def reason_label(reason: str) -> str:

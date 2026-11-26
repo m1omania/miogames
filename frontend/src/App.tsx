@@ -9,8 +9,15 @@ import {
 import { AuthGateProvider } from "./lib/authGate";
 import { AuthPage } from "./pages/AuthPage";
 import { MiogamesContestPage } from "./pages/MiogamesContestPage";
+import { MiogamesLandingPage } from "./pages/MiogamesLandingPage";
 import { MiogamesPartnersPage } from "./pages/MiogamesPartnersPage";
+import { SolarHomePage } from "./pages/SolarHomePage";
+import { SolarPromoInvestorsPage } from "./pages/SolarPromoInvestorsPage";
+import { SolarLoyaltyHowPage } from "./pages/SolarLoyaltyHowPage";
+import { SolarWalletPage } from "./pages/SolarWalletPage";
+import { SolarAuthPage } from "./pages/SolarAuthPage";
 import { MIOGAMES_GAME_PATH, MIOGAMES_GAME_SLUG, applyTelegramMiogamesStartParam } from "./lib/miogames";
+import { isSolarHost, SOLAR_GAME_PATH, SOLAR_GAME_SLUG, solarCanCreateGames } from "./lib/solarHost";
 import { resetMobileViewport } from "./lib/mobileViewport";
 import { trackMetrikaHit } from "./lib/metrika";
 import {
@@ -56,6 +63,9 @@ function parseFrogPartnerRoute(path: string): string | null {
     "assets",
     "bots",
     "lab",
+    "promo",
+    "wallet",
+    "u",
   ]);
   const root = path.match(/^\/([^/]+)$/);
   if (root) {
@@ -85,6 +95,9 @@ function parseFrogPlayersRoute(path: string): string | null {
     "assets",
     "bots",
     "lab",
+    "promo",
+    "wallet",
+    "u",
   ]);
   if (reserved.has(slug.toLowerCase())) return null;
   return slug;
@@ -103,7 +116,7 @@ export default function App() {
 
   // Set document title
   useEffect(() => {
-    document.title = "MioGames";
+    document.title = isSolarHost() ? "SOLARGROUP — личный кабинет" : "MioGames";
   }, []);
 
   useEffect(() => {
@@ -220,6 +233,7 @@ export default function App() {
   }
 
   function openContestCreate(_fromSlug?: string | null) {
+    if (isSolarHost() && !solarCanCreateGames(user)) return;
     setContestCreateOpen(true);
   }
 
@@ -228,6 +242,7 @@ export default function App() {
   }
 
   function contestCreateReturnPath(): string {
+    if (isSolarHost()) return SOLAR_GAME_PATH;
     const from = new URLSearchParams(window.location.search).get("from")?.trim() || "";
     if (/^[a-z0-9][a-z0-9-]{0,79}$/i.test(from)) return `/${from}`;
     const partner = parseFrogPartnerRoute(path);
@@ -264,16 +279,53 @@ export default function App() {
   }
 
   function goHome() {
+    if (isSolarHost()) {
+      navigate("/");
+      return;
+    }
     navigate(user ? "/games" : "/");
   }
 
   function goGamesFromContest(slug: string) {
+    if (isSolarHost()) {
+      navigate("/");
+      return;
+    }
     const s = (slug || "").trim();
     if (user && s) {
       navigate(`/games?from=${encodeURIComponent(s)}`);
       return;
     }
     goHome();
+  }
+
+  function solarPlayPath(): string {
+    return SOLAR_GAME_PATH;
+  }
+
+  function solarOpenPlay() {
+    if (!user) {
+      navigate("/login?next=play");
+      return;
+    }
+    const url = new URL(solarPlayPath(), window.location.origin).href;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function solarAfterAuth(next: AuthUser) {
+    setUser(next);
+    const nextParam = new URLSearchParams(window.location.search).get("next")?.trim() || "";
+    if (nextParam === "play" || nextParam === SOLAR_GAME_SLUG || nextParam === SOLAR_GAME_PATH) {
+      const url = new URL(SOLAR_GAME_PATH, window.location.origin).href;
+      window.open(url, "_blank", "noopener,noreferrer");
+      navigate("/");
+      return;
+    }
+    if (nextParam.startsWith("/") && !nextParam.startsWith("//") && !nextParam.includes("://")) {
+      navigate(nextParam);
+      return;
+    }
+    navigate("/");
   }
 
   function gamesFromSlug(): string | null {
@@ -311,9 +363,21 @@ export default function App() {
     );
   }
 
-  // "/" — landing (auth) for guests; signed-in users go to their games.
-  // Do NOT rewrite "/" → /skacooha (legacy Skachuha default game).
+  // "/" — marketing landing in the browser; auth/boot inside Telegram Mini App.
+  // Solar host keeps the SOLARGROUP cabinet home (no auto-redirect to /games).
+  // Signed-in users on miogames.ru go to their games. Do NOT rewrite "/" → /skacooha.
   if (path === "/") {
+    if (isSolarHost()) {
+      if (authBooting) return renderTelegramBoot();
+      return withAuthGate(
+        <SolarHomePage
+          user={user}
+          onNavigate={navigate}
+          onLogin={() => navigate("/login")}
+          onOpenGames={solarOpenPlay}
+        />,
+      );
+    }
     if (user) {
       if (typeof window !== "undefined") {
         const search = window.location.search;
@@ -334,21 +398,64 @@ export default function App() {
       );
     }
     if (authBooting) return renderTelegramBoot();
+    // Mini App: keep the compact auth path (silent TG login / email fallback).
+    if (isTelegramClientLikely()) {
+      return withAuthGate(
+        <main className="app">
+          <AuthPage
+            onAuthenticated={(next) => {
+              setUser(next);
+              navigate("/games");
+            }}
+          />
+        </main>,
+      );
+    }
     return withAuthGate(
-      <main className="app">
-        <AuthPage
-          onAuthenticated={(next) => {
-            setUser(next);
-            navigate("/games");
-          }}
-        />
-      </main>,
+      <MiogamesLandingPage onLogin={() => navigate("/login")} />,
     );
   }
 
   // While Telegram identity is resolving, keep contest shells mounted but hide auth flash.
   if (authBooting && !user && isTelegramClientLikely()) {
     return renderTelegramBoot();
+  }
+
+  // Solar: wallet
+  if (isSolarHost() && path === "/wallet") {
+    if (authBooting) return renderTelegramBoot();
+    return withAuthGate(
+      <SolarWalletPage
+        user={user}
+        onNavigate={navigate}
+        onLogin={() => navigate("/login?next=/wallet")}
+        onOpenGames={solarOpenPlay}
+      />,
+    );
+  }
+
+  // Solar: Промоакции → Инвесторам / как работает лояльность
+  if (isSolarHost() && path === "/promo/investors/how") {
+    if (authBooting) return renderTelegramBoot();
+    return withAuthGate(
+      <SolarLoyaltyHowPage
+        user={user}
+        onNavigate={navigate}
+        onLogin={() => navigate("/login")}
+        onOpenGames={solarOpenPlay}
+      />,
+    );
+  }
+  if (isSolarHost() && path === "/promo/investors") {
+    if (authBooting) return renderTelegramBoot();
+    return withAuthGate(
+      <SolarPromoInvestorsPage
+        user={user}
+        onNavigate={navigate}
+        onLogin={() => navigate("/login")}
+        onOpenGames={solarOpenPlay}
+      />,
+    );
   }
 
   // Lab: Skachuha frog squeeze reference (pricewatch @ 48d7c9d).
@@ -426,12 +533,32 @@ export default function App() {
   // /{slug} → partner contest
   const miogamesPartnerSlug = parseFrogPartnerRoute(path);
   if (miogamesPartnerSlug) {
+    const playSlug = isSolarHost() ? SOLAR_GAME_SLUG : miogamesPartnerSlug;
+    if (isSolarHost() && !user) {
+      return withAuthGate(
+        <SolarAuthPage
+          onAuthenticated={(next) => {
+            setUser(next);
+            navigate(SOLAR_GAME_PATH);
+          }}
+        />,
+      );
+    }
+    if (isSolarHost() && miogamesPartnerSlug !== SOLAR_GAME_SLUG && typeof window !== "undefined") {
+      const search = window.location.search;
+      const hash = window.location.hash;
+      window.history.replaceState({}, "", `${SOLAR_GAME_PATH}${search}${hash}`);
+    }
     return withFrogShell(
       <MiogamesContestPage
         user={user}
-        partnerSlug={miogamesPartnerSlug}
-        onBack={() => goGamesFromContest(miogamesPartnerSlug)}
-        onOpenPartners={() => openContestCreate(miogamesPartnerSlug)}
+        partnerSlug={playSlug}
+        onBack={() => goGamesFromContest(playSlug)}
+        onOpenPartners={
+          isSolarHost() && !solarCanCreateGames(user)
+            ? undefined
+            : () => openContestCreate(playSlug)
+        }
         onOpenPartner={(slug) => navigate(`/${slug}`)}
         onOpenUserProfile={(id) => navigate(`/u/${id}`)}
         onLogout={user ? () => void onLogout() : undefined}
@@ -440,8 +567,40 @@ export default function App() {
     );
   }
 
-  // /games → my contests (auth)
+  // /games → my contests (auth). Solar: skip vitrine → one game.
   if (path === "/games") {
+    if (isSolarHost()) {
+      if (!user) {
+        return withAuthGate(
+          <SolarAuthPage
+            onAuthenticated={(next) => {
+              setUser(next);
+              navigate(SOLAR_GAME_PATH);
+            }}
+          />,
+        );
+      }
+      if (typeof window !== "undefined") {
+        const search = window.location.search;
+        const hash = window.location.hash;
+        const target = `${SOLAR_GAME_PATH}${search}${hash}`;
+        window.history.replaceState({}, "", target);
+      }
+      return withFrogShell(
+        <MiogamesContestPage
+          user={user}
+          partnerSlug={SOLAR_GAME_SLUG}
+          onBack={() => goGamesFromContest(SOLAR_GAME_SLUG)}
+          onOpenPartners={
+            solarCanCreateGames(user) ? () => openContestCreate(SOLAR_GAME_SLUG) : undefined
+          }
+          onOpenPartner={(slug) => navigate(`/${slug}`)}
+          onOpenUserProfile={(id) => navigate(`/u/${id}`)}
+          onLogout={user ? () => void onLogout() : undefined}
+          onUserChange={setUser}
+        />,
+      );
+    }
     if (!user) {
       return withAuthGate(
         <main className="app">
@@ -488,6 +647,9 @@ export default function App() {
 
   // /login or /auth
   if (!user && (path === "/login" || path === "/auth")) {
+    if (isSolarHost()) {
+      return withAuthGate(<SolarAuthPage onAuthenticated={solarAfterAuth} />);
+    }
     return withAuthGate(
       <main className="app">
         <AuthPage

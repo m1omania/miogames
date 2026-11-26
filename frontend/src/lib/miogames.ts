@@ -16,9 +16,44 @@ export function miogamesEffectiveGuaranteed(
   return Math.max(0, Math.floor(Number(raw) || 0));
 }
 
-/** Squeeze creature skins — same mechanic, different frame packs. */
+/** Partner game themes — squeeze frames or Pixi boards. */
+export type PartnerTheme = "frog" | "whale" | "airship" | "tappy";
+/** Squeeze creature skins — frame-pack mechanic. */
 export type SqueezeTheme = "frog" | "whale";
 
+export const MIOGAMES_PARTNER_THEMES: ReadonlyArray<{
+  id: PartnerTheme;
+  title: string;
+  preview: string;
+  hint: string;
+}> = [
+  {
+    id: "frog",
+    title: "Лягушка",
+    preview: "/frog/frame-001.webp",
+    hint: "Жми и держи",
+  },
+  {
+    id: "whale",
+    title: "Кит",
+    preview: "/whale/frame-001.webp",
+    hint: "Жми и держи",
+  },
+  {
+    id: "airship",
+    title: "Дирижабль",
+    preview: "/airship/theme-preview.svg",
+    hint: "Веди курс",
+  },
+  {
+    id: "tappy",
+    title: "Тапалка",
+    preview: "/tappy/theme-preview.svg",
+    hint: "Тап — взлёт",
+  },
+];
+
+/** @deprecated use MIOGAMES_PARTNER_THEMES — kept for squeeze-only UIs */
 export const MIOGAMES_SQUEEZE_THEMES: ReadonlyArray<{
   id: SqueezeTheme;
   title: string;
@@ -64,6 +99,58 @@ export const MIOGAMES_SQUEEZE_THEME_PACKS: Record<SqueezeTheme, SqueezeThemePack
     releaseSpeed: 0.58,
   },
 };
+
+export function normalizePartnerTheme(raw: string | null | undefined): PartnerTheme {
+  if (raw === "whale" || raw === "airship" || raw === "tappy") return raw;
+  return "frog";
+}
+
+/** Hero art for entry/info curtain (protrudes above the sheet). */
+export function partnerThemeHeroUrl(theme: PartnerTheme): string {
+  switch (theme) {
+    case "airship":
+      return "/airship/airship.png?v=3";
+    case "tappy":
+      return "/tappy/theme-preview.svg";
+    case "whale":
+      return "/whale/frame-001.webp";
+    default:
+      return "/frog/frame-001.webp";
+  }
+}
+
+/** Short centered blurb when the contest has no custom description. */
+export function partnerThemeBlurb(theme: PartnerTheme): string {
+  switch (theme) {
+    case "airship":
+      return "Удерживай дирижабль в потоке, чтобы получить вознаграждение";
+    case "tappy":
+      return "Тапай и держись в воздухе, чтобы получить вознаграждение";
+    case "whale":
+      return "Жми и держи, чтобы получить вознаграждение";
+    default:
+      return "Жми и держи, чтобы получить вознаграждение";
+  }
+}
+
+export function isAirshipTheme(raw: string | null | undefined): boolean {
+  return normalizePartnerTheme(raw) === "airship";
+}
+
+export function isTappyTheme(raw: string | null | undefined): boolean {
+  return normalizePartnerTheme(raw) === "tappy";
+}
+
+/** Pixi boards that drive press via onCourseChange (not squeeze frames). */
+export function isPixiPlayTheme(raw: string | null | undefined): boolean {
+  const t = normalizePartnerTheme(raw);
+  return t === "airship" || t === "tappy";
+}
+
+export function isSqueezeTheme(raw: string | null | undefined): raw is SqueezeTheme {
+  const t = normalizePartnerTheme(raw);
+  return t === "frog" || t === "whale";
+}
 
 export function normalizeSqueezeTheme(raw: string | null | undefined): SqueezeTheme {
   return raw === "whale" ? "whale" : "frog";
