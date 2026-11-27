@@ -61,9 +61,26 @@ jobs:
           GODEBUG: http2client=0
         run: |
           set -euo pipefail
-          test -n "$KUBECONFIG_STAGE"
-          helm upgrade --install miogames .deploy/helm \
-            --kubeconfig <(printf '%s' "$KUBECONFIG_STAGE") \
-            --namespace miogames-stage \
-            --set-string "image.tag=$IMAGE_TAG" \
-            --atomic --wait --timeout 8m --history-max 10
+          python3 - <<'PY'
+          import os
+          import subprocess
+
+          config = os.environ.pop("KUBECONFIG_STAGE")
+          if not config.strip():
+              raise SystemExit("KUBECONFIG_STAGE is empty")
+          # Helm reads the config more than once. A memfd is seekable and never
+          # writes the namespace credentials to the runner's persistent disk.
+          fd = os.memfd_create("miogames-kubeconfig", os.MFD_CLOEXEC)
+          try:
+              os.fchmod(fd, 0o600)
+              os.write(fd, config.encode())
+              subprocess.run([
+                  "helm", "upgrade", "--install", "miogames", ".deploy/helm",
+                  "--kubeconfig", f"/proc/self/fd/{fd}",
+                  "--namespace", "miogames-stage",
+                  "--set-string", "image.tag=" + os.environ["IMAGE_TAG"],
+                  "--atomic", "--wait", "--timeout", "8m", "--history-max", "10",
+              ], check=True, pass_fds=(fd,))
+          finally:
+              os.close(fd)
+          PY
