@@ -16,6 +16,18 @@ jobs:
   build:
     if: github.ref == 'refs/heads/solar-pilot'
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-bookworm
+        env:
+          POSTGRES_DB: miogames_test
+          POSTGRES_USER: miogames_test
+          POSTGRES_PASSWORD: test-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U miogames_test -d miogames_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
     outputs:
       tag: ${{ steps.image.outputs.tag }}
     steps:
@@ -26,9 +38,23 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - name: Test backend
+        env:
+          MIOGAMES_TEST_POSTGRES_URL: postgresql+psycopg://miogames_test:test-only-password@localhost:5432/miogames_test
         run: |
           pip install -r backend/requirements.txt
           PYTHONPATH=backend pytest backend/tests -q
+      - name: Check PostgreSQL startup
+        env:
+          DATABASE_URL: postgresql+psycopg://miogames_test:test-only-password@localhost:5432/miogames_test
+        run: |
+          PYTHONPATH=backend python - <<'PY'
+          from sqlalchemy import text
+          from app.database import engine, init_db
+          init_db()
+          init_db()
+          with engine.connect() as connection:
+              assert connection.execute(text("SELECT count(*) FROM users")).scalar_one() > 0
+          PY
       - name: Image tag
         id: image
         run: echo "tag=stage-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"

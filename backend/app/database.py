@@ -38,6 +38,7 @@ engine = create_engine(
     pool_size=10 if database_url.startswith("sqlite") else 5,
     max_overflow=20 if database_url.startswith("sqlite") else 10,
     pool_timeout=60,
+    pool_pre_ping=True,
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

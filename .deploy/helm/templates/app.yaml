@@ -18,8 +18,8 @@ metadata:
   annotations:
     secret.reloader.stakater.com/reload: env
 spec:
-  replicas: 1
-  # SQLite and RWO storage require only one writer during upgrades.
+  replicas: {{ .Values.replicaCount }}
+  # Uploaded media still use a single RWO volume after the PostgreSQL migration.
   strategy:
     type: Recreate
   selector:
@@ -68,10 +68,24 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: postgresql-ca
+              mountPath: /etc/miogames/postgresql
+              readOnly: true
       volumes:
+        - name: postgresql-ca
+          configMap:
+            name: miogames-postgresql-ca
         - name: data
           persistentVolumeClaim:
             claimName: miogames-data
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: miogames-postgresql-ca
+data:
+  ca.crt: |
+    {{- .Files.Get "files/solargroup-postgresql-ca.crt" | nindent 4 }}
 ---
 apiVersion: v1
 kind: Service

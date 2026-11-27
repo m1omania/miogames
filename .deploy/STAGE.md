@@ -11,14 +11,21 @@
 - App-init: `../infra/application-init`, including `miogames-stage.tf`.
 - Gateway/TLS are managed by app-init Terraform. DNS is a CNAME to
   `zion-istio-lb.devastation.ru` (Cloudflare record `d7db70f9d21ae443648c5ad8d64b7a6b`).
-- SQLite, partner logos and avatars live on the retained 5 GiB PVC
-  `miogames-data`. One replica and `Recreate` avoid concurrent writers.
+- Database: `miogames_stage`, role `miogames_stage`, in DigitalOcean PostgreSQL
+  cluster `solargroup-prod` (`a8e93b6c-f553-4287-b244-8db66fa9b430`, PostgreSQL 18).
+  The application connects through the private VPC endpoint using TLS with
+  `sslmode=verify-full`. The public cluster CA is shipped in the Helm chart and
+  mounted at `/etc/miogames/postgresql/ca.crt`.
+- Partner logos, avatars and the pre-migration SQLite backup live on the retained
+  5 GiB PVC `miogames-data`. One replica and `Recreate` protect the RWO media volume.
 
 ## Runtime settings
 
 Vault KV v2: `solargroup/stage/miogames`. App-init configures Vault Kubernetes
 authentication and VSO synchronizes it to Secret `env`. Reloader restarts the
 application after updates.
+`DATABASE_URL` uses the `postgresql+psycopg://` dialect. Its username/password
+remain in Vault; they are not part of Helm values or GitHub build arguments.
 
 Set `SOLAR_APP_ID` and `SOLAR_CLIENT_SECRET` in that Vault path, without putting
 either in build arguments or GitHub workflow output. The application runs in
@@ -45,6 +52,35 @@ Manual runs are also restricted to that branch. It needs repository secrets:
 The original `main` branch is retained, with no production deployment workflow.
 The initial bootstrap deployment was performed locally; subsequent stage
 updates use this repository's Actions workflow.
+Backend CI includes an isolated PostgreSQL 18 service to verify SQLite row
+migration, booleans, timestamps, Unicode, foreign keys, and ID sequences.
+
+## SQLite to PostgreSQL cutover
+
+First deploy an image containing the PostgreSQL driver while keeping the existing
+SQLite `DATABASE_URL`. Stop application writers with a Helm upgrade setting
+`replicaCount=0`. Only then update `DATABASE_URL` in Vault and wait for VSO to
+refresh Secret `env`.
+
+Run the migration from that same image in a one-off pod mounting the existing
+PVC, the CA ConfigMap and `env`. With `/app` as the working directory:
+
+```sh
+python -m scripts.migrate_sqlite_to_postgres \
+  --sqlite /data/miogames.db \
+  --backup /data/backups/miogames-before-postgres-<timestamp>.db
+```
+
+The script refuses a nonempty PostgreSQL destination, creates a consistent SQLite
+backup, checks integrity/foreign keys, copies all model tables in one transaction,
+compares row counts and SHA-256 digests, and advances PostgreSQL ID sequences.
+It never logs credentials or row contents. After success, remove the migration
+pod and restore `replicaCount=1` with Helm. Verify rollout, database-backed API
+requests, and the PostgreSQL connection.
+
+Keep the SQLite backup and original file. Before PostgreSQL accepts application
+writes, a failed cutover can return to the old Vault URL and image. Once it accepts
+writes, returning to SQLite requires migrating those newer writes as well.
 
 Manual deployment after building/pushing an image:
 

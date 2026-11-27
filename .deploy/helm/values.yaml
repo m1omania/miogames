@@ -2,6 +2,7 @@ image:
   repository: registry.digitalocean.com/zion-registry/miogames
   tag: ""
   pullPolicy: IfNotPresent
+replicaCount: 1
 storage:
   className: do-block-storage-retain
   size: 5Gi
