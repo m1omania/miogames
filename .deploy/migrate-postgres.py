@@ -52,6 +52,19 @@ def main():
             deployment = json.loads(kube("get", "deployment", "miogames", "-o", "json"))
             if deployment["spec"].get("replicas") not in (0, 1):
                 raise RuntimeError("Unexpected writer count")
+            if deployment["spec"].get("replicas") == 1 and deployment.get("status", {}).get("readyReplicas") == 1:
+                info = json.loads(kube("exec", "deployment/miogames", "--", "python", "-c",
+                    "import os,json;from sqlalchemy.engine import make_url;u=make_url(os.environ['DATABASE_URL']);"
+                    "print(json.dumps({'backend':u.get_backend_name(),'host':u.host,'database':u.database}))"))
+                if info["backend"] == "postgresql":
+                    if info["host"] != PG_HOST or info["database"] != "miogames_stage":
+                        raise RuntimeError("Unexpected PostgreSQL destination")
+                    # A queued run may have captured the one-off flag before it
+                    # was removed. Keep an already migrated application serving.
+                    helm(1)
+                    STATE.write_text(json.dumps({"already_postgres": True}))
+                    print(json.dumps({"phase": "already_postgres"}), flush=True)
+                    return
             helm(0)
             for _ in range(60):
                 if not json.loads(kube("get", "pods", "-l", "app=miogames", "-o", "json"))["items"]:
@@ -71,6 +84,8 @@ def main():
         if sys.argv[1] != "migrate":
             raise RuntimeError("Unknown cutover phase")
         state = json.loads(STATE.read_text())
+        if state.get("already_postgres"):
+            return
         deployment = json.loads(kube("get", "deployment", "miogames", "-o", "json"))
         if deployment["spec"].get("replicas") != 0:
             raise RuntimeError("Application must stay paused while migrating")

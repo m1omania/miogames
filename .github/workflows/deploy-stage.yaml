@@ -135,3 +135,28 @@ jobs:
           finally:
               os.close(fd)
           PY
+      - name: Check public game APIs
+        run: |
+          python3 - <<'PY'
+          import json
+          import time
+          import urllib.error
+          import urllib.request
+
+          paths = ["/api/health", "/api/miogames/leaderboard",
+                   "/api/miogames/partners", "/api/solar/integration"]
+          for path in paths:
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen("https://games.devastation.ru" + path, timeout=20) as response:
+                          data = json.load(response)
+                          assert response.status == 200
+                      if path == "/api/health":
+                          assert data["status"] == "ok"
+                      print(json.dumps({"path": path, "status": 200}))
+                      break
+                  except (urllib.error.URLError, TimeoutError):
+                      if attempt == 2:
+                          raise
+                      time.sleep(5)
+          PY
