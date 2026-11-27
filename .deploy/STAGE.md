@@ -11,22 +11,22 @@
 - App-init: `../infra/application-init`, including `miogames-stage.tf`.
 - Gateway/TLS are managed by app-init Terraform. DNS is a CNAME to
   `zion-istio-lb.devastation.ru` (Cloudflare record `d7db70f9d21ae443648c5ad8d64b7a6b`).
-- Current database: SQLite at `/data/miogames.db`. PostgreSQL support is deployed,
-  but cutover is on hold until the correct stage cluster is identified.
-  The temporary `miogames_stage` database and role in `solargroup-prod` were deleted
-  before any application data was migrated. No production database is used.
-- SQLite, partner logos and avatars live on the retained 5 GiB PVC
-  `miogames-data`. One replica and `Recreate` protect the RWO volume.
+- Database: `miogames_stage`, role `miogames_stage`, in `solar-api-stage`
+  (`422479d6-50ab-4492-91e1-53f36dc9767b`, PostgreSQL 18). The application uses
+  the private endpoint with `sslmode=verify-full` and the stage cluster CA.
+  The temporary database/role in `solargroup-prod` were deleted before any data
+  was migrated. No production database is used.
+- Partner logos, avatars and the retained SQLite backup live on the 5 GiB PVC
+  `miogames-data`. One replica and `Recreate` protect the RWO media volume.
 
 ## Runtime settings
 
 Vault KV v2: `solargroup/stage/miogames`. App-init configures Vault Kubernetes
 authentication and VSO synchronizes it to Secret `env`. Reloader restarts the
 application after updates.
-`DATABASE_URL` currently remains the SQLite URL. For the future PostgreSQL cutover,
-use `postgresql+psycopg://` with `sslmode=verify-full` and replace the chart's public
-CA certificate with the target stage cluster's CA. The CA mounts at
-`/etc/miogames/postgresql/ca.crt`. Database credentials belong only in Vault.
+`DATABASE_URL` uses `postgresql+psycopg://` with `sslmode=verify-full`.
+The stage CA mounts at `/etc/miogames/postgresql/ca.crt`.
+Database credentials belong only in Vault.
 
 Set `SOLAR_APP_ID` and `SOLAR_CLIENT_SECRET` in that Vault path, without putting
 either in build arguments or GitHub workflow output. The application runs in
@@ -57,6 +57,13 @@ Backend CI includes an isolated PostgreSQL 18 service to verify SQLite row
 migration, booleans, timestamps, Unicode, foreign keys, and ID sequences.
 
 ## SQLite to PostgreSQL cutover
+
+The one-off CI path is enabled only while repository variable
+`MIOGAMES_MIGRATE_POSTGRES=true`. The deploy job pauses the application, waits for
+the operator's Vault URL update, migrates in a Kubernetes Job, and resumes only
+after row verification succeeds. Its concurrency group also blocks regular
+deployments during maintenance. Remove the variable immediately after success.
+The migration report is uploaded as artifact `miogames-postgresql-migration`.
 
 First deploy an image containing the PostgreSQL driver while keeping the existing
 SQLite `DATABASE_URL`. Stop application writers with a Helm upgrade setting

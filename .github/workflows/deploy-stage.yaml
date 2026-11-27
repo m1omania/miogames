@@ -79,7 +79,32 @@ jobs:
       - uses: azure/setup-helm@v4.3.0
         with:
           version: v3.19.0
+      - uses: azure/setup-kubectl@v4
+        if: vars.MIOGAMES_MIGRATE_POSTGRES == 'true'
+        with:
+          version: v1.37.0
+      - name: Pause stage for PostgreSQL
+        if: vars.MIOGAMES_MIGRATE_POSTGRES == 'true'
+        env:
+          KUBECONFIG_STAGE: ${{ secrets.KUBECONFIG_STAGE }}
+          IMAGE_TAG: ${{ needs.build.outputs.tag }}
+          GODEBUG: http2client=0
+        run: python3 .deploy/migrate-postgres.py pause
+      - name: Migrate SQLite and resume stage
+        if: vars.MIOGAMES_MIGRATE_POSTGRES == 'true'
+        env:
+          KUBECONFIG_STAGE: ${{ secrets.KUBECONFIG_STAGE }}
+          IMAGE_TAG: ${{ needs.build.outputs.tag }}
+          GODEBUG: http2client=0
+        run: python3 .deploy/migrate-postgres.py migrate
+      - uses: actions/upload-artifact@v4
+        if: always() && vars.MIOGAMES_MIGRATE_POSTGRES == 'true'
+        with:
+          name: miogames-postgresql-migration
+          path: /tmp/miogames-postgres-report.json
+          if-no-files-found: ignore
       - name: Deploy stage
+        if: vars.MIOGAMES_MIGRATE_POSTGRES != 'true'
         shell: bash
         env:
           KUBECONFIG_STAGE: ${{ secrets.KUBECONFIG_STAGE }}
