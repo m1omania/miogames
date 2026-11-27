@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -87,7 +87,10 @@ app.mount(
 @app.api_route("/{full_path:path}", methods=["GET", "HEAD"])
 async def spa_fallback(full_path: str):
     if STATIC_DIR.is_dir():
-        candidate = STATIC_DIR / full_path
+        static_root = STATIC_DIR.resolve()
+        candidate = (static_root / full_path).resolve()
+        if not candidate.is_relative_to(static_root):
+            raise HTTPException(status_code=404, detail="Not found")
         if full_path and candidate.is_file():
             suffix = candidate.suffix.lower()
             media = {

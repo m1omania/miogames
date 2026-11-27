@@ -1,5 +1,9 @@
 # Miogames
 
+Solar pilot stage: https://games.devastation.ru, branch `solar-pilot` in
+https://github.com/solar-group-tech/miogames. Deployment, Vault and CI/CD details:
+[`.deploy/STAGE.md`](.deploy/STAGE.md).
+
 Telegram Mini App contests (squeeze / partner pools). Separate product from Skachuha.
 
 - **Domain:** https://miogames.ru  

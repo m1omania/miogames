@@ -1,0 +1,15 @@
+image:
+  repository: registry.digitalocean.com/zion-registry/miogames
+  tag: ""
+  pullPolicy: IfNotPresent
+storage:
+  className: do-block-storage-retain
+  size: 5Gi
+nodeSelector:
+  doks.digitalocean.com/node-pool: stage-and-infra
+resources:
+  requests:
+    cpu: 100m
+    memory: 192Mi
+  limits:
+    memory: 768Mi

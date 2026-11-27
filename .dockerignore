@@ -5,6 +5,8 @@
 **/.pytest_cache
 **/.DS_Store
 **/.env
+**/.env.*
+!**/.env.example
 **/*.db
 **/.vercel
 frontend/node_modules

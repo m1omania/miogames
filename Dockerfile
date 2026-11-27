@@ -11,9 +11,8 @@ RUN npm run build
 FROM python:3.12-slim-bookworm
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    fonts-dejavu-core \
-  && rm -rf /var/lib/apt/lists/*
+# The same DejaVu fonts are already shipped with the application.
+COPY backend/app/assets/DejaVuSans*.ttf /usr/share/fonts/truetype/dejavu/
 
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
