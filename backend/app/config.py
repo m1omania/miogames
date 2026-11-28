@@ -36,6 +36,15 @@ class Settings(BaseSettings):
     # Process role: api (HTTP only) | worker (scraping/queues) | all (dev/single container)
     app_role: str = "all"
 
+    # Media stays local for existing installations; stage uses a private S3 bucket.
+    media_storage: str = "local"
+    media_local_root: str = ""
+    s3_endpoint_url: str = ""
+    s3_region: str = "fra1"
+    s3_bucket: str = ""
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
+
     # Credits: 1 game entry = N credits; new wallets start empty (no signup bonus)
     credits_per_check: int = 1
     credits_initial_balance: int = 0

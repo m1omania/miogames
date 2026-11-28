@@ -5,17 +5,19 @@
 
 ## Как устроено сейчас
 
-- **Solar staging:** https://games.devastation.ru (их k8s + CI)
-- Репо: https://github.com/solar-group-tech/miogames (`solar-pilot` / `main`)
+- **Solar staging:** https://games.devastation.ru (k8s + CI)
+- Репо: https://github.com/solar-group-tech/miogames (ветка `solar-pilot`)
 - Секреты: Vault `solargroup/kv/stage/miogames` (не в git)
 - БД: **PostgreSQL** (`DATABASE_URL=postgresql+psycopg://…`)
 - Медиа: S3/Spaces (`MEDIA_STORAGE=s3`)
-- UI Solar: хост `games.devastation.ru` / legacy `solar.miogames.ru` (`isSolarHost()`)
+- UI Solar: `games.devastation.ru` / legacy `solar.miogames.ru` (`isSolarHost()`)
 - Локально: `?site=solar` или `localStorage.solar.dev=1`
 - Игра: один слот (`SOLAR_GAME_SLUG` / `VITE_SOLAR_GAME_SLUG`)
 - Баллы: источник истины у нас → `GET /api/solar/wallet`
-- Адаптер: `SolarApiClient`, mode `live` на stage
+- Адаптер: `SolarApiClient` (`mock` локально, `live` на stage из Vault)
+- Эндпоинты: `/api/solar/oauth/*`, `/api/solar/rules`, `/api/solar/rewards/grant`
 - Redirect: `https://games.devastation.ru/auth/solar/callback`
+- Vault / CI: [`.deploy/STAGE.md`](.deploy/STAGE.md)
 
 ## Цель пилота
 
@@ -27,11 +29,10 @@
 
 1. ~~Адаптер + mock / live UX~~ — сделано.
 2. ~~Handoff на devastation + Postgres/S3 в Vault~~ — сделано.
-3. Запушить актуальный `solar-pilot` в `solar-group-tech/miogames`.
-4. Прогнать live SSO + grant на https://games.devastation.ru (нужен доступ к `*.devastation.ru` из сети/VPN).
-5. Grafana / k8s namespace — уточнить у Виктора при необходимости.
+3. Прогнать live SSO + grant на https://games.devastation.ru (нужен доступ к `*.devastation.ru` / VPN).
+4. Grafana / k8s namespace — уточнить у Виктора при необходимости.
 
 ## Ветки
 
-- `solar-pilot` — клиентская линия Solar
-- `main` у `m1omania/miogames` — общая платформа
+- `solar-pilot` — клиентская линия Solar (stage собирается только из неё)
+- `main` — общая платформа MioGames

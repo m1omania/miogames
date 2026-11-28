@@ -1,4 +1,4 @@
-/** Solar Group white-label host (solar.miogames.ru). */
+/** Solar Group white-label hosts. */
 
 /** Single contest that Solar opens immediately (no /games vitrine). */
 export const SOLAR_GAME_SLUG = (
@@ -13,7 +13,7 @@ export const SOLAR_GAME_PATH = `/${SOLAR_GAME_SLUG}`;
 
 export function isSolarHost(hostname = typeof window !== "undefined" ? window.location.hostname : ""): boolean {
   const host = (hostname || "").toLowerCase();
-  if (host === "solar.miogames.ru" || host === "www.solar.miogames.ru") return true;
+  if (["solar.miogames.ru", "www.solar.miogames.ru", "games.devastation.ru"].includes(host)) return true;
   if (typeof window === "undefined") return false;
   try {
     if (/[?&]site=solar(?:&|$)/.test(window.location.search)) return true;

@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import logging
-import os
 import re
 import unicodedata
 import uuid
 from datetime import datetime, timedelta, timezone
 from math import floor
-from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
+from app.services.media_storage import save_media
 
 logger = logging.getLogger(__name__)
 
@@ -224,15 +224,6 @@ def _unique_slug(db: Session, name: str) -> str:
         slug = f"{base[:70]}-{n}"
         n += 1
     return slug
-
-
-def partner_logos_dir() -> Path:
-    if os.getenv("AMVERA") or (Path("/data").exists() and os.access("/data", os.W_OK)):
-        root = Path("/data/partner_logos")
-    else:
-        root = Path(__file__).resolve().parents[2] / "data" / "partner_logos"
-    root.mkdir(parents=True, exist_ok=True)
-    return root
 
 
 def _normalize_logo_url(raw: str | None) -> str | None:
@@ -493,15 +484,14 @@ async def save_partner_logo(db: Session, partner: MiogamesPartner, upload: Uploa
     ext = LOGO_TYPES.get(content_type)
     if not ext:
         raise HTTPException(status_code=400, detail="Логотип: JPEG, PNG, WebP или GIF")
-    data = await upload.read()
+    data = await upload.read(LOGO_MAX_BYTES + 1)
     if not data:
         raise HTTPException(status_code=400, detail="Пустой файл")
     if len(data) > LOGO_MAX_BYTES:
         raise HTTPException(status_code=400, detail="Логотип до 2 МБ")
 
     filename = f"{partner.id}-{uuid.uuid4().hex[:10]}{ext}"
-    dest = partner_logos_dir() / filename
-    dest.write_bytes(data)
+    await run_in_threadpool(save_media, "partner-logos", filename, data)
     partner.logo_url = f"/media/partner-logos/{filename}"
     db.add(partner)
     db.commit()

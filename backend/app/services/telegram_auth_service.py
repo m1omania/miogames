@@ -57,12 +57,13 @@ def upsert_telegram_user(
             user.telegram_username = str(username).lstrip("@")
         from app.services.telegram_avatar_service import (
             is_ephemeral_telegram_cdn,
-            local_avatar_path,
+            avatar_exists,
             local_avatar_url,
         )
 
         # Never clobber a durable local cache with ephemeral t.me CDN links.
-        if local_avatar_path(int(user.id)).is_file():
+        if ((user.telegram_photo_url or "").strip() == local_avatar_url(int(user.id))
+                or avatar_exists(int(user.id))):
             user.telegram_photo_url = local_avatar_url(int(user.id))
         elif photo and not is_ephemeral_telegram_cdn(photo):
             user.telegram_photo_url = photo

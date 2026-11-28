@@ -36,10 +36,10 @@ connect_args = {"check_same_thread": False} if _is_sqlite else {}
 engine = create_engine(
     database_url,
     connect_args=connect_args,
-    pool_pre_ping=not _is_sqlite,
     pool_size=10 if _is_sqlite else 5,
     max_overflow=20 if _is_sqlite else 10,
     pool_timeout=60,
+    pool_pre_ping=True,
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

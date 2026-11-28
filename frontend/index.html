@@ -42,12 +42,13 @@
     <script src="/telegram-web-app.js"></script>
     <script>
       (function () {
-        // Solar Group white-label host (solar.miogames.ru).
+        // Solar Group white-label hosts.
         try {
           var host = (location.hostname || "").toLowerCase();
           var isSolar =
             host === "solar.miogames.ru" ||
             host === "www.solar.miogames.ru" ||
+            host === "games.devastation.ru" ||
             /[?&]site=solar(?:&|$)/.test(location.search) ||
             localStorage.getItem("solar.dev") === "1";
           if (isSolar) {
