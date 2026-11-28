@@ -80,31 +80,10 @@ jobs:
         with:
           version: v3.19.0
       - uses: azure/setup-kubectl@v4
-        if: vars.MIOGAMES_MIGRATE_POSTGRES == 'true'
         with:
           version: v1.37.0
-      - name: Pause stage for PostgreSQL
-        if: vars.MIOGAMES_MIGRATE_POSTGRES == 'true'
-        env:
-          KUBECONFIG_STAGE: ${{ secrets.KUBECONFIG_STAGE }}
-          IMAGE_TAG: ${{ needs.build.outputs.tag }}
-          GODEBUG: http2client=0
-        run: python3 .deploy/migrate-postgres.py pause
-      - name: Migrate SQLite and resume stage
-        if: vars.MIOGAMES_MIGRATE_POSTGRES == 'true'
-        env:
-          KUBECONFIG_STAGE: ${{ secrets.KUBECONFIG_STAGE }}
-          IMAGE_TAG: ${{ needs.build.outputs.tag }}
-          GODEBUG: http2client=0
-        run: python3 .deploy/migrate-postgres.py migrate
-      - uses: actions/upload-artifact@v4
-        if: always() && vars.MIOGAMES_MIGRATE_POSTGRES == 'true'
-        with:
-          name: miogames-postgresql-migration
-          path: /tmp/miogames-postgres-report.json
-          if-no-files-found: ignore
       - name: Deploy stage
-        if: vars.MIOGAMES_MIGRATE_POSTGRES != 'true'
+        if: vars.MIOGAMES_MIGRATE_MEDIA != 'true'
         shell: bash
         env:
           KUBECONFIG_STAGE: ${{ secrets.KUBECONFIG_STAGE }}
@@ -135,6 +114,30 @@ jobs:
           finally:
               os.close(fd)
           PY
+      - name: Migrate media to private Spaces and resume stage
+        if: vars.MIOGAMES_MIGRATE_MEDIA == 'true'
+        env:
+          KUBECONFIG_STAGE: ${{ secrets.KUBECONFIG_STAGE }}
+          IMAGE_TAG: ${{ needs.build.outputs.tag }}
+          GODEBUG: http2client=0
+        run: python3 .deploy/migrate-media.py
+      - uses: actions/upload-artifact@v4
+        if: always() && vars.MIOGAMES_MIGRATE_MEDIA == 'true'
+        with:
+          name: miogames-media-migration
+          path: /tmp/miogames-media-report.json
+          if-no-files-found: ignore
+      - name: Verify private media storage
+        env:
+          KUBECONFIG_STAGE: ${{ secrets.KUBECONFIG_STAGE }}
+          GODEBUG: http2client=0
+        run: python3 .deploy/verify-media.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: miogames-storage-verification
+          path: /tmp/miogames-storage-verification.json
+          if-no-files-found: ignore
       - name: Check public game APIs
         run: |
           python3 - <<'PY'

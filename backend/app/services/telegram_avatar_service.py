@@ -1,36 +1,32 @@
-"""Download and cache Telegram profile photos as durable local avatars."""
+"""Download Telegram profile photos into durable local or S3 media storage."""
 
 from __future__ import annotations
 
 import logging
-import os
-from pathlib import Path
+
+from botocore.exceptions import BotoCoreError, ClientError
 
 from sqlalchemy.orm import Session
 
 from app.models.user import User
 from app.notifications.telegram import download_user_profile_photo
+from app.services.media_storage import media_exists, save_media, uses_s3
 
 logger = logging.getLogger(__name__)
 
 _AVATAR_MAX_BYTES = 2 * 1024 * 1024
 
 
-def avatars_dir() -> Path:
-    if os.getenv("AMVERA") or (Path("/data").exists() and os.access("/data", os.W_OK)):
-        root = Path("/data/avatars")
-    else:
-        root = Path(__file__).resolve().parents[2] / "data" / "avatars"
-    root.mkdir(parents=True, exist_ok=True)
-    return root
-
-
 def local_avatar_url(user_id: int) -> str:
     return f"/media/avatars/{int(user_id)}.jpg"
 
 
-def local_avatar_path(user_id: int) -> Path:
-    return avatars_dir() / f"{int(user_id)}.jpg"
+def avatar_exists(user_id: int) -> bool:
+    try:
+        return media_exists("avatars", f"{int(user_id)}.jpg")
+    except (BotoCoreError, ClientError):
+        logger.warning("Avatar storage unavailable user_id=%s", user_id)
+        return False
 
 
 def is_ephemeral_telegram_cdn(url: str | None) -> bool:
@@ -43,16 +39,22 @@ def is_ephemeral_telegram_cdn(url: str | None) -> bool:
 def public_avatar_url(user: User) -> str | None:
     """URL safe for <img> in our web app. Skip broken Telegram CDN hotlinks."""
     url = (user.telegram_photo_url or "").strip() or None
+    if uses_s3():
+        # A stored URL is written only after a successful upload. Avoid a remote
+        # HEAD per player when rendering leaderboards and live game responses.
+        if not url or is_ephemeral_telegram_cdn(url):
+            return None
+        return url
     if not url:
-        if local_avatar_path(int(user.id)).is_file():
+        if avatar_exists(int(user.id)):
             return local_avatar_url(int(user.id))
         return None
     if url.startswith("/media/avatars/") or url.startswith("/bots/"):
-        if url.startswith("/media/avatars/") and not local_avatar_path(int(user.id)).is_file():
+        if url.startswith("/media/avatars/") and not avatar_exists(int(user.id)):
             return None
         return url
     if is_ephemeral_telegram_cdn(url):
-        if local_avatar_path(int(user.id)).is_file():
+        if avatar_exists(int(user.id)):
             return local_avatar_url(int(user.id))
         return None
     return url
@@ -61,9 +63,9 @@ def public_avatar_url(user: User) -> str | None:
 def heal_cached_avatar_url(db: Session, user: User) -> User:
     """Point DB at local cache when the file exists but telegram_photo_url is still CDN."""
     wanted = local_avatar_url(int(user.id))
-    if not local_avatar_path(int(user.id)).is_file():
-        return user
     if (user.telegram_photo_url or "").strip() == wanted:
+        return user
+    if not avatar_exists(int(user.id)):
         return user
     user.telegram_photo_url = wanted
     db.add(user)
@@ -93,7 +95,7 @@ def is_cached_avatar(url: str | None, user_id: int) -> bool:
     value = (url or "").strip()
     if value != local_avatar_url(user_id):
         return False
-    return local_avatar_path(user_id).is_file()
+    return uses_s3() or avatar_exists(user_id)
 
 
 def needs_avatar_refresh(user: User) -> bool:
@@ -122,8 +124,11 @@ def refresh_telegram_avatar(db: Session, user: User, *, force: bool = False) -> 
         logger.warning("Telegram avatar too large user_id=%s size=%s", user.id, len(data))
         return user
 
-    dest = local_avatar_path(int(user.id))
-    dest.write_bytes(data)
+    try:
+        save_media("avatars", f"{int(user.id)}.jpg", data)
+    except (BotoCoreError, ClientError):
+        logger.warning("Avatar upload unavailable user_id=%s", user.id)
+        return user
     user.telegram_photo_url = local_avatar_url(int(user.id))
     db.add(user)
     db.commit()

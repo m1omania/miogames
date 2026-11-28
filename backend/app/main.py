@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api.routes_auth import router as auth_router
 from app.api.routes_credits import router as credits_router
 from app.api.routes_miogames import router as miogames_router
+from app.api.routes_media import router as media_router
 from app.api.routes_notifications import router as notifications_router
 from app.api.routes_solar import router as solar_router
 from app.api.routes_telegram import router as telegram_router
@@ -16,13 +17,15 @@ from app.api.routes_users import router as users_router
 from app.config import get_settings
 from app.database import init_db
 from app.runtime import start_background_services, stop_background_services
-from app.services.miogames_partner_service import partner_logos_dir
+from app.services.media_storage import s3_client, uses_s3
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    if uses_s3():
+        s3_client()  # Refuse an incomplete S3 configuration before serving uploads.
     init_db()
     await start_background_services()
     try:
@@ -55,6 +58,7 @@ app.include_router(solar_router)
 app.include_router(notifications_router)
 app.include_router(telegram_router)
 app.include_router(miogames_router)
+app.include_router(media_router)
 
 
 @app.get("/api/health")
@@ -66,23 +70,6 @@ if STATIC_DIR.is_dir():
     assets_dir = STATIC_DIR / "assets"
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
-
-_partner_logos = partner_logos_dir()
-app.mount(
-    "/media/partner-logos",
-    StaticFiles(directory=_partner_logos),
-    name="partner_logos",
-)
-
-from app.services.telegram_avatar_service import avatars_dir  # noqa: E402
-
-_avatars = avatars_dir()
-app.mount(
-    "/media/avatars",
-    StaticFiles(directory=_avatars),
-    name="user_avatars",
-)
-
 
 @app.api_route("/{full_path:path}", methods=["GET", "HEAD"])
 async def spa_fallback(full_path: str):

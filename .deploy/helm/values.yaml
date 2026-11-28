@@ -3,9 +3,6 @@ image:
   tag: ""
   pullPolicy: IfNotPresent
 replicaCount: 1
-storage:
-  className: do-block-storage-retain
-  size: 5Gi
 nodeSelector:
   doks.digitalocean.com/node-pool: stage-and-infra
 resources:

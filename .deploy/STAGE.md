@@ -16,8 +16,13 @@
   the private endpoint with `sslmode=verify-full` and the stage cluster CA.
   The temporary database/role in `solargroup-prod` were deleted before any data
   was migrated. No production database is used.
-- Partner logos, avatars and the retained SQLite backup live on the 5 GiB PVC
-  `miogames-data`. One replica and `Recreate` protect the RWO media volume.
+- Media: private DigitalOcean Spaces bucket `miogames-stage-media` in `fra1`,
+  versioning enabled. Images use `avatars/` and `partner-logos/` prefixes and
+  retain their `/media/...` URLs through the application. Archives cannot be
+  served by this route; anonymous access to the bucket is disabled.
+- The Helm chart uses rolling updates and has no PVC or `/data` mount.
+- Bucket Terraform: app-init `miogames-storage/`, separate remote state
+  `application-init-miogames-storage.tfstate`.
 
 ## Runtime settings
 
@@ -26,7 +31,12 @@ authentication and VSO synchronizes it to Secret `env`. Reloader restarts the
 application after updates.
 `DATABASE_URL` uses `postgresql+psycopg://` with `sslmode=verify-full`.
 The stage CA mounts at `/etc/miogames/postgresql/ca.crt`.
-Database credentials belong only in Vault.
+Database and Spaces credentials belong only in Vault.
+`MEDIA_STORAGE=s3`, `S3_ENDPOINT_URL=https://fra1.digitaloceanspaces.com`,
+`S3_REGION=fra1`, `S3_BUCKET=miogames-stage-media`, `S3_ACCESS_KEY_ID`, and
+`S3_SECRET_ACCESS_KEY` configure the private bucket. The runtime key is limited
+to this bucket. The chart enforces S3 mode and rejects incomplete credentials.
+Other deployments and local development retain the local-media default.
 
 Set `SOLAR_APP_ID` and `SOLAR_CLIENT_SECRET` in that Vault path, without putting
 either in build arguments or GitHub workflow output. The application runs in
@@ -55,40 +65,34 @@ The initial bootstrap deployment was performed locally; subsequent stage
 updates use this repository's Actions workflow.
 Backend CI includes an isolated PostgreSQL 18 service to verify SQLite row
 migration, booleans, timestamps, Unicode, foreign keys, and ID sequences.
+Media tests cover partner logo uploads, Telegram avatars, stable URLs, private
+archives, HEAD requests, S3 failures and the local-development fallback.
+After each rollout `.deploy/verify-media.py` uploads a temporary image through
+the application, checks public GET/HEAD bytes, verifies anonymous Spaces access
+is denied, and deletes the test object. It also checks PostgreSQL and that the
+deployment mounts no PVC. Results are retained as an Actions artifact.
 
-## SQLite to PostgreSQL cutover
+## Completed SQLite to PostgreSQL cutover
 
-The one-off CI path is enabled only while repository variable
-`MIOGAMES_MIGRATE_POSTGRES=true`. The deploy job pauses the application, waits for
-the operator's Vault URL update, migrates in a Kubernetes Job, and resumes only
-after row verification succeeds. Its concurrency group also blocks regular
-deployments during maintenance. Remove the variable immediately after success.
-The migration report is uploaded as artifact `miogames-postgresql-migration`.
+On 2026-11-27, 20 tables / 20 rows were migrated, with counts, SHA-256 row
+digests, foreign keys and generated IDs verified. The migration report remains
+in the `miogames-postgresql-migration` Actions artifact. PostgreSQL is now the
+authoritative database; the old one-off CI path has been removed.
+The original SQLite database and the pre-migration backup are archived as
+private objects under `archives/pvc-miogames-data/`. The backup object is
+`archives/pvc-miogames-data/backups/miogames-before-postgres-20261127T133843Z.db`.
 
-First deploy an image containing the PostgreSQL driver while keeping the existing
-SQLite `DATABASE_URL`. Stop application writers with a Helm upgrade setting
-`replicaCount=0`. Only then update `DATABASE_URL` in Vault and wait for VSO to
-refresh Secret `env`.
+## PVC to Spaces cutover
 
-Run the migration from that same image in a one-off pod mounting the existing
-PVC, the CA ConfigMap and `env`. With `/app` as the working directory:
-
-```sh
-python -m scripts.migrate_sqlite_to_postgres \
-  --sqlite /data/miogames.db \
-  --backup /data/backups/miogames-before-postgres-<timestamp>.db
-```
-
-The script refuses a nonempty PostgreSQL destination, creates a consistent SQLite
-backup, checks integrity/foreign keys, copies all model tables in one transaction,
-compares row counts and SHA-256 digests, and advances PostgreSQL ID sequences.
-It never logs credentials or row contents. After success, remove the migration
-pod and restore `replicaCount=1` with Helm. Verify rollout, database-backed API
-requests, and the PostgreSQL connection.
-
-Keep the SQLite backup and original file. Before PostgreSQL accepts application
-writes, a failed cutover can return to the old Vault URL and image. Once it accepts
-writes, returning to SQLite requires migrating those newer writes as well.
+One-off repository variable `MIOGAMES_MIGRATE_MEDIA=true` selects
+`.deploy/migrate-media.py` in the existing stage concurrency group. It pauses
+writers, mounts the old PVC read-only in a Job, copies all media and remaining
+files, checks SHA-256 of every downloaded object, then deploys the application
+without a PVC. The Job never prints file contents or credentials.
+The `miogames-media-migration` artifact lists object names, sizes and hashes.
+Remove the variable after success. Delete the retained PVC, PV and backing
+DigitalOcean volume only after the storage and public API checks succeed.
+If copying fails, the original PVC is preserved and the stage remains paused.
 
 Manual deployment after building/pushing an image:
 
@@ -105,6 +109,5 @@ The deployed revision also fixes the upstream SPA file handler: encoded parent
 paths, absolute paths and symlinks cannot expose files outside `static`.
 Use `solar2` or a later patched build; `solar1` lacked this protection.
 
-Validation: container smoke, four Solar adapter tests and four static path
-regression tests pass. The frontend build passes. An existing frontend test expects the
+The frontend build passes. An existing frontend test expects the
 old tier title `Давилка` at 50 points while the application uses `Игрок`.

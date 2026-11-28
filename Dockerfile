@@ -26,4 +26,4 @@ ENV PYTHONUNBUFFERED=1 \
     PUBLIC_BASE_URL=https://miogames.ru
 
 EXPOSE 80
-CMD ["sh", "-c", "mkdir -p /data /data/partner_logos /data/avatars && exec uvicorn app.main:app --host 0.0.0.0 --port 80"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "80"]
