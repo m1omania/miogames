@@ -29,6 +29,7 @@ class Settings(BaseSettings):
         "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,"
         "https://miogames.ru,https://www.miogames.ru,"
         "https://solar.miogames.ru,https://www.solar.miogames.ru,"
+        "https://games.devastation.ru,"
         "https://miogames.vercel.app"
     )
 
@@ -62,7 +63,7 @@ class Settings(BaseSettings):
     solar_api_base_url: str = "https://solar-api.devastation.ru"
     solar_app_id: str = ""
     solar_client_secret: str = ""
-    solar_redirect_uri: str = "https://solar.miogames.ru/auth/solar/callback"
+    solar_redirect_uri: str = "https://games.devastation.ru/auth/solar/callback"
     # Credits charged when granting a promo via Solar API
     solar_promo_credits_cost: int = 100
 

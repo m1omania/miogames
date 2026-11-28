@@ -31,12 +31,14 @@ def _resolve_database_url() -> str:
 
 settings = get_settings()
 database_url = _resolve_database_url()
-connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
+_is_sqlite = database_url.startswith("sqlite")
+connect_args = {"check_same_thread": False} if _is_sqlite else {}
 engine = create_engine(
     database_url,
     connect_args=connect_args,
-    pool_size=10 if database_url.startswith("sqlite") else 5,
-    max_overflow=20 if database_url.startswith("sqlite") else 10,
+    pool_pre_ping=not _is_sqlite,
+    pool_size=10 if _is_sqlite else 5,
+    max_overflow=20 if _is_sqlite else 10,
     pool_timeout=60,
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -87,10 +89,6 @@ _CREDIT_WALLET_EXTRA_COLUMNS = {
     "solar_bonus_cents": "INTEGER DEFAULT 0",
 }
 
-_CREDIT_WALLET_EXTRA_COLUMNS = {
-    "solar_bonus_cents": "INTEGER DEFAULT 0",
-}
-
 
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
@@ -100,8 +98,17 @@ def get_db() -> Generator[Session, None, None]:
         db.close()
 
 
+def _pg_column_type(sqlite_type: str) -> str:
+    """Map lightweight SQLite DDL fragments to Postgres."""
+    t = sqlite_type
+    t = t.replace("DATETIME", "TIMESTAMPTZ")
+    t = t.replace("BOOLEAN DEFAULT 0", "BOOLEAN DEFAULT FALSE")
+    t = t.replace("BOOLEAN DEFAULT 1", "BOOLEAN DEFAULT TRUE")
+    return t
+
+
 def _table_exists(conn, name: str) -> bool:
-    if database_url.startswith("sqlite"):
+    if _is_sqlite:
         row = conn.execute(
             text("SELECT name FROM sqlite_master WHERE type='table' AND name=:n"),
             {"n": name},
@@ -120,30 +127,30 @@ def _table_exists(conn, name: str) -> bool:
 def _ensure_columns(conn, table: str, columns: dict[str, str]) -> None:
     if not _table_exists(conn, table):
         return
-    if database_url.startswith("sqlite"):
+    if _is_sqlite:
         rows = conn.execute(text(f"PRAGMA table_info({table})")).fetchall()
         existing = {r[1] for r in rows}
     else:
         rows = conn.execute(
             text(
                 "SELECT column_name FROM information_schema.columns "
-                "WHERE table_name=:t"
+                "WHERE table_schema='public' AND table_name=:t"
             ),
             {"t": table},
         ).fetchall()
         existing = {r[0] for r in rows}
     for name, col_type in columns.items():
         if name not in existing:
-            conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {col_type}"))
+            ddl_type = col_type if _is_sqlite else _pg_column_type(col_type)
+            conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl_type}"))
 
 
-def _ensure_sqlite_columns() -> None:
+def _ensure_extra_columns() -> None:
     with engine.begin() as conn:
         _ensure_columns(conn, "users", _USER_EXTRA_COLUMNS)
         _ensure_columns(conn, "miogames_partners", _MIOGAMES_PARTNER_EXTRA_COLUMNS)
         _ensure_columns(conn, "miogames_partner_stats", _MIOGAMES_PARTNER_STAT_EXTRA)
         _ensure_columns(conn, "miogames_partner_notify_subs", _MIOGAMES_NOTIFY_EXTRA)
-        _ensure_columns(conn, "credit_wallets", _CREDIT_WALLET_EXTRA_COLUMNS)
         _ensure_columns(conn, "credit_wallets", _CREDIT_WALLET_EXTRA_COLUMNS)
 
 
@@ -169,9 +176,9 @@ def init_db() -> None:
         Path("/data").mkdir(parents=True, exist_ok=True)
 
     Base.metadata.create_all(bind=engine)
-    _ensure_sqlite_columns()
+    _ensure_extra_columns()
 
-    if database_url.startswith("sqlite"):
+    if _is_sqlite:
         with engine.begin() as conn:
             conn.execute(text("PRAGMA journal_mode=WAL"))
             conn.execute(text("PRAGMA busy_timeout=30000"))

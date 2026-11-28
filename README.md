@@ -3,10 +3,12 @@
 Telegram Mini App contests (squeeze / partner pools). Separate product from Skachuha.
 
 - **Domain:** https://miogames.ru  
-- **Solar white-label:** https://solar.miogames.ru (SOLARGROUP cabinet shell; Host → same miogames app)  
+- **Solar staging:** https://games.devastation.ru (Solar Group k8s; Postgres + S3)  
+- **Solar white-label (legacy VPS):** https://solar.miogames.ru  
 - **Balances:** fresh (not shared with Skachuha)  
 - **Bot:** `@miogames_bot`  
-- **Infra:** same VPS as Skachuha, **second** docker compose
+- **Infra (miogames.ru):** same VPS as Skachuha, **second** docker compose  
+- **Infra (Solar):** https://github.com/solar-group-tech/miogames + Vault secrets
 
 ## Local
 
@@ -62,8 +64,9 @@ Local preview of Solar shell: open `http://localhost:5174/?site=solar` or `local
 | `TG_BOT_TOKEN` | game bot |
 | `TG_BOT_USERNAME` | without `@` |
 | `TG_PROXY` | if api.telegram.org blocked |
-| `DATABASE_URL` | sqlite or postgres — **not** pricewatch DB |
-| `CORS_ORIGINS` | `https://miogames.ru` |
+| `DATABASE_URL` | **Postgres** (`postgresql+psycopg://…`) on Solar stage/prod; sqlite only for local smoke |
+| `CORS_ORIGINS` | include `https://games.devastation.ru` on Solar |
+| `MEDIA_STORAGE` | `s3` on Solar stage (+ `S3_*`); disk `/data` locally |
 
 ## Split policy
 
