@@ -76,6 +76,9 @@ def upsert_telegram_user(
         else:
             db.commit()
             db.refresh(user)
+        from app.services.auth_service import apply_admin_flags
+
+        apply_admin_flags(db, user, cfg)
         return user, False
 
     uname = (username or "").strip().lstrip("@")
@@ -93,10 +96,9 @@ def upsert_telegram_user(
         telegram_username=uname or None,
         telegram_photo_url=photo,
     )
-    if uname.lower() == "40alley" or name.strip().lower() == "40alley":
-        user.is_admin = True
-        db.commit()
-        db.refresh(user)
+    from app.services.auth_service import apply_admin_flags
+
+    apply_admin_flags(db, user, cfg)
     from app.services.notifications_service import notify_welcome
 
     notify_welcome(db, user)

@@ -49,6 +49,16 @@ This is a fresh game database; production data is not imported.
 The default campaign `dirizhabl-vverh` is not present yet. Create the intended
 stage campaign or import approved pilot data before testing gameplay.
 
+Admins are not hardcoded. Set Vault keys:
+
+- `ADMIN_EMAILS` — comma-separated emails that get `is_admin` on register/login
+- `ADMIN_TELEGRAM_USERNAMES` — optional Telegram usernames (without `@`)
+- `ADMIN_BOOTSTRAP_CREDITS` — optional; default `10000` so a new admin can fund
+  the campaign pool
+
+Those users register/login on https://games.devastation.ru with email+password,
+then create the campaign named **«Дирижабль вверх»** (slug `dirizhabl-vverh`).
+
 ## CI/CD
 
 `.github/workflows/deploy-stage.yaml` in `solar-group-tech/miogames` builds and

@@ -52,6 +52,14 @@ class Settings(BaseSettings):
     # Local auth session lifetime (days)
     auth_session_days: int = 30
 
+    # Admins: comma-separated emails and/or Telegram usernames (without @).
+    # Managed in Vault/env — no hardcoded accounts in code.
+    admin_emails: str = ""
+    admin_telegram_usernames: str = ""
+    # When a user is promoted to admin and wallet is empty, grant this many credits
+    # so they can create the stage campaign pool (0 = do not grant).
+    admin_bootstrap_credits: int = 10_000
+
     # Telegram notifications
     tg_bot_token: str = ""
     tg_chat_ids: str = ""
@@ -99,6 +107,22 @@ class Settings(BaseSettings):
     @property
     def tg_chat_id_list(self) -> list[str]:
         return [cid.strip() for cid in self.tg_chat_ids.split(",") if cid.strip()]
+
+    @property
+    def admin_email_set(self) -> set[str]:
+        return {
+            e.strip().lower()
+            for e in self.admin_emails.split(",")
+            if e.strip()
+        }
+
+    @property
+    def admin_telegram_username_set(self) -> set[str]:
+        return {
+            u.strip().lstrip("@").lower()
+            for u in self.admin_telegram_usernames.split(",")
+            if u.strip()
+        }
 
 
 @lru_cache

@@ -29,6 +29,48 @@ def normalize_email(email: str) -> str:
     return (email or "").strip().lower()
 
 
+def email_is_configured_admin(email: str | None, settings: Settings | None = None) -> bool:
+    cfg = settings or get_settings()
+    email_n = normalize_email(email or "")
+    return bool(email_n) and email_n in cfg.admin_email_set
+
+
+def apply_admin_flags(db: Session, user: User, settings: Settings | None = None) -> bool:
+    """Sync is_admin from ADMIN_EMAILS / ADMIN_TELEGRAM_USERNAMES. Returns True if changed."""
+    cfg = settings or get_settings()
+    want = email_is_configured_admin(user.email, cfg)
+    if not want:
+        uname = (getattr(user, "telegram_username", None) or "").strip().lstrip("@").lower()
+        want = bool(uname) and uname in cfg.admin_telegram_username_set
+    if bool(user.is_admin) == want:
+        return False
+    user.is_admin = want
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    if want:
+        _maybe_bootstrap_admin_credits(db, user, cfg)
+    return True
+
+
+def _maybe_bootstrap_admin_credits(db: Session, user: User, settings: Settings) -> None:
+    grant = max(0, int(settings.admin_bootstrap_credits or 0))
+    if grant <= 0:
+        return
+    from app.services import credits_service
+
+    bal = credits_service.get_balance(db, user)
+    if bal > 0:
+        return
+    credits_service.grant_credits(
+        db,
+        user,
+        amount=grant,
+        reason="admin_grant",
+        note="Bootstrap credits for admin",
+    )
+
+
 def hash_password(password: str) -> str:
     salt = secrets.token_hex(16)
     digest = hashlib.pbkdf2_hmac(
@@ -179,11 +221,7 @@ def register_user(
         password_hash=hash_password(password),
         settings=cfg,
     )
-    local = email_n.split("@", 1)[0]
-    if local == "40alley" or name.strip().lower() == "40alley":
-        user.is_admin = True
-        db.commit()
-        db.refresh(user)
+    apply_admin_flags(db, user, cfg)
     from app.services.notifications_service import notify_welcome
 
     notify_welcome(db, user)
@@ -203,6 +241,7 @@ def login_user(
     user = db.scalar(select(User).where(User.email == email_n))
     if user is None or is_deleted(user) or not verify_password(password, user.password_hash):
         raise HTTPException(status_code=401, detail="Неверный email или пароль")
+    apply_admin_flags(db, user, cfg)
     token = create_session(db, user, settings=cfg)
     return user, token
 

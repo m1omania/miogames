@@ -156,17 +156,10 @@ def _ensure_extra_columns() -> None:
 
 def _ensure_admins(db: Session) -> None:
     from app.models.user import User
+    from app.services.auth_service import apply_admin_flags
 
-    changed = False
     for user in db.scalars(select(User)).all():
-        local = (user.email or "").split("@", 1)[0].strip().lower()
-        name = (user.display_name or "").strip().lower()
-        if local == "40alley" or name == "40alley":
-            if not user.is_admin:
-                user.is_admin = True
-                changed = True
-    if changed:
-        db.commit()
+        apply_admin_flags(db, user)
 
 
 def init_db() -> None:
