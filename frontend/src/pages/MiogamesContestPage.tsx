@@ -135,6 +135,7 @@ import { MiogamesAirshipBoard } from "../components/MiogamesAirshipBoard";
 import { MiogamesTappyBoard } from "../components/MiogamesTappyBoard";
 import { SolarQuizPage } from "./SolarQuizPage";
 import { preloadMiogamesPixiAssets } from "../lib/miogamesPixiPreload";
+import { isSolarHost } from "../lib/solarHost";
 import { isMiogamesWebBrowser, isTelegramClientLikely } from "../lib/telegramAuth";
 import {
   miogamesResultShareText,
@@ -1119,6 +1120,10 @@ export function MiogamesContestPage({
   const airshipMode = isAirshipTheme(partnerTheme);
   const tappyMode = isTappyTheme(partnerTheme);
   const pixiPlayMode = isPixiPlayTheme(partnerTheme);
+  /** Solar white-label: no partner gifts / gift panel. */
+  const giftsEnabled = !isSolarHost();
+  const giftsEnabledRef = useRef(giftsEnabled);
+  giftsEnabledRef.current = giftsEnabled;
   const squeezeTheme: SqueezeTheme = normalizeSqueezeTheme(partnerMeta?.theme);
   const squeezePack = MIOGAMES_SQUEEZE_THEME_PACKS[squeezeTheme];
   squeezePackRef.current = squeezePack;
@@ -1642,6 +1647,7 @@ export function MiogamesContestPage({
   }
 
   function addGift(gift: MiogamesGift) {
+    if (!giftsEnabledRef.current) return;
     giftsStateRef.current = [gift, ...giftsStateRef.current].slice(0, 100);
     pendingGiftsRef.current = [...pendingGiftsRef.current, gift];
     setGifts(giftsStateRef.current);
@@ -1948,17 +1954,23 @@ export function MiogamesContestPage({
         syncedHoldRef.current = local.hold_ms;
       });
 
-    void fetchMiogamesGifts()
-      .then((serverGifts) => {
-        if (cancelled) return;
-        const byId = new Map<string, MiogamesGift>();
-        for (const g of [...serverGifts, ...rewards.gifts]) byId.set(g.client_id, g);
-        const merged = Array.from(byId.values());
-        giftsStateRef.current = merged;
-        setGifts(merged);
-        persistRewards();
-      })
-      .catch(() => undefined);
+    if (giftsEnabledRef.current) {
+      void fetchMiogamesGifts()
+        .then((serverGifts) => {
+          if (cancelled) return;
+          const byId = new Map<string, MiogamesGift>();
+          for (const g of [...serverGifts, ...rewards.gifts]) byId.set(g.client_id, g);
+          const merged = Array.from(byId.values());
+          giftsStateRef.current = merged;
+          setGifts(merged);
+          persistRewards();
+        })
+        .catch(() => undefined);
+    } else {
+      giftsStateRef.current = [];
+      pendingGiftsRef.current = [];
+      setGifts([]);
+    }
 
     void fetchMiogamesFriends()
       .then((data) => {
@@ -2344,13 +2356,17 @@ export function MiogamesContestPage({
         pendingHoldRef.current += addMs;
         sessionHoldRef.current += addMs;
         pulseHoldBucketRef.current += addMs;
-        giftAccRef.current += addMs;
+        if (giftsEnabledRef.current) {
+          giftAccRef.current += addMs;
+        }
 
         mintHoldCredits();
 
-        while (giftAccRef.current >= MIOGAMES_GIFT_EVERY_MS) {
-          giftAccRef.current -= MIOGAMES_GIFT_EVERY_MS;
-          if (Math.random() < 0.72) addGift(rollMiogamesGift());
+        if (giftsEnabledRef.current) {
+          while (giftAccRef.current >= MIOGAMES_GIFT_EVERY_MS) {
+            giftAccRef.current -= MIOGAMES_GIFT_EVERY_MS;
+            if (Math.random() < 0.72) addGift(rollMiogamesGift());
+          }
         }
 
         if (ts - holdUiTsRef.current > 80) {
@@ -2575,7 +2591,9 @@ export function MiogamesContestPage({
   async function onNativeShare() {
     const text = partnerName
       ? `Играю в «${partnerName}» на MioGames — залетай!`
-      : "Играй на MioGames — фарми кредиты и подарки";
+      : giftsEnabled
+        ? "Играй на MioGames — фарми кредиты и подарки"
+        : "Играй и зарабатывай бонусы";
     try {
       if (navigator.share) {
         await navigator.share({
@@ -2711,6 +2729,7 @@ export function MiogamesContestPage({
   }
 
   function openSheet(next: Exclude<MiogamesSheet, null>) {
+    if (next === "gifts" && !giftsEnabled) return;
     setSheetClosing(false);
     setInfoEditing(false);
     setInfoError(null);
@@ -3071,6 +3090,7 @@ export function MiogamesContestPage({
   }
 
   function togglePanel(next: Panel) {
+    if (next === "gifts" && !giftsEnabled) return;
     setPanel((cur) => (cur === next ? null : next));
   }
 
@@ -3422,7 +3442,10 @@ export function MiogamesContestPage({
               </button>
             </div>
             <div className="miogames-campaign-header-slot miogames-campaign-header-slot--center">
-              <div className="miogames-top-chips" aria-label="Кошелёк, друзья и подарки">
+              <div
+                className="miogames-top-chips"
+                aria-label={giftsEnabled ? "Кошелёк, друзья и подарки" : "Кошелёк и друзья"}
+              >
                 <div className="miogames-top-chip-wrap">
                   <button
                     ref={walletBtnRef}
@@ -3453,20 +3476,22 @@ export function MiogamesContestPage({
                     <span>{friends?.friends.length ?? 0}</span>
                   </button>
                 </div>
-                <div className="miogames-top-chip-wrap">
-                  <button
-                    ref={giftsBtnRef}
-                    type="button"
-                    className={`miogames-top-chip${sheet === "gifts" ? " is-open" : ""}`}
-                    aria-label={`Подарки, ${gifts.length}`}
-                    onClick={() => (sheet === "gifts" ? closeSheet() : openSheet("gifts"))}
-                  >
-                    <span className="miogames-top-chip-emoji" aria-hidden>
-                      🎁
-                    </span>
-                    <span>{gifts.length}</span>
-                  </button>
-                </div>
+                {giftsEnabled ? (
+                  <div className="miogames-top-chip-wrap">
+                    <button
+                      ref={giftsBtnRef}
+                      type="button"
+                      className={`miogames-top-chip${sheet === "gifts" ? " is-open" : ""}`}
+                      aria-label={`Подарки, ${gifts.length}`}
+                      onClick={() => (sheet === "gifts" ? closeSheet() : openSheet("gifts"))}
+                    >
+                      <span className="miogames-top-chip-emoji" aria-hidden>
+                        🎁
+                      </span>
+                      <span>{gifts.length}</span>
+                    </button>
+                  </div>
+                ) : null}
               </div>
             </div>
             <div className="miogames-campaign-header-slot miogames-campaign-header-slot--end">
@@ -4749,7 +4774,7 @@ export function MiogamesContestPage({
       ) : null}
 
       {ready && !partnerSlug ? (
-        <nav className="miogames-actions-bar" aria-label="Кошелёк и подарки">
+        <nav className="miogames-actions-bar" aria-label={giftsEnabled ? "Кошелёк и подарки" : "Кошелёк"}>
           <div className="miogames-actions-slot">
             <button
               ref={walletBtnRef}
@@ -4764,20 +4789,22 @@ export function MiogamesContestPage({
               <span className="miogames-actions-label">{displayCredits}</span>
             </button>
           </div>
-          <div className="miogames-actions-slot">
-            <button
-              ref={giftsBtnRef}
-              type="button"
-              className={`miogames-actions-btn${sheet === "gifts" ? " is-open" : ""}`}
-              aria-label={`Подарки, ${gifts.length}`}
-              onClick={() => (sheet === "gifts" ? closeSheet() : openSheet("gifts"))}
-            >
-              <span className="miogames-actions-icon" aria-hidden>
-                🎁
-              </span>
-              <span className="miogames-actions-label">{gifts.length}</span>
-            </button>
-          </div>
+          {giftsEnabled ? (
+            <div className="miogames-actions-slot">
+              <button
+                ref={giftsBtnRef}
+                type="button"
+                className={`miogames-actions-btn${sheet === "gifts" ? " is-open" : ""}`}
+                aria-label={`Подарки, ${gifts.length}`}
+                onClick={() => (sheet === "gifts" ? closeSheet() : openSheet("gifts"))}
+              >
+                <span className="miogames-actions-icon" aria-hidden>
+                  🎁
+                </span>
+                <span className="miogames-actions-label">{gifts.length}</span>
+              </button>
+            </div>
+          ) : null}
         </nav>
       ) : null}
 
@@ -4895,9 +4922,11 @@ export function MiogamesContestPage({
                 <button type="button" className="miogames-dock-btn" onClick={() => togglePanel("board")}>
                   Топ
                 </button>
-                <button type="button" className="miogames-dock-btn" onClick={() => togglePanel("gifts")}>
-                  Подарки{gifts.length ? ` · ${gifts.length}` : ""}
-                </button>
+                {giftsEnabled ? (
+                  <button type="button" className="miogames-dock-btn" onClick={() => togglePanel("gifts")}>
+                    Подарки{gifts.length ? ` · ${gifts.length}` : ""}
+                  </button>
+                ) : null}
                 <button type="button" className="miogames-dock-btn" onClick={() => togglePanel("friends")}>
                   Друзья
                 </button>
@@ -5209,7 +5238,9 @@ export function MiogamesContestPage({
       {showAuthCta ? (
         <div className="miogames-auth-cta">
           <p>
-            У вас уже {pendingCredits} кр. и {gifts.length} подарков — сохраните их в аккаунте.
+            {giftsEnabled
+              ? `У вас уже ${pendingCredits} кр. и ${gifts.length} подарков — сохраните их в аккаунте.`
+              : `У вас уже ${pendingCredits} кр. — сохраните их в аккаунте.`}
           </p>
           <button
             type="button"
