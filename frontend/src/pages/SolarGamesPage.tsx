@@ -3,12 +3,11 @@ import { fetchMe, listMiogamesPartners, type MiogamesPartner } from "../api/clie
 import type { AuthUser } from "../lib/auth";
 import {
   SOLAR_PROMO_GAME_THEMES,
-  isQuizTheme,
   normalizePartnerTheme,
   partnerThemeBlurb,
   partnerThemeHeroUrl,
 } from "../lib/miogames";
-import { SOLAR_GAME_SLUG, solarCanCreateGames } from "../lib/solarHost";
+import { solarCanCreateGames } from "../lib/solarHost";
 import { SolarShell } from "../components/SolarShell";
 
 type Props = {
@@ -26,31 +25,23 @@ type CatalogCard = {
   title: string;
   detail: string;
   theme: string;
-  slug: string | null;
-  status: "active" | "missing" | "settled";
+  slug: string;
+  status: "active" | "settled";
   img: string;
 };
 
-const FALLBACK: CatalogCard[] = [
-  {
-    key: "airship",
-    title: "Дирижабль вверх",
-    detail: "Удерживай дирижабль в потоке и получай вознаграждение",
-    theme: "airship",
-    slug: SOLAR_GAME_SLUG,
-    status: "missing",
-    img: partnerThemeHeroUrl("airship"),
-  },
-  {
-    key: "quiz",
-    title: "Квиз по сайту",
-    detail: "Ищи ответы в статьях и материалах — за верные ответы бонусы",
-    theme: "quiz",
-    slug: null,
-    status: "missing",
-    img: partnerThemeHeroUrl("quiz"),
-  },
-];
+function partnerToCard(p: MiogamesPartner): CatalogCard {
+  const theme = normalizePartnerTheme(p.theme);
+  return {
+    key: p.slug,
+    title: p.name,
+    detail: (p.description || "").trim() || partnerThemeBlurb(theme),
+    theme,
+    slug: p.slug,
+    status: p.status === "active" ? "active" : "settled",
+    img: p.logo_url || partnerThemeHeroUrl(theme),
+  };
+}
 
 export function SolarGamesPage({
   user,
@@ -61,7 +52,7 @@ export function SolarGamesPage({
   onCreateGame,
   onUserChange,
 }: Props) {
-  const [cards, setCards] = useState<CatalogCard[]>(FALLBACK);
+  const [cards, setCards] = useState<CatalogCard[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [viewer, setViewer] = useState<AuthUser | null | undefined>(user);
   const canCreate = Boolean(onCreateGame) && solarCanCreateGames(viewer);
@@ -94,31 +85,18 @@ export function SolarGamesPage({
       try {
         const rows = await listMiogamesPartners();
         if (cancelled) return;
-        const byTheme = new Map<string, MiogamesPartner>();
-        for (const p of rows) {
-          const theme = normalizePartnerTheme(p.theme);
-          if (!SOLAR_PROMO_GAME_THEMES.includes(theme)) continue;
-          const prev = byTheme.get(theme);
-          if (!prev || (p.status === "active" && prev.status !== "active")) {
-            byTheme.set(theme, p);
-          }
-        }
-        setCards(
-          FALLBACK.map((fb) => {
-            const live = byTheme.get(fb.theme);
-            if (!live) return fb;
-            return {
-              ...fb,
-              title: live.name,
-              detail: (live.description || "").trim() || partnerThemeBlurb(normalizePartnerTheme(live.theme)),
-              slug: live.slug,
-              status: live.status === "active" ? "active" : "settled",
-              img: live.logo_url || partnerThemeHeroUrl(normalizePartnerTheme(live.theme)),
-            };
-          }),
-        );
+        const next = rows
+          .filter((p) => SOLAR_PROMO_GAME_THEMES.includes(normalizePartnerTheme(p.theme)))
+          .map(partnerToCard)
+          .sort((a, b) => {
+            if (a.status !== b.status) return a.status === "active" ? -1 : 1;
+            return a.title.localeCompare(b.title, "ru");
+          });
+        setCards(next);
+        setError(null);
       } catch (err) {
         if (!cancelled) {
+          setCards([]);
           setError(err instanceof Error ? err.message : "Не удалось загрузить игры");
         }
       }
@@ -129,20 +107,15 @@ export function SolarGamesPage({
   }, []);
 
   function openCard(card: CatalogCard) {
-    if (!card.slug) {
-      setError(
-        isQuizTheme(card.theme)
-          ? "Квиз ещё не создан. Нажмите «Создать игру» (админ)."
-          : "Игра ещё не создана",
-      );
-      return;
-    }
     if (!viewer) {
       onLogin?.();
       return;
     }
     onNavigate(`/${card.slug}`);
   }
+
+  const loading = cards === null;
+  const empty = cards !== null && cards.length === 0 && !error;
 
   return (
     <SolarShell
@@ -162,27 +135,40 @@ export function SolarGamesPage({
           </button>
         ) : null}
       </div>
-      <p className="solar-how-lead">Две механики промо: полёт дирижабля и квиз-охота по материалам сайта.</p>
+      <p className="solar-how-lead">Промо-игры Solar: дирижабль и квиз. Здесь только созданные кампании.</p>
       {error ? <p className="solar-wallet-msg is-error">{error}</p> : null}
-      <div className="solar-promo-grid solar-games-grid">
-        {cards.map((card) => (
-          <article key={card.key} className="solar-promo-card">
-            <div className="solar-promo-card-media">
-              <img src={card.img} alt="" />
-            </div>
-            <div className="solar-promo-card-body">
-              <span className="solar-wallet-card-tag">
-                {card.status === "active" ? "Активна" : card.status === "settled" ? "Завершена" : "Скоро"}
-              </span>
-              <h2>{card.title}</h2>
-              <p>{card.detail}</p>
-              <button type="button" className="solar-btn solar-btn-yellow" onClick={() => openCard(card)}>
-                {card.status === "missing" ? "Пока недоступно" : "Перейти к игре"}
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
+      {loading ? <p className="solar-how-lead">Загрузка…</p> : null}
+      {empty ? (
+        <div className="solar-empty">
+          <p>Пока нет созданных игр.</p>
+          {canCreate ? (
+            <button type="button" className="solar-btn solar-btn-yellow" onClick={() => onCreateGame?.()}>
+              + Создать игру
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {cards && cards.length > 0 ? (
+        <div className="solar-promo-grid solar-games-grid">
+          {cards.map((card) => (
+            <article key={card.key} className="solar-promo-card">
+              <div className="solar-promo-card-media">
+                <img src={card.img} alt="" />
+              </div>
+              <div className="solar-promo-card-body">
+                <span className="solar-wallet-card-tag">
+                  {card.status === "active" ? "Активна" : "Завершена"}
+                </span>
+                <h2>{card.title}</h2>
+                <p>{card.detail}</p>
+                <button type="button" className="solar-btn solar-btn-yellow" onClick={() => openCard(card)}>
+                  Перейти к игре
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : null}
     </SolarShell>
   );
 }
