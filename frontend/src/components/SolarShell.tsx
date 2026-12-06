@@ -155,7 +155,14 @@ export function SolarShell({
           <img className="solar-logo" src="/solar/nav/logo.svg" alt="SOLARGROUP" height={28} />
         </button>
         <div className="solar-user-wrap" ref={menuRefMobile}>
-          <button type="button" className="solar-user" onClick={toggleUserMenu} aria-expanded={userMenuOpen}>
+          <button
+            type="button"
+            className="solar-user"
+            onClick={toggleUserMenu}
+            aria-expanded={userMenuOpen}
+            aria-haspopup="menu"
+            aria-label={user ? displayName(user) : "Войти"}
+          >
             <span className="solar-avatar" aria-hidden>
               {avatar}
             </span>
@@ -294,17 +301,6 @@ export function SolarShell({
         <main className="solar-main">
           <header className="solar-header">
             <div className="solar-header-actions">
-              <button type="button" className="solar-icon-btn" aria-label="Телефон">
-                <img src="/solar/icons/phone.svg" alt="" width={24} height={24} />
-              </button>
-              <button type="button" className="solar-icon-btn" aria-label="Уведомления">
-                <img src="/solar/icons/bell.svg" alt="" width={24} height={24} />
-                <span className="dot" />
-              </button>
-              <button type="button" className="solar-lang" aria-label="Язык">
-                <img src="/solar/media/flag-ru.png" alt="" width={30} height={22} />
-                <span>ru</span>
-              </button>
               <div className="solar-user-wrap" ref={menuRefDesktop}>
                 <button
                   type="button"
