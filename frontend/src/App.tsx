@@ -18,6 +18,7 @@ import { SolarWalletPage } from "./pages/SolarWalletPage";
 import { SolarOAuthCallbackPage } from "./pages/SolarOAuthCallbackPage";
 import { SolarAuthPage } from "./pages/SolarAuthPage";
 import { SolarGamesPage } from "./pages/SolarGamesPage";
+import { SolarCouponShopPage } from "./pages/SolarCouponShopPage";
 import { MIOGAMES_GAME_PATH, MIOGAMES_GAME_SLUG, applyTelegramMiogamesStartParam } from "./lib/miogames";
 import { isSolarHost, SOLAR_GAME_PATH, SOLAR_GAME_SLUG, solarCanCreateGames } from "./lib/solarHost";
 import { resetMobileViewport } from "./lib/mobileViewport";
@@ -482,6 +483,20 @@ export default function App() {
         onLogout={() => void onLogout()}
         onUserChange={setUser}
         onOpenGames={solarOpenPlay}
+      />,
+    );
+  }
+
+  if (isSolarHost() && path === "/promo/games/shop") {
+    if (authBooting) return renderTelegramBoot();
+    return withAuthGate(
+      <SolarCouponShopPage
+        user={user}
+        onNavigate={navigate}
+        onLogin={() => navigate("/login")}
+        onLogout={() => void onLogout()}
+        onOpenGames={() => navigate("/promo/games")}
+        onUserChange={setUser}
       />,
     );
   }

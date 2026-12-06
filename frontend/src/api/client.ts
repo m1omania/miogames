@@ -1151,6 +1151,53 @@ export async function grantSolarReward(
   return response.json();
 }
 
+export type SolarCouponOffer = {
+  sku: string;
+  title: string;
+  face_value_usd: number;
+  cost_credits: number;
+  blurb: string;
+};
+
+export type SolarCoupon = {
+  id: number;
+  sku: string;
+  title: string;
+  face_value_usd: number;
+  cost_credits: number;
+  promo_code: string;
+  status: string;
+  created_at?: string | null;
+};
+
+export async function listSolarCouponCatalog(): Promise<SolarCouponOffer[]> {
+  const response = await apiFetch("/api/solar/coupons/catalog");
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось загрузить магазин купонов");
+  }
+  return response.json();
+}
+
+export async function listMySolarCoupons(): Promise<SolarCoupon[]> {
+  const response = await apiFetch("/api/solar/coupons");
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось загрузить купоны");
+  }
+  return response.json();
+}
+
+export async function buySolarCoupon(sku: string): Promise<SolarCoupon> {
+  const response = await apiFetch("/api/solar/coupons/buy", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sku }),
+  });
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось купить купон");
+  }
+  return response.json();
+}
+
 export interface AppNotification {
   id: number;
   kind: string;

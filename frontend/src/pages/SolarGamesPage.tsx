@@ -129,11 +129,16 @@ export function SolarGamesPage({
     >
       <div className="solar-games-title-row">
         <h1 className="solar-page-title">Игры</h1>
-        {canCreate ? (
-          <button type="button" className="solar-btn solar-btn-yellow solar-games-create-btn" onClick={() => onCreateGame?.()}>
-            + Создать игру
+        <div className="solar-games-title-actions">
+          <button type="button" className="solar-btn solar-btn-blue-soft" onClick={() => onNavigate("/promo/games/shop")}>
+            Магазин купонов
           </button>
-        ) : null}
+          {canCreate ? (
+            <button type="button" className="solar-btn solar-btn-yellow solar-games-create-btn" onClick={() => onCreateGame?.()}>
+              + Создать игру
+            </button>
+          ) : null}
+        </div>
       </div>
       {error ? <p className="solar-wallet-msg is-error">{error}</p> : null}
       {loading ? <p className="solar-how-lead">Загрузка…</p> : null}

@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   getCreditsHistory,
-  getSolarIntegration,
   getSolarWallet,
-  grantSolarReward,
-  listSolarRules,
-  startSolarOAuth,
+  listMySolarCoupons,
   type CreditTransaction,
-  type SolarPromoRule,
+  type SolarCoupon,
   type SolarWalletInfo,
 } from "../api/client";
 import type { AuthUser } from "../lib/auth";
@@ -49,14 +46,10 @@ const PROMO_ENDS = Date.UTC(2026, 11, 1, 12, 0, 0);
 
 export function SolarWalletPage({ user, onNavigate, onLogin, onLogout, onUserChange, onOpenGames }: Props) {
   const [wallet, setWallet] = useState<SolarWalletInfo | null>(null);
+  const [coupons, setCoupons] = useState<SolarCoupon[]>([]);
   const [txs, setTxs] = useState<CreditTransaction[]>([]);
-  const [rules, setRules] = useState<SolarPromoRule[]>([]);
-  const [linked, setLinked] = useState(false);
-  const [solarMode, setSolarMode] = useState("mock");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [promoMsg, setPromoMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [supportAmount, setSupportAmount] = useState("0");
   const countdown = useCountdown(PROMO_ENDS);
 
@@ -68,66 +61,20 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onLogout, onUserCha
     setLoading(true);
     setError(null);
     try {
-      const [w, history, integration] = await Promise.all([
+      const [w, history, mine] = await Promise.all([
         getSolarWallet(),
         getCreditsHistory(),
-        getSolarIntegration(),
+        listMySolarCoupons(),
       ]);
       setWallet(w);
       setTxs(history.transactions || []);
-      setLinked(Boolean(integration.linked || w.solar_player_uid));
-      setSolarMode(integration.mode || "mock");
-      try {
-        setRules(await listSolarRules());
-      } catch {
-        setRules([]);
-      }
+      setCoupons(mine);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Не удалось загрузить кошелёк");
     } finally {
       setLoading(false);
     }
   }, [user]);
-
-  async function onLinkSolar(pendingRule?: string) {
-    setBusy(true);
-    setPromoMsg(null);
-    try {
-      if (pendingRule) {
-        sessionStorage.setItem("solar.pending_rule", pendingRule);
-      } else {
-        sessionStorage.removeItem("solar.pending_rule");
-      }
-      const { authorize_url } = await startSolarOAuth();
-      window.location.href = authorize_url;
-    } catch (err) {
-      setPromoMsg(err instanceof Error ? err.message : "Не удалось начать Solar SSO");
-      setBusy(false);
-    }
-  }
-
-  async function onBuyPromo(ruleCode: string) {
-    setBusy(true);
-    setPromoMsg(null);
-    try {
-      if (!linked) {
-        setPromoMsg("Сначала привяжем Solar — после входа промокод купится автоматически");
-        await onLinkSolar(ruleCode);
-        return;
-      }
-      const res = await grantSolarReward(ruleCode);
-      setPromoMsg(
-        res.promo_code
-          ? `Промокод: ${res.promo_code} (${res.status})`
-          : `Заявка ${res.grant_id}: ${res.status}`,
-      );
-      await load();
-    } catch (err) {
-      setPromoMsg(err instanceof Error ? err.message : "Не удалось выдать промокод");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   useEffect(() => {
     void load();
@@ -145,8 +92,8 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onLogout, onUserCha
         activeNav="wallet"
         onNavigate={onNavigate}
         onLogin={onLogin}
-      onLogout={onLogout}
-      onUserChange={onUserChange}
+        onLogout={onLogout}
+        onUserChange={onUserChange}
         onOpenGames={onOpenGames}
       >
         <h1 className="solar-page-title">Кошелёк</h1>
@@ -283,51 +230,41 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onLogout, onUserCha
             {loading ? "…" : formatMoney(bonusUsd)} <span>$</span>
           </p>
           <p className="solar-wallet-bonus-note">
-            Баллы из игры отображаются здесь сразу. Курс: {rate} б. = 1,00 $
+            Баллы из игр. Курс: {rate} б. = 1,00 $. Купоны покупаются в магазине.
           </p>
           <p className="solar-wallet-bonus-points">
-            Баллы из игры: {loading ? "…" : credits.toLocaleString("ru-RU")}
+            Баллы: {loading ? "…" : credits.toLocaleString("ru-RU")}
           </p>
-          <p className="solar-wallet-bonus-note">
-            {linked
-              ? `Solar привязан · ${solarMode}`
-              : `Solar привяжется при покупке промокода · ${solarMode}`}
-          </p>
-          <div className="solar-wallet-promo-list">
-            {rules.length === 0 ? (
-              <p className="solar-wallet-hint">Нет доступных промо-правил</p>
-            ) : (
-              rules.map((r) => (
-                <button
-                  key={r.rule_code}
-                  type="button"
-                  className="solar-btn solar-btn-blue"
-                  disabled={busy}
-                  onClick={() => void onBuyPromo(r.rule_code)}
-                >
-                  {linked ? `Купить: ${r.title}` : `Получить: ${r.title}`}
-                </button>
-              ))
-            )}
-          </div>
-          {!linked ? (
-            <button
-              type="button"
-              className="solar-text-link solar-wallet-link"
-              onClick={() => void onLinkSolar()}
-              disabled={busy}
-            >
-              Привязать Solar без покупки
-            </button>
-          ) : null}
-          {promoMsg ? <p className="solar-wallet-msg">{promoMsg}</p> : null}
+          <button
+            type="button"
+            className="solar-btn solar-btn-yellow"
+            onClick={() => onNavigate("/promo/games/shop")}
+          >
+            Открыть магазин купонов
+          </button>
           {error ? <p className="solar-wallet-msg is-error">{error}</p> : null}
+
+          <div className="solar-wallet-coupons">
+            <h3>Мои купоны</h3>
+            {loading ? <p className="solar-wallet-hint">Загрузка…</p> : null}
+            {!loading && coupons.length === 0 ? (
+              <p className="solar-wallet-hint">Пока нет купленных купонов.</p>
+            ) : null}
+            <ul className="solar-wallet-coupon-list">
+              {coupons.map((c) => (
+                <li key={c.id}>
+                  <div>
+                    <strong>{c.title}</strong>
+                    <span>{c.face_value_usd.toLocaleString("ru-RU")} $</span>
+                  </div>
+                  <code>{c.promo_code}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div className="solar-wallet-bonus-side">
-          <p>Всего промокодов: {wallet?.promo_codes_count ?? 0}</p>
-          <button type="button" className="solar-btn solar-btn-blue" disabled>
-            Мои промокоды
-          </button>
+          <p>Купонов: {coupons.length}</p>
         </div>
       </section>
 
@@ -337,46 +274,28 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onLogout, onUserCha
           <span className="solar-wallet-card-tag">Движение по счетам</span>
         </div>
         <div className="solar-wallet-tx-filters">
-          <div className="solar-wallet-filter">
-            <span>Текущий месяц*</span>
-            <strong>01.11.2026 — 17.11.2026</strong>
-          </div>
-          <div className="solar-wallet-filter">
-            <span>Основание</span>
-            <strong>Все</strong>
-          </div>
-          <div className="solar-wallet-filter">
-            <span>Счёт</span>
-            <strong>Все счета</strong>
-          </div>
-          <div className="solar-wallet-tx-icons">
-            <img src="/solar/wallet/search.svg" alt="" width={20} height={20} />
-            <img src="/solar/wallet/download.svg" alt="" width={20} height={20} />
-          </div>
+          <button type="button" className="is-active" disabled>
+            Все
+          </button>
         </div>
-
-        {txs.length === 0 ? (
-          <div className="solar-wallet-empty">
-            <img src="/solar/wallet/empty.png" alt="" width={120} height={120} />
-            <h3>Пока здесь пусто</h3>
-            <p>Пополните счёт или выведите баллы из игры — операции появятся здесь.</p>
-          </div>
-        ) : (
-          <ul className="solar-wallet-tx-list">
-            {txs.slice(0, 20).map((tx) => (
-              <li key={tx.id}>
+        <div className="solar-wallet-tx-list">
+          {txs.length === 0 ? (
+            <p className="solar-wallet-hint">Пока нет операций</p>
+          ) : (
+            txs.slice(0, 20).map((tx) => (
+              <div key={tx.id} className="solar-wallet-tx-row">
                 <div>
                   <strong>{tx.reason_label || tx.reason}</strong>
-                  <span>{new Date(tx.created_at).toLocaleString("ru-RU")}</span>
+                  <span>{tx.note || ""}</span>
                 </div>
-                <em className={tx.amount >= 0 ? "is-plus" : "is-minus"}>
-                  {tx.amount > 0 ? "+" : ""}
-                  {tx.amount} б.
-                </em>
-              </li>
-            ))}
-          </ul>
-        )}
+                <strong className={tx.amount >= 0 ? "is-plus" : "is-minus"}>
+                  {tx.amount >= 0 ? "+" : ""}
+                  {tx.amount}
+                </strong>
+              </div>
+            ))
+          )}
+        </div>
       </section>
     </SolarShell>
   );

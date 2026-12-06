@@ -52,6 +52,7 @@ REASON_LABELS_RU: dict[str, str] = {
     "account_merge": "Объединение аккаунтов",
     "solar_bonus_withdraw": "Вывод на бонусный счёт",
     "solar_promo_grant": "Промокод Solar",
+    "solar_coupon_buy": "Покупка купона",
     "quiz_correct": "Квиз: верный ответ",
 }
 

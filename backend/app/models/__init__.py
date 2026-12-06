@@ -1,5 +1,6 @@
 from app.models.credits import CreditTransaction, CreditWallet
 from app.models.notification import Notification
+from app.models.solar_coupon import SolarCoupon
 from app.models.miogames import (
     MiogamesChatLike,
     MiogamesChatMessage,
@@ -25,6 +26,7 @@ __all__ = [
     "TelegramLoginSession",
     "CreditWallet",
     "CreditTransaction",
+    "SolarCoupon",
     "Notification",
     "MiogamesScore",
     "MiogamesGift",

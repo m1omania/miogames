@@ -8,10 +8,12 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from datetime import datetime
+
 from app.config import get_settings
 from app.database import get_db
 from app.models.user import User
-from app.services import credits_service
+from app.services import credits_service, solar_coupon_service
 from app.services.auth_service import get_current_user, get_optional_user
 from app.services.solar_api_client import SolarApiClient, generate_pkce_pair
 from app.services.solar_oauth_state import pop_state, put_state
@@ -78,8 +80,44 @@ class SolarGrantOut(BaseModel):
     credits_balance: int | None = None
 
 
+class SolarCouponOfferOut(BaseModel):
+    sku: str
+    title: str
+    face_value_usd: int
+    cost_credits: int
+    blurb: str
+
+
+class SolarCouponOut(BaseModel):
+    id: int
+    sku: str
+    title: str
+    face_value_usd: float
+    cost_credits: int
+    promo_code: str
+    status: str
+    created_at: datetime | None = None
+
+
+class SolarCouponBuyIn(BaseModel):
+    sku: str = Field(min_length=1, max_length=64)
+
+
 def _client() -> SolarApiClient:
     return SolarApiClient(get_settings())
+
+
+def _coupon_out(row) -> SolarCouponOut:
+    return SolarCouponOut(
+        id=int(row.id),
+        sku=str(row.sku),
+        title=str(row.title or ""),
+        face_value_usd=round(max(0, int(row.face_value_cents or 0)) / 100.0, 2),
+        cost_credits=int(row.cost_credits or 0),
+        promo_code=str(row.promo_code or ""),
+        status=str(row.status or "owned"),
+        created_at=row.created_at,
+    )
 
 
 @router.get("/integration", response_model=SolarIntegrationStatusOut)
@@ -111,9 +149,41 @@ def get_solar_wallet(
         bonus_cents=bonus_cents,
         bonus_usd=round(bonus_cents / float(rate), 2),
         credits_per_dollar=rate,
-        promo_codes_count=0,
+        promo_codes_count=solar_coupon_service.count_user_coupons(db, user),
         solar_player_uid=getattr(user, "solar_player_uid", None),
     )
+
+
+@router.get("/coupons/catalog", response_model=list[SolarCouponOfferOut])
+def solar_coupon_catalog(_user: User = Depends(get_current_user)) -> list[SolarCouponOfferOut]:
+    return [
+        SolarCouponOfferOut(
+            sku=o.sku,
+            title=o.title,
+            face_value_usd=o.face_value_usd,
+            cost_credits=o.cost_credits,
+            blurb=o.blurb,
+        )
+        for o in solar_coupon_service.catalog()
+    ]
+
+
+@router.get("/coupons", response_model=list[SolarCouponOut])
+def solar_my_coupons(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> list[SolarCouponOut]:
+    return [_coupon_out(row) for row in solar_coupon_service.list_user_coupons(db, user)]
+
+
+@router.post("/coupons/buy", response_model=SolarCouponOut)
+def solar_buy_coupon(
+    payload: SolarCouponBuyIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> SolarCouponOut:
+    row = solar_coupon_service.buy_coupon(db, user, sku=payload.sku)
+    return _coupon_out(row)
 
 
 @router.get("/oauth/start", response_model=SolarOAuthStartOut)
