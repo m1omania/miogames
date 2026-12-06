@@ -1184,6 +1184,12 @@ button:focus-visible{
   -webkit-user-select: none;
 }
 
+.miogames-brand-logo.is-solar{
+  height: 24px;
+  max-width: 128px;
+  filter: none;
+}
+
 .miogames-entry-head{
   display: flex;
   flex-direction: column;

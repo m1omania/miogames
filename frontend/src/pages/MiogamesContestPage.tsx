@@ -3478,8 +3478,8 @@ export function MiogamesContestPage({
             <div className="miogames-campaign-header-slot miogames-campaign-header-slot--start">
               <button
                 type="button"
-                className="miogames-brand-logo-btn"
-                aria-label={user ? "Мои игры" : "На главную"}
+                className={`miogames-brand-logo-btn${isSolarHost() ? " is-solar" : ""}`}
+                aria-label={isSolarHost() ? "SOLARGROUP" : user ? "Мои игры" : "На главную"}
                 onClick={() => {
                   if (onBack) {
                     onBack();
@@ -3489,11 +3489,11 @@ export function MiogamesContestPage({
                 }}
               >
                 <img
-                  className="miogames-brand-logo"
-                  src="/mio-games-logo.png"
+                  className={`miogames-brand-logo${isSolarHost() ? " is-solar" : ""}`}
+                  src={isSolarHost() ? "/solar/nav/logo.svg" : "/mio-games-logo.png"}
                   alt=""
-                  width={48}
-                  height={42}
+                  width={isSolarHost() ? 112 : 48}
+                  height={isSolarHost() ? 24 : 42}
                   draggable={false}
                 />
               </button>
