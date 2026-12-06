@@ -56,22 +56,25 @@ export function SolarHomePage({ user, onNavigate, onLogin, onOpenGames }: Props)
       onLogin={onLogin}
       onOpenGames={onOpenGames}
     >
-      <section className="solar-hero" aria-label="Промо">
-        <div>
-          <h1>
-            Приблизим полёт дирижабля <span className="accent">NOVA-2 (НОВА-2)</span>
-          </h1>
-          <p>Оболочка уже создана. Впереди сборка и испытания. Поможем команде сделать следующий шаг.</p>
-          <button type="button" className="solar-btn solar-btn-yellow">
-            Подробнее
+      <section className="solar-games-banner" aria-label="Игры">
+        <div className="solar-games-banner-copy">
+          <p className="solar-games-banner-kicker">Промоакции · Игры</p>
+          <h1>Дирижабль и квиз — играй и получай бонусы</h1>
+          <p>Две механики в кабинете: полёт дирижабля и викторина по материалам сайта.</p>
+          <button
+            type="button"
+            className="solar-btn solar-btn-yellow"
+            onClick={() => onNavigate("/promo/games")}
+          >
+            К играм
           </button>
         </div>
         <img
-          className="solar-hero-art"
+          className="solar-games-banner-art"
           src="/solar/media/hero.png"
-          alt="Дирижабль AERONC"
-          width={420}
-          height={264}
+          alt=""
+          width={160}
+          height={100}
         />
       </section>
 
