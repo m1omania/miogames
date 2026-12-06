@@ -14,6 +14,7 @@ import {
   DEFAULT_DRAIN_DENSITY,
   MIOGAMES_GUARANTEED_FLOOR_ENABLED,
   MIOGAMES_PARTNER_THEMES,
+  SOLAR_PROMO_GAME_THEMES,
   computeDrainMetrics,
   formatCreditsAmount,
   formatDrainDurationHours,
@@ -21,6 +22,7 @@ import {
   rememberMiogamesRef,
   type PartnerTheme,
 } from "../lib/miogames";
+import { isSolarHost } from "../lib/solarHost";
 import { lockDocumentScroll, resetMobileViewport } from "../lib/mobileViewport";
 import { slugifyContestName } from "../lib/slugify";
 
@@ -111,13 +113,21 @@ export function MiogamesPartnersPage({
 }) {
   const { openAuth, requireAuth } = useAuthGate();
   const webAuthUi = isMiogamesWebBrowser();
+  const solarCreate = isSolarHost();
+  const themeOptions = useMemo(
+    () =>
+      solarCreate
+        ? MIOGAMES_PARTNER_THEMES.filter((opt) => SOLAR_PROMO_GAME_THEMES.includes(opt.id))
+        : MIOGAMES_PARTNER_THEMES,
+    [solarCreate],
+  );
   const requestLogin = (reason?: string) => {
     const msg = reason?.trim() || "Войдите, чтобы создать состязание";
     if (webAuthUi) openAuth(msg);
     else requireAuth({ reason: msg });
   };
   const [stepIndex, setStepIndex] = useState(0);
-  const [theme, setTheme] = useState<PartnerTheme>("frog");
+  const [theme, setTheme] = useState<PartnerTheme>(solarCreate ? "airship" : "frog");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -482,7 +492,7 @@ export function MiogamesPartnersPage({
               <>
                 <p className="miogames-contest-lead">Какая игра?</p>
                 <div className="miogames-contest-theme-grid" role="radiogroup" aria-label="Герой">
-                  {MIOGAMES_PARTNER_THEMES.map((opt) => (
+                  {themeOptions.map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
@@ -500,7 +510,7 @@ export function MiogamesPartnersPage({
                   ))}
                 </div>
                 <p className="miogames-contest-hint">
-                  {MIOGAMES_PARTNER_THEMES.find((t) => t.id === theme)?.hint ??
+                  {themeOptions.find((t) => t.id === theme)?.hint ??
                     "Механика вклада одна — отличается управление и герой."}
                 </p>
               </>

@@ -59,8 +59,8 @@ export const MIOGAMES_PARTNER_THEMES: ReadonlyArray<{
   },
 ];
 
-/** Games shown in Solar «Промоакции → Игры». */
-export const SOLAR_PROMO_GAME_THEMES: ReadonlyArray<PartnerTheme> = ["airship", "quiz"];
+/** Games shown / creatable in Solar «Промоакции → Игры». */
+export const SOLAR_PROMO_GAME_THEMES: ReadonlyArray<PartnerTheme> = ["airship", "tappy", "quiz"];
 
 /** @deprecated use MIOGAMES_PARTNER_THEMES — kept for squeeze-only UIs */
 export const MIOGAMES_SQUEEZE_THEMES: ReadonlyArray<{
