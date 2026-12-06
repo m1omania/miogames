@@ -154,10 +154,15 @@ export function MiogamesPartnersPage({
   const isQuiz = theme === "quiz";
   const STEPS = ALL_STEPS.filter((s) => {
     if (!MIOGAMES_GUARANTEED_FLOOR_ENABLED && s.id === "guaranteed") return false;
-    if (isQuiz && (s.id === "entry" || s.id === "guaranteed")) return false;
+    if (isQuiz && (s.id === "entry" || s.id === "guaranteed" || s.id === "pool")) return false;
     if (!isQuiz && s.id === "questions") return false;
     return true;
   });
+  const quizRewardsTotal = useMemo(
+    () =>
+      quizQuestions.reduce((sum, q) => sum + Math.max(1, Math.floor(Number(q.reward_credits) || 50)), 0),
+    [quizQuestions],
+  );
   const step = STEPS[Math.min(stepIndex, STEPS.length - 1)];
   const progressPct = ((Math.min(stepIndex, STEPS.length - 1) + 1) / STEPS.length) * 100;
   const slugPreview = useMemo(() => slugifyContestName(name), [name]);
@@ -348,15 +353,26 @@ export function MiogamesPartnersPage({
       requestLogin("Войдите, чтобы создать состязание");
       return;
     }
-    const pool = Math.max(MIN_POOL, Math.min(MAX_POOL, Math.floor(poolSize) || 0));
+    const pool = isQuiz
+      ? Math.max(MIN_POOL, Math.min(MAX_POOL, quizRewardsTotal))
+      : Math.max(MIN_POOL, Math.min(MAX_POOL, Math.floor(poolSize) || 0));
     if (name.trim().length < 2) {
       setError("Укажите название");
       setStepIndex(STEPS.findIndex((s) => s.id === "name"));
       return;
     }
-    if (walletBalance != null && walletBalance < pool) {
+    if (!isQuiz && walletBalance != null && walletBalance < pool) {
       setError(`Недостаточно кредитов: нужно ${pool}, на балансе ${walletBalance}.`);
       setStepIndex(poolStepIndex);
+      return;
+    }
+    if (isQuiz && walletBalance != null && walletBalance < pool) {
+      setError(`Недостаточно кредитов на награды: нужно ${pool}, на балансе ${walletBalance}.`);
+      return;
+    }
+    if (isQuiz && !quizValid()) {
+      setError("Заполните текст, варианты и верный ответ у каждого вопроса");
+      setStepIndex(STEPS.findIndex((s) => s.id === "questions"));
       return;
     }
     setSaving(true);
@@ -887,6 +903,7 @@ export function MiogamesPartnersPage({
                 <p className="miogames-contest-hint">
                   1–{MAX_DURATION_HOURS} ч · сейчас <strong>{durationHoursLabel(durationHours)}</strong>
                 </p>
+                {isQuiz ? null : (
                 <div className="miogames-contest-calc" aria-label="Метрики темпа">
                   <p className="miogames-contest-lead miogames-contest-lead--sub">
                     Оценка темпа выкачки
@@ -977,6 +994,7 @@ export function MiogamesPartnersPage({
                     Делят общий вклад по времени в игре.
                   </p>
                 </div>
+                )}
                 <ul className="miogames-contest-summary miogames-contest-summary--dense">
                   <li>
                     <span>Герой</span>
@@ -986,20 +1004,29 @@ export function MiogamesPartnersPage({
                     <span>Название</span>
                     <strong>{name.trim() || "—"}</strong>
                   </li>
-                  <li>
-                    <span>Пул</span>
-                    <strong>{poolSize} кр.</strong>
-                  </li>
-                  {MIOGAMES_GUARANTEED_FLOOR_ENABLED ? (
+                  {isQuiz ? (
+                    <li>
+                      <span>Награды</span>
+                      <strong>{quizRewardsTotal} кр.</strong>
+                    </li>
+                  ) : (
+                    <li>
+                      <span>Пул</span>
+                      <strong>{poolSize} кр.</strong>
+                    </li>
+                  )}
+                  {MIOGAMES_GUARANTEED_FLOOR_ENABLED && !isQuiz ? (
                     <li>
                       <span>Несгораемые</span>
                       <strong>{effectiveGuaranteed} кр.</strong>
                     </li>
                   ) : null}
-                  <li>
-                    <span>Вход</span>
-                    <strong>{entryFee > 0 ? `${entryFee} кр.` : "бесплатно"}</strong>
-                  </li>
+                  {isQuiz ? null : (
+                    <li>
+                      <span>Вход</span>
+                      <strong>{entryFee > 0 ? `${entryFee} кр.` : "бесплатно"}</strong>
+                    </li>
+                  )}
                   <li>
                     <span>Срок</span>
                     <strong>{durationHoursLabel(durationHours)}</strong>

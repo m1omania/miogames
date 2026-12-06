@@ -2590,6 +2590,7 @@ export type MiogamesQuizState = {
   solved_count: number;
   questions_count: number;
   pool_remaining: number;
+  ends_at?: string | null;
 };
 
 export async function createMiogamesPartner(payload: {

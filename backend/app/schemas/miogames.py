@@ -219,6 +219,7 @@ class MiogamesQuizStateOut(BaseModel):
     solved_count: int = 0
     questions_count: int = 0
     pool_remaining: int = 0
+    ends_at: datetime | None = None
 
 
 class MiogamesQuizAnswerIn(BaseModel):

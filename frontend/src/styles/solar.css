@@ -2279,6 +2279,16 @@
   padding: 18px 18px 14px;
   background: #fff;
 }
+.solar-quiz-card--focus {
+  max-width: 640px;
+  margin-bottom: 40px;
+}
+.solar-quiz-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
 .solar-quiz-card.is-solved {
   border-color: #12b76a;
 }

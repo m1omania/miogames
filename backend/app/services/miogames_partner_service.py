@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import unicodedata
@@ -390,9 +391,17 @@ def create_partner(db: Session, user: User, payload: MiogamesPartnerCreateIn) ->
 
     quiz_json = validate_and_dump_quiz(getattr(payload, "quiz", None), theme=theme)
     if theme == "quiz":
-        # Quiz rewards come from the pool; no entry fee / floor for MVP.
+        # Quiz: no shared bank / entry / floor — fund covers question rewards once.
         entry_fee = 0
         guaranteed = 0
+        if quiz_json:
+            try:
+                cfg = json.loads(quiz_json)
+                rewards = sum(max(1, int(q.get("reward_credits") or 1)) for q in (cfg.get("questions") or []))
+                if rewards > 0:
+                    pool_size = max(MIN_POOL_SIZE, min(MAX_POOL_SIZE, rewards))
+            except Exception:
+                pass
 
     # Банк состязания списывается с кошелька создателя.
     credits_service.charge_credits(

@@ -132,6 +132,7 @@ def get_quiz_state(db: Session, partner: MiogamesPartner, user: User) -> Miogame
         solved_count=solved_count,
         questions_count=len(public),
         pool_remaining=max(0, int(partner.pool_value or 0)),
+        ends_at=partner.ends_at,
     )
 
 
@@ -176,12 +177,8 @@ def submit_answer(
     reward = max(1, int(question.get("reward_credits") or 1))
     awarded = 0
     if correct:
-        remaining = max(0, int(partner.pool_value or 0))
-        if remaining <= 0:
-            raise HTTPException(status_code=409, detail="Пул наград исчерпан")
-        awarded = min(reward, remaining)
-        partner.pool_value = float(remaining - awarded)
-        db.add(partner)
+        # Quiz pays the question reward directly — no shared depleting bank.
+        awarded = reward
         credits_service.grant_credits(
             db,
             user,
