@@ -8,7 +8,7 @@ import {
   partnerThemeBlurb,
   partnerThemeHeroUrl,
 } from "../lib/miogames";
-import { SOLAR_GAME_SLUG } from "../lib/solarHost";
+import { SOLAR_GAME_SLUG, solarCanCreateGames } from "../lib/solarHost";
 import { SolarShell } from "../components/SolarShell";
 
 type Props = {
@@ -16,6 +16,7 @@ type Props = {
   onNavigate: (to: string) => void;
   onLogin?: () => void;
   onOpenGames?: () => void;
+  onCreateGame?: () => void;
 };
 
 type CatalogCard = {
@@ -49,9 +50,10 @@ const FALLBACK: CatalogCard[] = [
   },
 ];
 
-export function SolarGamesPage({ user, onNavigate, onLogin, onOpenGames }: Props) {
+export function SolarGamesPage({ user, onNavigate, onLogin, onOpenGames, onCreateGame }: Props) {
   const [cards, setCards] = useState<CatalogCard[]>(FALLBACK);
   const [error, setError] = useState<string | null>(null);
+  const canCreate = solarCanCreateGames(user) && Boolean(onCreateGame);
 
   useEffect(() => {
     let cancelled = false;
@@ -111,7 +113,20 @@ export function SolarGamesPage({ user, onNavigate, onLogin, onOpenGames }: Props
 
   return (
     <SolarShell user={user} activeNav="promo-games" onNavigate={onNavigate} onLogin={onLogin} onOpenGames={onOpenGames}>
-      <h1 className="solar-page-title">Игры</h1>
+      <div className="solar-games-title-row">
+        <h1 className="solar-page-title">Игры</h1>
+        {canCreate ? (
+          <button
+            type="button"
+            className="solar-games-create"
+            onClick={() => onCreateGame?.()}
+            aria-label="Создать игру"
+            title="Создать игру"
+          >
+            <span aria-hidden>+</span>
+          </button>
+        ) : null}
+      </div>
       <p className="solar-how-lead">Две механики промо: полёт дирижабля и квиз-охота по материалам сайта.</p>
       {error ? <p className="solar-wallet-msg is-error">{error}</p> : null}
       <div className="solar-promo-grid solar-games-grid">

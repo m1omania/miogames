@@ -244,7 +244,7 @@ export default function App() {
   }
 
   function contestCreateReturnPath(): string {
-    if (isSolarHost()) return SOLAR_GAME_PATH;
+    if (isSolarHost()) return "/promo/games";
     const from = new URLSearchParams(window.location.search).get("from")?.trim() || "";
     if (/^[a-z0-9][a-z0-9-]{0,79}$/i.test(from)) return `/${from}`;
     const partner = parseFrogPartnerRoute(path);
@@ -475,13 +475,19 @@ export default function App() {
 
   if (isSolarHost() && path === "/promo/games") {
     if (authBooting) return renderTelegramBoot();
-    return withAuthGate(
-      <SolarGamesPage
-        user={user}
-        onNavigate={navigate}
-        onLogin={() => navigate("/login")}
-        onOpenGames={() => navigate("/promo/games")}
-      />,
+    return (
+      <>
+        {withAuthGate(
+          <SolarGamesPage
+            user={user}
+            onNavigate={navigate}
+            onLogin={() => navigate("/login")}
+            onOpenGames={() => navigate("/promo/games")}
+            onCreateGame={solarCanCreateGames(user) ? () => openContestCreate() : undefined}
+          />,
+        )}
+        {renderContestCreateOverlay()}
+      </>
     );
   }
 
@@ -607,13 +613,19 @@ export default function App() {
         const hash = window.location.hash;
         window.history.replaceState({}, "", `/promo/games${search}${hash}`);
       }
-      return withAuthGate(
-        <SolarGamesPage
-          user={user}
-          onNavigate={navigate}
-          onLogin={() => navigate("/login")}
-          onOpenGames={() => navigate("/promo/games")}
-        />,
+      return (
+        <>
+          {withAuthGate(
+            <SolarGamesPage
+              user={user}
+              onNavigate={navigate}
+              onLogin={() => navigate("/login")}
+              onOpenGames={() => navigate("/promo/games")}
+              onCreateGame={solarCanCreateGames(user) ? () => openContestCreate() : undefined}
+            />,
+          )}
+          {renderContestCreateOverlay()}
+        </>
       );
     }
     if (!user) {
