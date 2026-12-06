@@ -1153,12 +1153,16 @@ export function MiogamesContestPage({
       : walletBalance == null
         ? pendingCredits || "…"
         : Math.max(0, walletBalance - settleHold) + pendingCredits;
+  const displayCreditsNum =
+    typeof displayCredits === "number" ? displayCredits : Number(displayCredits) || 0;
+  /** Full label with currency — for aria / plain text. */
   const displayCreditsLabel =
+    displayCredits === "…" ? "…" : formatPlayAmount(displayCreditsNum, { exact: true });
+  /** Chip body next to a leading `$` / 🪙 icon — bare on Solar so `$` is not doubled. */
+  const displayCreditsChip =
     displayCredits === "…"
       ? "…"
-      : formatPlayAmount(typeof displayCredits === "number" ? displayCredits : Number(displayCredits) || 0, {
-          exact: true,
-        });
+      : formatPlayAmount(displayCreditsNum, { exact: true, bare: isSolarHost() });
   settleCeremonyRef.current = settleCeremony;
   const shareUrl = partnerSlug
     ? miogamesGameShareUrl(partnerSlug, referralCode)
@@ -3539,7 +3543,7 @@ export function MiogamesContestPage({
                     <span className="miogames-top-chip-emoji" aria-hidden>
                       {isSolarHost() ? "$" : "🪙"}
                     </span>
-                    <span>{displayCreditsLabel}</span>
+                    <span>{displayCreditsChip}</span>
                   </button>
                 </div>
                 <div className="miogames-top-chip-wrap">
@@ -4134,7 +4138,7 @@ export function MiogamesContestPage({
                       <span className="credit-coin-icon is-emoji" aria-hidden>
                         {isSolarHost() ? "$" : "🪙"}
                       </span>
-                      <strong>{displayCreditsLabel}</strong>
+                      <strong>{displayCreditsChip}</strong>
                     </div>
                     {user && walletLifetime > 0 ? (
                       <p className="miogames-wallet-meta">
@@ -4898,7 +4902,7 @@ export function MiogamesContestPage({
               <span className="miogames-actions-icon" aria-hidden>
                 {isSolarHost() ? "$" : "🪙"}
               </span>
-              <span className="miogames-actions-label">{displayCreditsLabel}</span>
+              <span className="miogames-actions-label">{displayCreditsChip}</span>
             </button>
           </div>
           {giftsEnabled ? (
@@ -4961,7 +4965,7 @@ export function MiogamesContestPage({
                   <span className="credit-coin-icon is-emoji" aria-hidden>
                     {isSolarHost() ? "$" : "🪙"}
                   </span>
-                  <span>{displayCreditsLabel}</span>
+                  <span>{displayCreditsChip}</span>
                 </button>
                 {user ? (
                   <button
@@ -5279,7 +5283,9 @@ export function MiogamesContestPage({
                             {isSolarHost() ? "$" : "🪙"}
                           </span>
                           <strong>{formatPlayAmount(value, { bare: true })}</strong>
-                          <span className="miogames-pool-meter-cap">{playCurrencyShort()}</span>
+                          {isSolarHost() ? null : (
+                            <span className="miogames-pool-meter-cap">{playCurrencyShort()}</span>
+                          )}
                         </div>
                       </div>
                       {floor > 0 ? (
