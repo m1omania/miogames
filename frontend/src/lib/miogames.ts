@@ -1,3 +1,5 @@
+import { isSolarHost } from "./solarHost";
+
 /** Canonical partner game (global /frog removed). */
 export const MIOGAMES_GAME_SLUG = "skacooha";
 export const MIOGAMES_GAME_PATH = `/${MIOGAMES_GAME_SLUG}`;
@@ -255,8 +257,16 @@ export interface MiogamesFriends {
 }
 
 /** Tunables for client-side farming (backend caps still apply). */
-/** 1 credit = 5 minutes of total hold (can be split across sessions). */
+/** Classic MioGames: 1 credit = 5 minutes of total hold (can be split across sessions). */
 export const MIOGAMES_CREDIT_EVERY_MS = 5 * 60 * 1000;
+/** Solar promo: 1 credit (~$0.01) every 12s of hold so the bonus account moves while playing. */
+export const SOLAR_CREDIT_EVERY_MS = 12_000;
+
+/** Active hold→credit interval for the current host. */
+export function miogamesCreditEveryMs(): number {
+  return isSolarHost() ? SOLAR_CREDIT_EVERY_MS : MIOGAMES_CREDIT_EVERY_MS;
+}
+
 export const MIOGAMES_GIFT_EVERY_MS = 7000;
 export const MIOGAMES_SUPPORT_EVERY_MS = 2200;
 export const MIOGAMES_SIGNIFICANT_HOLD_MS = 1800;
@@ -403,14 +413,15 @@ export function saveMiogamesLifetime(pressCount: number, holdMs: number): void {
 }
 
 export function loadMiogamesRewards(holdMs = 0): StoredRewards {
+  const every = miogamesCreditEveryMs();
   try {
     const raw = localStorage.getItem(REWARDS_KEY);
     if (!raw) {
-      const baseline = Math.floor(Math.max(0, holdMs) / MIOGAMES_CREDIT_EVERY_MS);
+      const baseline = Math.floor(Math.max(0, holdMs) / every);
       return {
         pending_credits: 0,
         credits_issued: baseline,
-        credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
+        credit_rate_ms: every,
         gifts: [],
       };
     }
@@ -432,22 +443,22 @@ export function loadMiogamesRewards(holdMs = 0): StoredRewards {
     const rate = Number(parsed.credit_rate_ms) || 0;
     let issued = Math.max(0, Math.floor(Number(parsed.credits_issued) || 0));
 
-    // Rate changed (e.g. 2.5s → 5min): rebaseline so old hold doesn't dump credits.
-    if (rate !== MIOGAMES_CREDIT_EVERY_MS) {
-      issued = Math.floor(Math.max(0, holdMs) / MIOGAMES_CREDIT_EVERY_MS);
+    // Rate changed (e.g. classic ↔ Solar): rebaseline so old hold doesn't dump credits.
+    if (rate !== every) {
+      issued = Math.floor(Math.max(0, holdMs) / every);
     }
 
     return {
       pending_credits: pending,
       credits_issued: issued,
-      credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
+      credit_rate_ms: every,
       gifts: normalizedGifts,
     };
   } catch {
     return {
       pending_credits: 0,
-      credits_issued: Math.floor(Math.max(0, holdMs) / MIOGAMES_CREDIT_EVERY_MS),
-      credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
+      credits_issued: Math.floor(Math.max(0, holdMs) / every),
+      credit_rate_ms: every,
       gifts: [],
     };
   }
@@ -455,12 +466,13 @@ export function loadMiogamesRewards(holdMs = 0): StoredRewards {
 
 export function saveMiogamesRewards(rewards: StoredRewards): void {
   try {
+    const every = miogamesCreditEveryMs();
     localStorage.setItem(
       REWARDS_KEY,
       JSON.stringify({
         pending_credits: Math.max(0, Math.floor(rewards.pending_credits)),
         credits_issued: Math.max(0, Math.floor(rewards.credits_issued)),
-        credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
+        credit_rate_ms: every,
         gifts: rewards.gifts.slice(0, 100),
       }),
     );
@@ -469,14 +481,15 @@ export function saveMiogamesRewards(rewards: StoredRewards): void {
   }
 }
 
-/** Credits earned from total hold time (1 per 5 minutes, sessions can be split). */
+/** Credits earned from total hold time (interval depends on host). */
 export function miogamesCreditsFromHold(holdMs: number): number {
-  return Math.floor(Math.max(0, holdMs) / MIOGAMES_CREDIT_EVERY_MS);
+  return Math.floor(Math.max(0, holdMs) / miogamesCreditEveryMs());
 }
 
 export function miogamesCreditRemainMs(holdMs: number): number {
-  const into = Math.max(0, Math.floor(holdMs)) % MIOGAMES_CREDIT_EVERY_MS;
-  return MIOGAMES_CREDIT_EVERY_MS - into;
+  const every = miogamesCreditEveryMs();
+  const into = Math.max(0, Math.floor(holdMs)) % every;
+  return every - into;
 }
 
 export function rememberMiogamesRef(code: string | null | undefined): void {

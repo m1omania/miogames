@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { fetchMe, listMiogamesPartners, type MiogamesPartner } from "../api/client";
+import {
+  fetchMe,
+  getSolarWallet,
+  listMiogamesPartners,
+  type MiogamesPartner,
+} from "../api/client";
 import type { AuthUser } from "../lib/auth";
 import {
   SOLAR_PROMO_GAME_THEMES,
@@ -7,7 +12,7 @@ import {
   partnerThemeBlurb,
   partnerThemeHeroUrl,
 } from "../lib/miogames";
-import { solarCanCreateGames } from "../lib/solarHost";
+import { formatSolarUsd, solarCanCreateGames } from "../lib/solarHost";
 import { SolarShell } from "../components/SolarShell";
 
 type Props = {
@@ -55,6 +60,8 @@ export function SolarGamesPage({
   const [cards, setCards] = useState<CatalogCard[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [viewer, setViewer] = useState<AuthUser | null | undefined>(user);
+  const [gameCredits, setGameCredits] = useState<number | null>(null);
+  const [balanceLoading, setBalanceLoading] = useState(false);
   const canCreate = Boolean(onCreateGame) && solarCanCreateGames(viewer);
 
   useEffect(() => {
@@ -62,7 +69,10 @@ export function SolarGamesPage({
   }, [user]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setGameCredits(null);
+      return;
+    }
     let cancelled = false;
     void (async () => {
       try {
@@ -78,6 +88,29 @@ export function SolarGamesPage({
       cancelled = true;
     };
   }, [user, onUserChange]);
+
+  useEffect(() => {
+    if (!user) {
+      setGameCredits(null);
+      return;
+    }
+    let cancelled = false;
+    setBalanceLoading(true);
+    void (async () => {
+      try {
+        const w = await getSolarWallet();
+        if (cancelled) return;
+        setGameCredits(Math.max(0, Number(w.credits_balance) || 0));
+      } catch {
+        if (!cancelled) setGameCredits(null);
+      } finally {
+        if (!cancelled) setBalanceLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     let cancelled = false;
@@ -140,6 +173,26 @@ export function SolarGamesPage({
           ) : null}
         </div>
       </div>
+
+      {viewer ? (
+        <button
+          type="button"
+          className="solar-games-balance"
+          onClick={() => onNavigate("/wallet")}
+          aria-label="Игровой счёт, открыть кошелёк"
+        >
+          <span className="solar-games-balance-label">Игровой счёт</span>
+          <strong className="solar-games-balance-value">
+            {balanceLoading && gameCredits == null
+              ? "…"
+              : formatSolarUsd(gameCredits ?? 0)}
+          </strong>
+          <span className="solar-games-balance-link">Бонусный счёт →</span>
+        </button>
+      ) : (
+        <p className="solar-how-lead">Войдите, чтобы играть и копить бонусные $ на игровом счёте.</p>
+      )}
+
       {error ? <p className="solar-wallet-msg is-error">{error}</p> : null}
       {loading ? <p className="solar-how-lead">Загрузка…</p> : null}
       {empty ? (

@@ -2263,6 +2263,42 @@
   flex-wrap: wrap;
 }
 
+.solar-games-balance {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+  margin: 8px 0 18px;
+  padding: 14px 16px;
+  border: 1px solid #e4e7ec;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+  color: var(--sg-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.solar-games-balance:hover {
+  border-color: #d0d5dd;
+}
+
+.solar-games-balance-label {
+  color: #475467;
+  font: 500 13px/1.3 Montserrat, sans-serif;
+}
+
+.solar-games-balance-value {
+  font: 700 22px/1 Montserrat, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.solar-games-balance-link {
+  margin-left: auto;
+  color: #175cd3;
+  font: 600 13px/1.3 Montserrat, sans-serif;
+}
+
 .solar-coupon-balance {
   display: flex;
   align-items: center;

@@ -106,7 +106,7 @@ def buy_coupon(db: Session, user: User, *, sku: str) -> SolarCoupon:
         raise HTTPException(
             status_code=402,
             detail={
-                "message": f"Недостаточно баллов: нужно {offer.cost_credits}, есть {bal}",
+                "message": f"Недостаточно бонусных $: нужно {offer.cost_credits / 100:.2f}, есть {bal / 100:.2f}",
                 "balance": bal,
                 "required": offer.cost_credits,
             },

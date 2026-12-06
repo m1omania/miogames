@@ -87,7 +87,6 @@ import {
   miogamesHapticTap,
 } from "../lib/miogamesHaptics";
 import {
-  MIOGAMES_CREDIT_EVERY_MS,
   MIOGAMES_GIFT_EVERY_MS,
   MIOGAMES_SIGNIFICANT_HOLD_MS,
   MIOGAMES_CHAT_QUICK_REPLIES,
@@ -108,6 +107,7 @@ import {
   parseServerDateMs,
   tugBarFundLayout,
   formatWalletDelta,
+  miogamesCreditEveryMs,
   miogamesCreditsFromHold,
   miogamesGameShareUrl,
   miogamesShareUrl,
@@ -672,7 +672,7 @@ const MIOGAMES_HOLD_HALF: LiveStatusPayload[] = [
 
 const MIOGAMES_HOLD_UNLOCKED: LiveStatusPayload = {
   emoji: "🎉",
-  text: "Ура! Теперь идёт награда — держи дальше",
+  text: "Ура! Доля в фонде копится — держи дальше",
   tone: "credit",
 };
 
@@ -1116,6 +1116,7 @@ export function MiogamesContestPage({
   const sessionKeyRef = useRef(getMiogamesSessionKey());
   const liveRef = useRef(live);
   const userRef = useRef(user);
+  const flushSyncRef = useRef<() => Promise<void>>(async () => {});
   liveRef.current = live;
   userRef.current = user;
   const pulseHoldBucketRef = useRef(0);
@@ -1509,7 +1510,7 @@ export function MiogamesContestPage({
     saveMiogamesRewards({
       pending_credits: pendingCreditsRef.current,
       credits_issued: creditsIssuedRef.current,
-      credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
+      credit_rate_ms: miogamesCreditEveryMs(),
       gifts: giftsStateRef.current,
     });
   }
@@ -1719,6 +1720,8 @@ export function MiogamesContestPage({
     showRewardToast("credit", formatPlayAmount(delta, { signed: true, exact: true }), {
       count: Math.min(8, Math.max(3, delta + 2)),
     });
+    // Push to bonus account immediately so the chip / wallet update mid-flight.
+    if (userRef.current) void flushSyncRef.current();
   }
 
   useEffect(() => {
@@ -2110,7 +2113,7 @@ export function MiogamesContestPage({
   }, [status.id, status.title]);
 
   async function flushSync() {
-    if (!user || syncingRef.current) return;
+    if (!userRef.current || syncingRef.current) return;
     const presses = pendingPressRef.current;
     const hold = pendingHoldRef.current;
     const credits = pendingCreditsRef.current;
@@ -2152,7 +2155,7 @@ export function MiogamesContestPage({
       saveMiogamesRewards({
         pending_credits: 0,
         credits_issued: creditsIssuedRef.current,
-        credit_rate_ms: MIOGAMES_CREDIT_EVERY_MS,
+        credit_rate_ms: miogamesCreditEveryMs(),
         gifts: giftsStateRef.current,
       });
     } catch {
@@ -2166,6 +2169,7 @@ export function MiogamesContestPage({
       syncingRef.current = false;
     }
   }
+  flushSyncRef.current = flushSync;
 
   useEffect(() => {
     if (!user) return;
@@ -2174,7 +2178,7 @@ export function MiogamesContestPage({
     };
     const interval = window.setInterval(() => {
       void flushSync();
-    }, 10_000);
+    }, isSolarHost() ? 3_000 : 10_000);
     window.addEventListener("pagehide", onHide);
     document.addEventListener("visibilitychange", onHide);
     return () => {
