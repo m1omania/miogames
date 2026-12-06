@@ -1963,38 +1963,54 @@ button:focus-visible{
   max-width: 100%;
 }
 
-/* Lite HUD: brand logo top-left; game chip in bottom header; timer+bank under score. */
+/* Lite HUD: brand logo top-center on white disc; game chip in bottom header. */
 .miogames-tug-board.is-lite-hud{
   grid-template-columns: 1fr;
   justify-items: center;
 }
 
 .miogames-brand-logo-btn--top{
-  --miogames-logo-h: 28px;
-  justify-self: start;
+  --miogames-logo-disc: 56px;
+  justify-self: center;
   align-self: start;
+  width: var(--miogames-logo-disc);
+  height: var(--miogames-logo-disc);
   margin-top: clamp(
     8px,
     calc(
       (
         var(--tg-content-safe-area-inset-top, 44px)
-        - var(--miogames-logo-h)
+        - var(--miogames-logo-disc)
       ) / 2
     ),
     18px
   );
-  margin-left: max(10px, env(safe-area-inset-left, 0px));
-  padding: 4px;
+  margin-left: 0;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06), 0 6px 16px rgba(15, 23, 42, 0.12);
   z-index: 6;
 }
 
+.miogames-brand-logo-btn--top.is-solar{
+  --miogames-logo-disc: 64px;
+  padding: 12px;
+}
+
 .miogames-brand-logo-btn--top .miogames-brand-logo{
-  height: var(--miogames-logo-h);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  object-position: center;
+  filter: none;
 }
 
 .miogames-brand-logo-btn--top .miogames-brand-logo.is-solar{
-  height: 22px;
-  max-width: 120px;
+  height: 100%;
+  max-width: none;
 }
 
 .miogames-creator-chip{
