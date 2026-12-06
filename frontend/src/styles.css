@@ -1970,47 +1970,46 @@ button:focus-visible{
 }
 
 .miogames-brand-logo-btn--top{
-  --miogames-logo-disc: 56px;
+  --miogames-logo-h: 32px;
   justify-self: center;
   align-self: start;
-  width: var(--miogames-logo-disc);
-  height: var(--miogames-logo-disc);
+  height: var(--miogames-logo-h);
+  min-height: var(--miogames-logo-h);
   margin-top: clamp(
     8px,
     calc(
       (
         var(--tg-content-safe-area-inset-top, 44px)
-        - var(--miogames-logo-disc)
+        - var(--miogames-logo-h)
       ) / 2
     ),
     18px
   );
   margin-left: 0;
-  padding: 10px;
+  padding: 0 14px;
   box-sizing: border-box;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06), 0 6px 16px rgba(15, 23, 42, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
   z-index: 6;
 }
 
 .miogames-brand-logo-btn--top.is-solar{
-  --miogames-logo-disc: 64px;
-  padding: 12px;
+  padding: 0 16px;
 }
 
 .miogames-brand-logo-btn--top .miogames-brand-logo{
-  width: 100%;
-  height: 100%;
-  max-width: none;
+  width: auto;
+  height: 22px;
+  max-width: 120px;
   object-fit: contain;
   object-position: center;
   filter: none;
 }
 
 .miogames-brand-logo-btn--top .miogames-brand-logo.is-solar{
-  height: 100%;
-  max-width: none;
+  height: 18px;
+  max-width: 128px;
 }
 
 .miogames-creator-chip{
