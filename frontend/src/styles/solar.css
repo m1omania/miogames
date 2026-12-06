@@ -2267,6 +2267,104 @@
   color: #667085;
   font-size: 14px;
 }
+.solar-quiz-stage {
+  max-width: 640px;
+  margin-bottom: 48px;
+}
+.solar-quiz-kicker {
+  margin: 0 0 6px;
+  font: 600 12px/1.2 Montserrat, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #667085;
+}
+.solar-quiz-intro,
+.solar-quiz-results {
+  margin-top: 8px;
+}
+.solar-quiz-facts {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.solar-quiz-facts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--sg-border);
+  border-radius: 12px;
+  background: #fff;
+  font: 500 14px/1.3 Montserrat, sans-serif;
+  color: #667085;
+}
+.solar-quiz-facts strong {
+  color: var(--sg-text);
+  font-weight: 700;
+}
+.solar-quiz-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.solar-quiz-play-head {
+  margin: 4px 0 16px;
+}
+.solar-page-title--sm {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+.solar-quiz-progress {
+  margin-top: 12px;
+  height: 6px;
+  border-radius: 999px;
+  background: #eef2f6;
+  overflow: hidden;
+}
+.solar-quiz-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #f5c518;
+  transition: width 0.2s ease;
+}
+.solar-quiz-scoreboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+.solar-quiz-score {
+  border: 1px solid var(--sg-border);
+  border-radius: 16px;
+  padding: 20px 16px;
+  background: #fff;
+  text-align: center;
+  display: grid;
+  gap: 6px;
+}
+.solar-quiz-score strong {
+  font: 700 32px/1 Montserrat, sans-serif;
+  color: var(--sg-text);
+}
+.solar-quiz-score strong span {
+  font-size: 18px;
+  color: #98a2b3;
+  font-weight: 600;
+}
+.solar-quiz-score > span {
+  font: 500 13px/1.3 Montserrat, sans-serif;
+  color: #667085;
+}
+.solar-quiz-results-note {
+  margin: 12px 0 0;
+  color: #475467;
+  font: 500 14px/1.45 Montserrat, sans-serif;
+}
 .solar-quiz-list {
   display: flex;
   flex-direction: column;
@@ -2286,8 +2384,13 @@
 .solar-quiz-nav {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   margin-top: 16px;
+}
+.solar-quiz-nav-hint {
+  font: 500 13px/1.3 Montserrat, sans-serif;
+  color: #98a2b3;
 }
 .solar-quiz-card.is-solved {
   border-color: #12b76a;
