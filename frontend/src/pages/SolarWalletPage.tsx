@@ -9,7 +9,7 @@ import {
 } from "../api/client";
 import type { AuthUser } from "../lib/auth";
 import { SolarShell } from "../components/SolarShell";
-
+import { formatSolarUsd } from "../lib/solarHost";
 type Props = {
   user?: AuthUser | null;
   onNavigate: (to: string) => void;
@@ -80,9 +80,7 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onLogout, onUserCha
     void load();
   }, [load]);
 
-  const credits = wallet?.credits_balance ?? 0;
   const bonusUsd = wallet?.bonus_usd ?? 0;
-  const rate = wallet?.credits_per_dollar ?? 100;
   const supportTotal = Math.max(0, Number(supportAmount) || 0);
 
   if (!user) {
@@ -97,7 +95,7 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onLogout, onUserCha
         onOpenGames={onOpenGames}
       >
         <h1 className="solar-page-title">Кошелёк</h1>
-        <p className="solar-how-lead">Войдите, чтобы видеть бонусный счёт с баллами из игры.</p>
+        <p className="solar-how-lead">Войдите, чтобы видеть бонусный счёт с долларами из игры.</p>
         <button type="button" className="solar-btn solar-btn-yellow" onClick={onLogin}>
           Войти
         </button>
@@ -230,10 +228,7 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onLogout, onUserCha
             {loading ? "…" : formatMoney(bonusUsd)} <span>$</span>
           </p>
           <p className="solar-wallet-bonus-note">
-            Баллы из игр. Курс: {rate} б. = 1,00 $. Купоны покупаются в магазине.
-          </p>
-          <p className="solar-wallet-bonus-points">
-            Баллы: {loading ? "…" : credits.toLocaleString("ru-RU")}
+            Бонусные доллары из игр. Купоны покупаются в магазине игр.
           </p>
           {error ? <p className="solar-wallet-msg is-error">{error}</p> : null}
 
@@ -282,8 +277,7 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onLogout, onUserCha
                   <span>{tx.note || ""}</span>
                 </div>
                 <strong className={tx.amount >= 0 ? "is-plus" : "is-minus"}>
-                  {tx.amount >= 0 ? "+" : ""}
-                  {tx.amount}
+                  {formatSolarUsd(tx.amount, { signed: true })}
                 </strong>
               </div>
             ))

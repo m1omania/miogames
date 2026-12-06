@@ -1,5 +1,30 @@
 /** Solar Group white-label hosts. */
 
+/** Internal credits → bonus USD (same as backend SOLAR_CREDITS_PER_DOLLAR). */
+export const SOLAR_CREDITS_PER_DOLLAR = 100;
+
+export function solarCreditsToUsd(credits: number): number {
+  return Math.max(0, Number(credits) || 0) / SOLAR_CREDITS_PER_DOLLAR;
+}
+
+/** Bonus dollars for Solar UI — no «баллы» / «кредиты». */
+export function formatSolarUsd(
+  credits: number,
+  opts?: { signed?: boolean; compact?: boolean; plus?: boolean },
+): string {
+  const usd = solarCreditsToUsd(credits);
+  const digits = opts?.compact && usd >= 10 ? 0 : 2;
+  const body = usd.toLocaleString("ru-RU", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+  if (opts?.signed || opts?.plus) {
+    if (usd > 0) return `+$\u00a0${body}`;
+    if (usd < 0) return `−$\u00a0${body}`;
+  }
+  return `$\u00a0${body}`;
+}
+
 /** Single contest that Solar opens immediately (no /games vitrine). */
 export const SOLAR_GAME_SLUG = (
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_SOLAR_GAME_SLUG) ||

@@ -135,13 +135,59 @@ import { MiogamesAirshipBoard } from "../components/MiogamesAirshipBoard";
 import { MiogamesTappyBoard } from "../components/MiogamesTappyBoard";
 import { SolarQuizPage } from "./SolarQuizPage";
 import { preloadMiogamesPixiAssets } from "../lib/miogamesPixiPreload";
-import { isSolarHost } from "../lib/solarHost";
+import { formatSolarUsd, isSolarHost, solarCreditsToUsd } from "../lib/solarHost";
 import { isMiogamesWebBrowser, isTelegramClientLikely } from "../lib/telegramAuth";
 import {
   miogamesResultShareText,
   shareFrogResultCard,
   snapshotFrogResultCard,
 } from "../lib/miogamesResultShare";
+
+/** Solar shows bonus $; MioGames keeps credits. */
+function formatPlayAmount(
+  n: number,
+  opts?: { exact?: boolean; signed?: boolean; bare?: boolean },
+): string {
+  if (isSolarHost()) {
+    if (opts?.bare) {
+      const usd = solarCreditsToUsd(n);
+      const digits = !opts?.exact && usd >= 10 ? 0 : 2;
+      return usd.toLocaleString("ru-RU", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+    return formatSolarUsd(n, {
+      signed: opts?.signed,
+      plus: opts?.signed,
+      compact: !opts?.exact,
+    });
+  }
+  const body = opts?.exact ? formatCreditsExact(n) : formatCreditsAmount(Math.floor(n));
+  if (opts?.bare) return body;
+  if (opts?.signed) {
+    if (n > 0) return `+${body}\u00a0кр.`;
+    if (n < 0) return `−${body}\u00a0кр.`;
+  }
+  return `${body}\u00a0кр.`;
+}
+
+function playCurrencyShort(): string {
+  return isSolarHost() ? "$" : "кр.";
+}
+
+/** Rewrite tip / status copy for Solar bonus dollars. */
+function solarizePlayCopy(text: string): string {
+  if (!isSolarHost()) return text;
+  return text
+    .replace(/кредиты/gi, "доллары")
+    .replace(/кредитов/gi, "долларов")
+    .replace(/кредит/gi, "доллар")
+    .replace(/баллы/gi, "доллары")
+    .replace(/баллов/gi, "долларов")
+    .replace(/балл/gi, "доллар")
+    .replace(/\bкр\./g, "$");
+}
 
 gsap.registerPlugin(useGSAP);
 
@@ -232,7 +278,7 @@ function fromPartnerLive(data: MiogamesPartnerLive): LiveView {
     title: data.partner.name,
     subtitle:
       guaranteed > 0
-        ? `Играйте — фонд тает до несгораемой ${guaranteed} кр., общий вклад растёт`
+        ? `Играйте — фонд тает до несгораемой ${formatPlayAmount(guaranteed)}, общий вклад растёт`
         : `Играйте — фонд тает, общий вклад растёт`,
     description: data.partner.description || "",
     logo_url: data.partner.logo_url || null,
@@ -837,11 +883,11 @@ function campaignPoolLines(live: LiveView, nowMs: number): string[] {
       typeof live.contribution_pct === "number" && live.contribution_pct > 0
         ? ` (${live.contribution_pct.toFixed(1).replace(/\.0$/, "")}% времени)`
         : "";
-    shareLine = `Твои кр. ориентир: ${formatCreditsExact(live.estimated_share)} кр.${pct} — % × общий вклад.`;
+    shareLine = `Твой ориентир: ${formatPlayAmount(live.estimated_share, { exact: true })}${pct} — % × общий вклад.`;
   } else if (live.my_hold_ms > 0) {
-    shareLine = "Твои кр. ориентир: пока ≈0 — общий вклад ещё маленький или мало времени относительно других.";
+    shareLine = "Твой ориентир: пока ≈0 — общий вклад ещё маленький или мало времени относительно других.";
   } else {
-    shareLine = "Твои кр. ориентир: войди в игру — копится твоё время в общем вкладе.";
+    shareLine = "Твой ориентир: войди в игру — копится твоё время в общем вкладе.";
   }
   let endsLine = "До конца кампании: скоро.";
   if (live.ends_at) {
@@ -856,11 +902,11 @@ function campaignPoolLines(live: LiveView, nowMs: number): string[] {
   if (floor <= 0) {
     guaranteeLine = "Фонд может сдуться до нуля — весь вынутый вклад делится по времени.";
   } else if (atFloor) {
-    guaranteeLine = `Щит! Несгораемая ${formatCreditsAmount(floor)} кр. достигнута — фонд дальше не тает, копите доли.`;
+    guaranteeLine = `Щит! Несгораемая ${formatPlayAmount(floor)} достигнута — фонд дальше не тает, копите доли.`;
   } else if (live.guaranteed_unlocked) {
-    guaranteeLine = `Несгораемая ${formatCreditsAmount(floor)} кр. на шкале — до неё фонд тает в общий вклад.`;
+    guaranteeLine = `Несгораемая ${formatPlayAmount(floor)} на шкале — до неё фонд тает в общий вклад.`;
   } else {
-    guaranteeLine = `Несгораемая ${formatCreditsAmount(floor)} кр. на шкале — щит; левее можно вынуть в общий вклад.`;
+    guaranteeLine = `Несгораемая ${formatPlayAmount(floor)} на шкале — щит; левее можно вынуть в общий вклад.`;
   }
   return [holdLine, shareLine, endsLine, guaranteeLine];
 }
@@ -1106,6 +1152,12 @@ export function MiogamesContestPage({
       : walletBalance == null
         ? pendingCredits || "…"
         : Math.max(0, walletBalance - settleHold) + pendingCredits;
+  const displayCreditsLabel =
+    displayCredits === "…"
+      ? "…"
+      : formatPlayAmount(typeof displayCredits === "number" ? displayCredits : Number(displayCredits) || 0, {
+          exact: true,
+        });
   settleCeremonyRef.current = settleCeremony;
   const shareUrl = partnerSlug
     ? miogamesGameShareUrl(partnerSlug, referralCode)
@@ -1227,7 +1279,7 @@ export function MiogamesContestPage({
         key: "floor",
         pct: tugBar.floorMarkPct,
         emoji: "🛡️",
-        title: `Несгораемая ${formatCreditsAmount(campaignFloor)} кр. — дальше фонд не тает`,
+        title: `Несгораемая ${formatPlayAmount(campaignFloor)} — дальше фонд не тает`,
       });
     }
     return marks;
@@ -1346,15 +1398,13 @@ export function MiogamesContestPage({
         ? formatHold(rewardHoldMs)
         : "—";
   const resultRewardLabel =
-    displayBonusAmount > 0
-      ? `${displayBonusAmount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0кр.`
-      : "0.00\u00a0кр.";
+    displayBonusAmount > 0 ? formatPlayAmount(displayBonusAmount, { exact: true }) : formatPlayAmount(0, { exact: true });
   const resultHoldLabel =
     rewardHoldMs > 0 ? formatHold(rewardHoldMs) : "—";
   const resultBankLabel =
     displayPartnerAmount > 0
-      ? `${formatCreditsExact(displayPartnerAmount)}\u00a0кр.`
-      : "0\u00a0кр.";
+      ? formatPlayAmount(displayPartnerAmount, { exact: true })
+      : formatPlayAmount(0, { exact: true });
   const resultRankEntries = (board?.entries ?? [])
     .slice()
     .sort((a, b) => {
@@ -1386,7 +1436,10 @@ export function MiogamesContestPage({
       ? miogamesLiveStatusPayload({ live, pressing: pressingUi, tick: liveStatusTick })
       : null;
   // Priority: temporary spotlight (chat/gift/system/…) → hold-unlock coach → base game status.
-  const liveStatus = statusSpotlight ?? holdCoachStatus ?? liveStatusBase;
+  const liveStatusRaw = statusSpotlight ?? holdCoachStatus ?? liveStatusBase;
+  const liveStatus = liveStatusRaw
+    ? { ...liveStatusRaw, text: solarizePlayCopy(liveStatusRaw.text) }
+    : null;
   const liveStatusAnimKey = statusSpotlight
     ? `spot-${statusSpotlight.key}`
     : holdCoachStatus
@@ -1663,7 +1716,7 @@ export function MiogamesContestPage({
     pendingCreditsRef.current += delta;
     setPendingCredits(pendingCreditsRef.current);
     persistRewards();
-    showRewardToast("credit", delta === 1 ? "+1 кр." : `+${delta} кр.`, {
+    showRewardToast("credit", formatPlayAmount(delta, { signed: true, exact: true }), {
       count: Math.min(8, Math.max(3, delta + 2)),
     });
   }
@@ -2593,7 +2646,7 @@ export function MiogamesContestPage({
       ? `Играю в «${partnerName}» на MioGames — залетай!`
       : giftsEnabled
         ? "Играй на MioGames — фарми кредиты и подарки"
-        : "Играй и зарабатывай бонусы";
+        : "Играй и зарабатывай бонусные $";
     try {
       if (navigator.share) {
         await navigator.share({
@@ -3227,7 +3280,7 @@ export function MiogamesContestPage({
     try {
       const result = await purchaseCredits(packId);
       setWalletBalance(result.balance);
-      setWalletMsg(`Зачислено ${result.credited} кр.`);
+      setWalletMsg(`Зачислено ${formatPlayAmount(result.credited, { exact: true })}`);
       await refreshWalletData();
       setWalletPanel("main");
     } catch (err) {
@@ -3249,7 +3302,7 @@ export function MiogamesContestPage({
     try {
       const result = await donateCredits(amount);
       setWalletBalance(result.balance);
-      setWalletMsg(`Спасибо! Отправлено ${result.donated} кр.`);
+      setWalletMsg(`Спасибо! Отправлено ${formatPlayAmount(result.donated, { exact: true })}`);
       await refreshWalletData();
       setWalletPanel("main");
     } catch (err) {
@@ -3451,13 +3504,13 @@ export function MiogamesContestPage({
                     ref={walletBtnRef}
                     type="button"
                     className={`miogames-top-chip${sheet === "wallet" ? " is-open" : ""}`}
-                    aria-label={`Кошелёк, ${displayCredits} кредитов`}
+                    aria-label={`Кошелёк, ${displayCreditsLabel}`}
                     onClick={() => (sheet === "wallet" ? closeSheet() : openSheet("wallet"))}
                   >
                     <span className="miogames-top-chip-emoji" aria-hidden>
-                      🪙
+                      {isSolarHost() ? "$" : "🪙"}
                     </span>
-                    <span>{displayCredits}</span>
+                    <span>{displayCreditsLabel}</span>
                   </button>
                 </div>
                 <div className="miogames-top-chip-wrap">
@@ -3533,7 +3586,7 @@ export function MiogamesContestPage({
               <button
                 type="button"
                 className="miogames-tug-col miogames-tug-col--partner"
-                aria-label={`${partnerName || "Состязание"}, остаток фонда ${formatCreditsExact(displayPartnerAmount)} кр.`}
+                aria-label={`${partnerName || "Состязание"}, остаток фонда ${formatPlayAmount(displayPartnerAmount, { exact: true })}`}
                 onClick={() => (sheet === "info" ? closeSheet() : openSheet("info"))}
               >
                 <div
@@ -3608,7 +3661,7 @@ export function MiogamesContestPage({
               <button
                 type="button"
                 className="miogames-tug-col miogames-tug-col--players"
-                aria-label={`Общий вклад ${formatCreditsExact(displayContributionAmount)} кр. Открыть список`}
+                aria-label={`Общий вклад ${formatPlayAmount(displayContributionAmount, { exact: true })} Открыть список`}
                 onClick={() => {
                   if (sheet === "players") {
                     closeSheet();
@@ -3727,7 +3780,7 @@ export function MiogamesContestPage({
               aria-valuemin={0}
               aria-valuemax={campaignCap}
               aria-valuenow={Math.min(campaignCap, Math.floor(displayContributionAmount))}
-              aria-label={`Бонусный фонд ${campaignCap} кр., общий вклад ${formatCreditsExact(displayContributionAmount)} кр.${
+              aria-label={`Бонусный фонд ${formatPlayAmount(campaignCap)}, общий вклад ${formatPlayAmount(displayContributionAmount, { exact: true })}${
                 tugFlowPerSec > 0 ? `, течёт ${tugFlowLabel}` : ""
               }`}
             >
@@ -3841,9 +3894,9 @@ export function MiogamesContestPage({
                     : entryBusy
                       ? "…"
                       : !user && entryFee > 0
-                        ? `Войти и играть · ${entryFee} кр.`
+                        ? `Войти и играть · ${formatPlayAmount(entryFee, { exact: true })}`
                         : entryFee > 0
-                          ? `Играть · ${entryFee} кр.`
+                          ? `Играть · ${formatPlayAmount(entryFee, { exact: true })}`
                           : "Играть"}
                 </button>
               </div>
@@ -3970,7 +4023,9 @@ export function MiogamesContestPage({
                       />
                     </label>
                     <label>
-                      Вход в игру (кредиты, 0 = бесплатно)
+                      {isSolarHost()
+                        ? "Вход в игру (бонусные $, 0 = бесплатно)"
+                        : "Вход в игру (кредиты, 0 = бесплатно)"}
                       <input
                         type="number"
                         min={0}
@@ -4038,28 +4093,41 @@ export function MiogamesContestPage({
               {sheet === "wallet" ? (
                 <div className="miogames-wallet-sheet">
                   <div className="miogames-wallet-summary">
-                    <span className="miogames-wallet-summary-label">Общая сумма</span>
+                    <span className="miogames-wallet-summary-label">
+                      {isSolarHost() ? "Бонусный счёт" : "Общая сумма"}
+                    </span>
                     <div className="miogames-wallet-balance">
                       <span className="credit-coin-icon is-emoji" aria-hidden>
-                        🪙
+                        {isSolarHost() ? "$" : "🪙"}
                       </span>
-                      <strong>{displayCredits}</strong>
-                      <span>кр.</span>
+                      <strong>{displayCreditsLabel}</strong>
                     </div>
                     {user && walletLifetime > 0 ? (
-                      <p className="miogames-wallet-meta">Всего получено: {walletLifetime} кр.</p>
+                      <p className="miogames-wallet-meta">
+                        Всего получено: {formatPlayAmount(walletLifetime, { exact: true })}
+                      </p>
                     ) : null}
                   </div>
-                  {walletMsg ? <p className="miogames-wallet-msg">{walletMsg}</p> : null}
+                  {walletMsg ? (
+                    <p className="miogames-wallet-msg">{solarizePlayCopy(walletMsg)}</p>
+                  ) : null}
                   {!user ? (
                     <>
                       {pendingCredits > 0 && webAuthUi ? (
                         <p className="miogames-wallet-note">
-                          У вас есть незарегистрированные кредиты —{" "}
+                          {isSolarHost()
+                            ? "У вас есть незарегистрированные бонусные $ — "
+                            : "У вас есть незарегистрированные кредиты — "}
                           <button
                             type="button"
                             className="miogames-board-link"
-                            onClick={() => requestLogin("Войдите, чтобы сохранить кредиты")}
+                            onClick={() =>
+                              requestLogin(
+                                isSolarHost()
+                                  ? "Войдите, чтобы сохранить бонусные $"
+                                  : "Войдите, чтобы сохранить кредиты",
+                              )
+                            }
                           >
                             войдите
                           </button>
@@ -4092,7 +4160,11 @@ export function MiogamesContestPage({
                       >
                         ← Назад
                       </button>
-                      <p className="miogames-wallet-note">Пополнение (демо) — кредиты зачисляются сразу.</p>
+                      <p className="miogames-wallet-note">
+                        {isSolarHost()
+                          ? "Пополнение (демо) — бонусные $ зачисляются сразу."
+                          : "Пополнение (демо) — кредиты зачисляются сразу."}
+                      </p>
                       <div className="miogames-wallet-packs">
                         {walletPacks.map((pack) => (
                           <button
@@ -4103,7 +4175,7 @@ export function MiogamesContestPage({
                             onClick={() => void onWalletBuy(pack.id)}
                           >
                             <strong>{pack.label}</strong>
-                            <span>{pack.credits} кр.</span>
+                            <span>{formatPlayAmount(pack.credits, { exact: true })}</span>
                             <span>{walletBusy ? "…" : `${pack.price_rub} ₽`}</span>
                           </button>
                         ))}
@@ -4122,10 +4194,12 @@ export function MiogamesContestPage({
                         ← Назад
                       </button>
                       <p className="miogames-wallet-note">
-                        Вывод пока обрабатывается вручную. Кредиты останутся на балансе до выплаты.
+                        {isSolarHost()
+                          ? "Вывод пока обрабатывается вручную. Бонусные $ останутся на балансе до выплаты."
+                          : "Вывод пока обрабатывается вручную. Кредиты останутся на балансе до выплаты."}
                       </p>
                       <label className="miogames-wallet-field">
-                        <span>Сумма, кр.</span>
+                        <span>{isSolarHost() ? "Сумма, $" : "Сумма, кр."}</span>
                         <input
                           type="number"
                           min={1}
@@ -4156,10 +4230,12 @@ export function MiogamesContestPage({
                         ← Назад
                       </button>
                       <p className="miogames-wallet-note">
-                        Кредиты спишутся с баланса и пойдут в фонд состязания.
+                        {isSolarHost()
+                          ? "Бонусные $ спишутся с баланса и пойдут в фонд состязания."
+                          : "Кредиты спишутся с баланса и пойдут в фонд состязания."}
                       </p>
                       <label className="miogames-wallet-field">
-                        <span>Сумма, кр.</span>
+                        <span>{isSolarHost() ? "Сумма, $" : "Сумма, кр."}</span>
                         <input
                           type="number"
                           min={1}
@@ -4243,7 +4319,9 @@ export function MiogamesContestPage({
                                   </span>
                                 </div>
                                 <em className={tx.amount < 0 ? "is-out" : "is-in"}>
-                                  {formatWalletDelta(tx.amount)}
+                                  {isSolarHost()
+                                    ? formatPlayAmount(tx.amount, { signed: true, exact: true })
+                                    : formatWalletDelta(tx.amount)}
                                 </em>
                               </li>
                             ))}
@@ -4297,11 +4375,11 @@ export function MiogamesContestPage({
                                 <div className="miogames-chat-name">{m.display_name}</div>
                               ) : null}
                               <MiogamesBubble
-                                text={m.text}
+                                text={solarizePlayCopy(m.text)}
                                 side={mine ? "right" : "left"}
                                 compact
                                 plain
-                                label={m.text}
+                                label={solarizePlayCopy(m.text)}
                               />
                             </div>
                           </div>
@@ -4443,7 +4521,7 @@ export function MiogamesContestPage({
                                   <span className="miogames-board-score miogames-board-score--reward">
                                     {typeof entry.estimated_share === "number" &&
                                     entry.estimated_share > 0
-                                      ? `${formatCreditsExact(entry.estimated_share)}\u00a0кр.`
+                                      ? `${formatPlayAmount(entry.estimated_share, { exact: true })}`
                                       : "—"}
                                     <small>награда</small>
                                   </span>
@@ -4505,7 +4583,7 @@ export function MiogamesContestPage({
                             </span>
                             <span className="miogames-players-reward">
                               {typeof p.estimated_share === "number" && p.estimated_share > 0
-                                ? `${formatCreditsExact(p.estimated_share)}\u00a0кр.`
+                                ? `${formatPlayAmount(p.estimated_share, { exact: true })}`
                                 : "—"}
                               <small>награда</small>
                             </span>
@@ -4541,7 +4619,7 @@ export function MiogamesContestPage({
                         {friends.partner_referral_percent
                           ? ` · ${friends.partner_referral_percent}% с пула состязания`
                           : ""}{" "}
-                        · всего {friends.total_referral_credits} кр.
+                        · всего {formatPlayAmount(friends.total_referral_credits, { exact: true })}
                       </p>
                       <button
                         type="button"
@@ -4649,11 +4727,11 @@ export function MiogamesContestPage({
                                       {catalogTab === "current" ? (
                                         <>
                                           {formatCreditsAmount(Math.floor(p.pool_value))} /{" "}
-                                          {formatCreditsAmount(p.pool_size)} кр.
+                                          {formatPlayAmount(p.pool_size)}
                                         </>
                                       ) : (
                                         <>
-                                          {formatCreditsAmount(Math.floor(p.pool_value))} кр. ·
+                                          {formatPlayAmount(Math.floor(p.pool_value))} ·
                                           завершена
                                         </>
                                       )}
@@ -4729,7 +4807,7 @@ export function MiogamesContestPage({
                       <dd>
                         {typeof selectedPlayer.estimated_share === "number" &&
                         selectedPlayer.estimated_share > 0
-                          ? `${formatCreditsExact(selectedPlayer.estimated_share)}\u00a0кр.`
+                          ? `${formatPlayAmount(selectedPlayer.estimated_share, { exact: true })}`
                           : "—"}
                       </dd>
                     </div>
@@ -4780,13 +4858,13 @@ export function MiogamesContestPage({
               ref={walletBtnRef}
               type="button"
               className={`miogames-actions-btn${sheet === "wallet" ? " is-open" : ""}`}
-              aria-label={`Кошелёк, ${displayCredits} кредитов`}
+              aria-label={`Кошелёк, ${displayCreditsLabel}`}
               onClick={() => (sheet === "wallet" ? closeSheet() : openSheet("wallet"))}
             >
               <span className="miogames-actions-icon" aria-hidden>
-                🪙
+                {isSolarHost() ? "$" : "🪙"}
               </span>
-              <span className="miogames-actions-label">{displayCredits}</span>
+              <span className="miogames-actions-label">{displayCreditsLabel}</span>
             </button>
           </div>
           {giftsEnabled ? (
@@ -4833,15 +4911,23 @@ export function MiogamesContestPage({
                   type="button"
                   className="miogames-credits-chip header-balance"
                   data-testid="miogames-credits-chip"
-                  title={user ? "Баланс кредитов" : "Нафармленные кредиты"}
+                  title={
+                    isSolarHost()
+                      ? user
+                        ? "Бонусный счёт"
+                        : "Нафармленные бонусные $"
+                      : user
+                        ? "Баланс кредитов"
+                        : "Нафармленные кредиты"
+                  }
                   onClick={() =>
                     user ? openSheet("profile") : requestLogin()
                   }
                 >
                   <span className="credit-coin-icon is-emoji" aria-hidden>
-                    🪙
+                    {isSolarHost() ? "$" : "🪙"}
                   </span>
-                  <span>{displayCredits}</span>
+                  <span>{displayCreditsLabel}</span>
                 </button>
                 {user ? (
                   <button
@@ -5012,11 +5098,11 @@ export function MiogamesContestPage({
                           ) : null}
                           <div className="miogames-chat-bubble-row">
                             <MiogamesBubble
-                              text={m.text}
+                              text={solarizePlayCopy(m.text)}
                               side={mine ? "right" : "left"}
                               compact
                               plain
-                              label={m.text}
+                              label={solarizePlayCopy(m.text)}
                             />
                             <button
                               type="button"
@@ -5142,7 +5228,7 @@ export function MiogamesContestPage({
                         aria-valuemin={0}
                         aria-valuemax={cap}
                         aria-valuenow={value}
-                        aria-label={`Бонусный фонд ${cap} кр.`}
+                        aria-label={`Бонусный фонд ${formatPlayAmount(cap)}`}
                       >
                         <div className="miogames-pool-meter-track">
                           <div className="miogames-pool-meter-fill" style={{ width: `${pct}%` }} />
@@ -5150,21 +5236,21 @@ export function MiogamesContestPage({
                             <span
                               className="miogames-pool-meter-floor"
                               style={{ left: `${floorPct}%` }}
-                              title={`Из них ${floor} кр. — несгораемая часть`}
+                              title={`Из них ${formatPlayAmount(floor)} — несгораемая часть`}
                             />
                           ) : null}
                         </div>
                         <div className="miogames-pool-meter-readout">
                           <span className="credit-coin-icon is-emoji" aria-hidden>
-                            🪙
+                            {isSolarHost() ? "$" : "🪙"}
                           </span>
-                          <strong>{formatCreditsAmount(value)}</strong>
-                          <span className="miogames-pool-meter-cap">кр.</span>
+                          <strong>{formatPlayAmount(value, { bare: true })}</strong>
+                          <span className="miogames-pool-meter-cap">{playCurrencyShort()}</span>
                         </div>
                       </div>
                       {floor > 0 ? (
                         <div className="miogames-pool-meta miogames-pool-campaign-line">
-                          Из них {formatCreditsAmount(floor)} кр. — несгораемая часть
+                          Из них {formatPlayAmount(floor)} — несгораемая часть
                         </div>
                       ) : null}
                       </>
@@ -5172,7 +5258,7 @@ export function MiogamesContestPage({
                   })()}
                   {live.status === "settled" ? (
                     <div className="miogames-pool-meta miogames-pool-campaign-line">
-                      Распределено: {formatCreditsAmount(Math.floor(live.pool_value))} кр.
+                      Распределено: {formatPlayAmount(Math.floor(live.pool_value))}
                     </div>
                   ) : null}
                   {live.status === "cancelled" ? (
@@ -5195,7 +5281,7 @@ export function MiogamesContestPage({
                           >
                             <span className="miogames-pool-payout-name">{row.display_name}</span>
                             <span className="miogames-pool-payout-amount">
-                              +{formatCreditsAmount(row.payout_credits)} кр.
+                              {formatPlayAmount(row.payout_credits, { signed: true })}
                             </span>
                           </div>
                         ))
@@ -5240,7 +5326,7 @@ export function MiogamesContestPage({
           <p>
             {giftsEnabled
               ? `У вас уже ${pendingCredits} кр. и ${gifts.length} подарков — сохраните их в аккаунте.`
-              : `У вас уже ${pendingCredits} кр. — сохраните их в аккаунте.`}
+              : `У вас уже ${formatPlayAmount(pendingCredits, { exact: true })} — сохраните на бонусном счёте.`}
           </p>
           <button
             type="button"
@@ -5599,13 +5685,15 @@ export function MiogamesContestPage({
                 <>
               <span ref={prelimScoreRef} className="miogames-me-center-score">
                 <MiogamesMoneyOdometer
-                  value={displayBonusAmount}
+                  value={
+                    isSolarHost() ? solarCreditsToUsd(displayBonusAmount) : displayBonusAmount
+                  }
                   trend={prelimTone}
                   instant={campaignTransit || scoreInstant}
                   mode="upOnly"
                   signStyle={scoreEarly ? "reward" : "none"}
                   format="score"
-                  suffix="кр."
+                  suffix={playCurrencyShort()}
                   className={`miogames-odometer--fixed${tugMeCashed ? " is-cashed-amount" : ""}`}
                 />
               </span>
@@ -5641,11 +5729,11 @@ export function MiogamesContestPage({
                       ) : null}
                       <span
                         className="miogames-lite-plaque-item"
-                        aria-label={`Бюджет игры ${formatCreditsExact(displayPartnerAmount)} кр.`}
+                        aria-label={`Бюджет игры ${formatPlayAmount(displayPartnerAmount, { exact: true })}`}
                       >
                         <span className="miogames-lite-plaque-icon" aria-hidden>🏦</span>
                         <span className="miogames-lite-plaque-value">
-                          {formatCreditsExact(displayPartnerAmount)}
+                          {formatPlayAmount(displayPartnerAmount, { exact: true })}
                         </span>
                       </span>
                       {playersN > 0 ? (
@@ -5756,7 +5844,7 @@ export function MiogamesContestPage({
                 {friends.partner_referral_percent
                   ? ` · ${friends.partner_referral_percent}% с пула состязания`
                   : ""}{" "}
-                · всего {friends.total_referral_credits} кр.
+                · всего {formatPlayAmount(friends.total_referral_credits, { exact: true })}
               </p>
               <button type="button" className="miogames-invite-btn" onClick={openShareModal}>
                 Пригласить друга
@@ -5773,7 +5861,7 @@ export function MiogamesContestPage({
                         <small>{friend.status.title}</small>
                       </span>
                       <span className="miogames-board-score">
-                        {friend.miogames_credits_earned} кр.
+                        {formatPlayAmount(friend.miogames_credits_earned, { exact: true })}
                         <small>
                           {friend.press_count} · {formatHold(friend.hold_ms)}
                         </small>
@@ -5844,7 +5932,10 @@ export function MiogamesContestPage({
               <h3>Что вы получаете</h3>
               <ul>
                 <li>
-                  <strong>{referralPercent}%</strong> от кредитов, которые друг заработает участием в игре.
+                  <strong>{referralPercent}%</strong>{" "}
+                  {isSolarHost()
+                    ? "от бонусных $, которые друг заработает участием в игре."
+                    : "от кредитов, которые друг заработает участием в игре."}
                 </li>
                 <li>
                   <strong>{partnerReferralPercent}%</strong> от раздачи пула, если друг создаст
@@ -5970,7 +6061,7 @@ export function MiogamesContestPage({
                         <span className="miogames-result-rank-reward">
                           {typeof entry.estimated_share === "number" &&
                           entry.estimated_share > 0
-                            ? `${formatCreditsExact(entry.estimated_share)}\u00a0кр.`
+                            ? `${formatPlayAmount(entry.estimated_share, { exact: true })}`
                             : "—"}
                         </span>
                       </li>

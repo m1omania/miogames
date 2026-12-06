@@ -7,6 +7,7 @@ import {
 } from "../api/client";
 import type { AuthUser } from "../lib/auth";
 import { SolarShell } from "../components/SolarShell";
+import { formatSolarUsd } from "../lib/solarHost";
 
 type Props = {
   user?: AuthUser | null;
@@ -248,8 +249,8 @@ export function SolarQuizPage({
             ) : null}
             {maxPossible > 0 ? (
               <li>
-                <span>Максимум бонусов</span>
-                <strong>{maxPossible} б.</strong>
+                <span>Максимум</span>
+                <strong>{formatSolarUsd(maxPossible)}</strong>
               </li>
             ) : null}
           </ul>
@@ -298,8 +299,8 @@ export function SolarQuizPage({
               <span>верных ответов</span>
             </div>
             <div className="solar-quiz-score">
-              <strong>{earnedTotal}</strong>
-              <span>баллов</span>
+              <strong>{formatSolarUsd(earnedTotal)}</strong>
+              <span>бонусных $</span>
             </div>
           </div>
           <p className="solar-quiz-results-note">
@@ -355,7 +356,7 @@ export function SolarQuizPage({
         >
           <header className="solar-quiz-card-head">
             <span className="solar-wallet-card-tag">Вопрос {index + 1}</span>
-            <span className="solar-quiz-reward">+{question.reward_credits} б.</span>
+            <span className="solar-quiz-reward">{formatSolarUsd(question.reward_credits, { plus: true })}</span>
           </header>
           <p className="solar-quiz-text">{question.text}</p>
           {question.hint ? <p className="solar-quiz-hint">Где искать: {question.hint}</p> : null}
@@ -378,7 +379,7 @@ export function SolarQuizPage({
           ) : (
             <p className="solar-quiz-status">
               {question.solved
-                ? `Верно · +${question.earned_credits} б.`
+                ? `Верно · ${formatSolarUsd(question.earned_credits, { plus: true })}`
                 : "Неверно · попытки закончились"}
             </p>
           )}

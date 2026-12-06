@@ -8,6 +8,7 @@ import {
 } from "../api/client";
 import type { AuthUser } from "../lib/auth";
 import { SolarShell } from "../components/SolarShell";
+import { formatSolarUsd } from "../lib/solarHost";
 
 type Props = {
   user?: AuthUser | null;
@@ -92,7 +93,7 @@ export function SolarCouponShopPage({
 
       {!user ? (
         <>
-          <p className="solar-how-lead">Войдите, чтобы покупать купоны за баллы из игр.</p>
+          <p className="solar-how-lead">Войдите, чтобы покупать купоны за бонусные доллары из игр.</p>
           <button type="button" className="solar-btn solar-btn-yellow" onClick={onLogin}>
             Войти
           </button>
@@ -100,7 +101,7 @@ export function SolarCouponShopPage({
       ) : (
         <>
           <p className="solar-coupon-balance">
-            Ваши баллы: <strong>{loading ? "…" : credits.toLocaleString("ru-RU")}</strong>
+            На счёте: <strong>{loading ? "…" : formatSolarUsd(credits)}</strong>
             <button type="button" className="solar-text-link" onClick={() => onNavigate("/wallet")}>
               Бонусный счёт
             </button>
@@ -120,7 +121,7 @@ export function SolarCouponShopPage({
                   <h2>{offer.title}</h2>
                   <p>{offer.blurb}</p>
                   <p className="solar-coupon-price">
-                    Цена: <strong>{offer.cost_credits.toLocaleString("ru-RU")} б.</strong>
+                    Цена: <strong>{formatSolarUsd(offer.cost_credits)}</strong>
                   </p>
                   <button
                     type="button"
@@ -128,7 +129,7 @@ export function SolarCouponShopPage({
                     disabled={Boolean(busySku) || !canBuy}
                     onClick={() => void onBuy(offer)}
                   >
-                    {busySku === offer.sku ? "Покупаем…" : canBuy ? "Купить" : "Не хватает баллов"}
+                    {busySku === offer.sku ? "Покупаем…" : canBuy ? "Купить" : "Не хватает $"}
                   </button>
                 </article>
               );
