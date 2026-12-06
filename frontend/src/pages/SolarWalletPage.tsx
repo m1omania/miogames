@@ -235,13 +235,6 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onLogout, onUserCha
           <p className="solar-wallet-bonus-points">
             Баллы: {loading ? "…" : credits.toLocaleString("ru-RU")}
           </p>
-          <button
-            type="button"
-            className="solar-btn solar-btn-yellow"
-            onClick={() => onNavigate("/promo/games/shop")}
-          >
-            Открыть магазин купонов
-          </button>
           {error ? <p className="solar-wallet-msg is-error">{error}</p> : null}
 
           <div className="solar-wallet-coupons">
