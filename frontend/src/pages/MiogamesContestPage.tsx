@@ -3476,27 +3476,52 @@ export function MiogamesContestPage({
         <>
           <div className="miogames-campaign-header">
             <div className="miogames-campaign-header-slot miogames-campaign-header-slot--start">
-              <button
-                type="button"
-                className={`miogames-brand-logo-btn${isSolarHost() ? " is-solar" : ""}`}
-                aria-label={isSolarHost() ? "SOLARGROUP" : user ? "Мои игры" : "На главную"}
-                onClick={() => {
-                  if (onBack) {
-                    onBack();
-                    return;
+              {MIOGAMES_LITE_HUD ? (
+                <button
+                  type="button"
+                  className="miogames-creator-chip miogames-creator-chip--footer"
+                  aria-label={`${partnerName || "Состязание"}. Открыть описание и условия`}
+                  onClick={() => (sheet === "info" ? closeSheet() : openSheet("info"))}
+                >
+                  <div
+                    className={`miogames-tug-face miogames-tug-face--logo${partnerLogo ? " has-image" : ""}`}
+                    aria-hidden
+                  >
+                    {partnerLogo ? (
+                      <img src={partnerLogo} alt="" />
+                    ) : (
+                      <span>{partnerInitial(partnerName)}</span>
+                    )}
+                  </div>
+                  <span className="miogames-creator-chip-name" title={partnerName || undefined}>
+                    {partnerName || "Состязание"}
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={`miogames-brand-logo-btn${isSolarHost() ? " is-solar" : ""}`}
+                  aria-label={
+                    isSolarHost() ? "К играм" : user ? "Мои игры" : "На главную"
                   }
-                  if (!user) requestLogin("Войдите, чтобы увидеть свои игры");
-                }}
-              >
-                <img
-                  className={`miogames-brand-logo${isSolarHost() ? " is-solar" : ""}`}
-                  src={isSolarHost() ? "/solar/nav/logo.svg" : "/mio-games-logo.png"}
-                  alt=""
-                  width={isSolarHost() ? 112 : 48}
-                  height={isSolarHost() ? 24 : 42}
-                  draggable={false}
-                />
-              </button>
+                  onClick={() => {
+                    if (onBack) {
+                      onBack();
+                      return;
+                    }
+                    if (!user) requestLogin("Войдите, чтобы увидеть свои игры");
+                  }}
+                >
+                  <img
+                    className={`miogames-brand-logo${isSolarHost() ? " is-solar" : ""}`}
+                    src={isSolarHost() ? "/solar/nav/logo.svg" : "/mio-games-logo.png"}
+                    alt=""
+                    width={isSolarHost() ? 112 : 48}
+                    height={isSolarHost() ? 24 : 42}
+                    draggable={false}
+                  />
+                </button>
+              )}
             </div>
             <div className="miogames-campaign-header-slot miogames-campaign-header-slot--center">
               <div
@@ -3624,23 +3649,28 @@ export function MiogamesContestPage({
               {MIOGAMES_LITE_HUD ? (
                 <button
                   type="button"
-                  className="miogames-creator-chip"
-                  aria-label={`${partnerName || "Состязание"}. Открыть описание и условия`}
-                  onClick={() => (sheet === "info" ? closeSheet() : openSheet("info"))}
+                  className={`miogames-brand-logo-btn miogames-brand-logo-btn--top${
+                    isSolarHost() ? " is-solar" : ""
+                  }`}
+                  aria-label={
+                    isSolarHost() ? "К играм" : user ? "Мои игры" : "На главную"
+                  }
+                  onClick={() => {
+                    if (onBack) {
+                      onBack();
+                      return;
+                    }
+                    if (!user) requestLogin("Войдите, чтобы увидеть свои игры");
+                  }}
                 >
-                  <div
-                    className={`miogames-tug-face miogames-tug-face--logo${partnerLogo ? " has-image" : ""}`}
-                    aria-hidden
-                  >
-                    {partnerLogo ? (
-                      <img src={partnerLogo} alt="" />
-                    ) : (
-                      <span>{partnerInitial(partnerName)}</span>
-                    )}
-                  </div>
-                  <span className="miogames-creator-chip-name" title={partnerName || undefined}>
-                    {partnerName || "Состязание"}
-                  </span>
+                  <img
+                    className={`miogames-brand-logo${isSolarHost() ? " is-solar" : ""}`}
+                    src={isSolarHost() ? "/solar/nav/logo.svg" : "/mio-games-logo.png"}
+                    alt=""
+                    width={isSolarHost() ? 112 : 48}
+                    height={isSolarHost() ? 24 : 42}
+                    draggable={false}
+                  />
                 </button>
               ) : campaignTimer ? (
                 <div

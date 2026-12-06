@@ -1963,16 +1963,42 @@ button:focus-visible{
   max-width: 100%;
 }
 
-/* Lite HUD: creator chip in the top board row; timer+bank under personal score. */
+/* Lite HUD: brand logo top-left; game chip in bottom header; timer+bank under score. */
 .miogames-tug-board.is-lite-hud{
   grid-template-columns: 1fr;
   justify-items: center;
 }
 
+.miogames-brand-logo-btn--top{
+  --miogames-logo-h: 28px;
+  justify-self: start;
+  align-self: start;
+  margin-top: clamp(
+    8px,
+    calc(
+      (
+        var(--tg-content-safe-area-inset-top, 44px)
+        - var(--miogames-logo-h)
+      ) / 2
+    ),
+    18px
+  );
+  margin-left: max(10px, env(safe-area-inset-left, 0px));
+  padding: 4px;
+  z-index: 6;
+}
+
+.miogames-brand-logo-btn--top .miogames-brand-logo{
+  height: var(--miogames-logo-h);
+}
+
+.miogames-brand-logo-btn--top .miogames-brand-logo.is-solar{
+  height: 22px;
+  max-width: 120px;
+}
+
 .miogames-creator-chip{
   --miogames-timer-h: 32px;
-  justify-self: center;
-  align-self: start;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1980,16 +2006,6 @@ button:focus-visible{
   height: var(--miogames-timer-h);
   min-height: var(--miogames-timer-h);
   max-width: min(72vw, 260px);
-  margin-top: clamp(
-    8px,
-    calc(
-      (
-        var(--tg-content-safe-area-inset-top, 44px)
-        - var(--miogames-timer-h)
-      ) / 2
-    ),
-    18px
-  );
   padding: 0 12px 0 4px;
   box-sizing: border-box;
   border: 0;
@@ -2006,6 +2022,12 @@ button:focus-visible{
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
+}
+
+.miogames-creator-chip--footer{
+  margin: 0;
+  max-width: min(58vw, 220px);
+  background: rgba(255, 255, 255, 0.88);
 }
 
 .miogames-creator-chip .miogames-tug-face{
@@ -9997,7 +10019,8 @@ img.miogames-chat-sticker{
 .miogames-page--pixi-play .miogames-campaign-header [role="button"],
 .miogames-page--pixi-play .miogames-campaign-header .miogames-top-chip,
 .miogames-page--pixi-play .miogames-campaign-header .miogames-tug-profile,
-.miogames-page--pixi-play .miogames-campaign-header .miogames-brand-logo-btn{
+.miogames-page--pixi-play .miogames-campaign-header .miogames-brand-logo-btn,
+.miogames-page--pixi-play .miogames-campaign-header .miogames-creator-chip{
   pointer-events: auto;
 }
 
