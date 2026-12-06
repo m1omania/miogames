@@ -1,5 +1,6 @@
-import { useMemo, useState, type ReactNode } from "react";
-import type { AuthUser } from "../lib/auth";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { logout as apiLogout } from "../api/client";
+import { clearAuth, type AuthUser } from "../lib/auth";
 
 export type SolarNavId =
   | "home"
@@ -23,6 +24,8 @@ type Props = {
   children: ReactNode;
   onNavigate: (to: string) => void;
   onLogin?: () => void;
+  onLogout?: () => void;
+  onUserChange?: (user: AuthUser | null) => void;
   onOpenGames?: () => void;
 };
 
@@ -56,16 +59,89 @@ function displayName(user?: AuthUser | null): string {
   return `${name.slice(0, 10)}…`;
 }
 
-export function SolarShell({ user, activeNav, children, onNavigate, onLogin, onOpenGames }: Props) {
+export function SolarShell({
+  user,
+  activeNav,
+  children,
+  onNavigate,
+  onLogin,
+  onLogout,
+  onUserChange,
+  onOpenGames,
+}: Props) {
   const [navOpen, setNavOpen] = useState(false);
   const promoActive = activeNav === "promo" || activeNav.startsWith("promo-");
   const [promoOpen, setPromoOpen] = useState(promoActive);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [logoutBusy, setLogoutBusy] = useState(false);
+  const menuRefDesktop = useRef<HTMLDivElement | null>(null);
+  const menuRefMobile = useRef<HTMLDivElement | null>(null);
   const avatar = useMemo(() => initialsFromUser(user), [user]);
+
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    function onDoc(ev: MouseEvent) {
+      const t = ev.target as Node;
+      if (menuRefDesktop.current?.contains(t) || menuRefMobile.current?.contains(t)) return;
+      setUserMenuOpen(false);
+    }
+    function onKey(ev: KeyboardEvent) {
+      if (ev.key === "Escape") setUserMenuOpen(false);
+    }
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [userMenuOpen]);
 
   function go(to: string) {
     setNavOpen(false);
+    setUserMenuOpen(false);
     onNavigate(to);
   }
+
+  function toggleUserMenu() {
+    if (!user) {
+      onLogin?.();
+      return;
+    }
+    setUserMenuOpen((v) => !v);
+  }
+
+  async function handleLogout() {
+    if (logoutBusy) return;
+    setLogoutBusy(true);
+    setUserMenuOpen(false);
+    try {
+      if (onLogout) {
+        await Promise.resolve(onLogout());
+      } else {
+        try {
+          await apiLogout();
+        } catch {
+          /* ignore network */
+        }
+        clearAuth();
+        onUserChange?.(null);
+        onNavigate("/");
+      }
+    } finally {
+      setLogoutBusy(false);
+    }
+  }
+
+  const userMenu = userMenuOpen && user ? (
+    <div className="solar-user-menu" role="menu">
+      <button type="button" role="menuitem" onClick={() => go("/wallet")}>
+        Кошелёк
+      </button>
+      <button type="button" role="menuitem" className="is-danger" disabled={logoutBusy} onClick={() => void handleLogout()}>
+        {logoutBusy ? "Выходим…" : "Выйти"}
+      </button>
+    </div>
+  ) : null;
 
   return (
     <div className={`solar-app${navOpen ? " is-nav-open" : ""}`}>
@@ -78,15 +154,14 @@ export function SolarShell({ user, activeNav, children, onNavigate, onLogin, onO
         <button type="button" className="solar-logo-btn" onClick={() => go("/")}>
           <img className="solar-logo" src="/solar/nav/logo.svg" alt="SOLARGROUP" height={28} />
         </button>
-        <button
-          type="button"
-          className="solar-user"
-          onClick={user ? () => go("/wallet") : onLogin}
-        >
-          <span className="solar-avatar" aria-hidden>
-            {avatar}
-          </span>
-        </button>
+        <div className="solar-user-wrap" ref={menuRefMobile}>
+          <button type="button" className="solar-user" onClick={toggleUserMenu} aria-expanded={userMenuOpen}>
+            <span className="solar-avatar" aria-hidden>
+              {avatar}
+            </span>
+          </button>
+          {userMenu}
+        </div>
       </div>
 
       <div className="solar-shell">
@@ -231,17 +306,22 @@ export function SolarShell({ user, activeNav, children, onNavigate, onLogin, onO
                 <img src="/solar/media/flag-ru.png" alt="" width={30} height={22} />
                 <span>ru</span>
               </button>
-              <button
-                type="button"
-                className="solar-user"
-                onClick={user ? () => go("/wallet") : onLogin}
-              >
-                <span className="solar-avatar" aria-hidden>
-                  {avatar}
-                </span>
-                <span>{displayName(user)}</span>
-                <img src="/solar/nav/chevron.svg" alt="" width={16} height={16} />
-              </button>
+              <div className="solar-user-wrap" ref={menuRefDesktop}>
+                <button
+                  type="button"
+                  className="solar-user"
+                  onClick={toggleUserMenu}
+                  aria-expanded={userMenuOpen}
+                  aria-haspopup="menu"
+                >
+                  <span className="solar-avatar" aria-hidden>
+                    {avatar}
+                  </span>
+                  <span>{displayName(user)}</span>
+                  <img src="/solar/nav/chevron.svg" alt="" width={16} height={16} />
+                </button>
+                {userMenu}
+              </div>
             </div>
           </header>
           {children}

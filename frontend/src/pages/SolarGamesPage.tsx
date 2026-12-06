@@ -15,9 +15,10 @@ type Props = {
   user?: AuthUser | null;
   onNavigate: (to: string) => void;
   onLogin?: () => void;
+  onLogout?: () => void;
   onOpenGames?: () => void;
   onCreateGame?: () => void;
-  onUserChange?: (user: AuthUser) => void;
+  onUserChange?: (user: AuthUser | null) => void;
 };
 
 type CatalogCard = {
@@ -55,6 +56,7 @@ export function SolarGamesPage({
   user,
   onNavigate,
   onLogin,
+  onLogout,
   onOpenGames,
   onCreateGame,
   onUserChange,
@@ -143,7 +145,15 @@ export function SolarGamesPage({
   }
 
   return (
-    <SolarShell user={viewer} activeNav="promo-games" onNavigate={onNavigate} onLogin={onLogin} onOpenGames={onOpenGames}>
+    <SolarShell
+      user={viewer}
+      activeNav="promo-games"
+      onNavigate={onNavigate}
+      onLogin={onLogin}
+      onLogout={onLogout}
+      onUserChange={onUserChange}
+      onOpenGames={onOpenGames}
+    >
       <div className="solar-games-title-row">
         <h1 className="solar-page-title">Игры</h1>
         {canCreate ? (

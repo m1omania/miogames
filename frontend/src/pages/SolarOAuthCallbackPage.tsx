@@ -7,12 +7,14 @@ type Props = {
   user?: AuthUser | null;
   onNavigate: (to: string) => void;
   onLogin?: () => void;
+  onLogout?: () => void;
+  onUserChange?: (user: AuthUser | null) => void;
   onOpenGames?: () => void;
 };
 
 const PENDING_RULE_KEY = "solar.pending_rule";
 
-export function SolarOAuthCallbackPage({ user, onNavigate, onLogin, onOpenGames }: Props) {
+export function SolarOAuthCallbackPage({ user, onNavigate, onLogin, onLogout, onUserChange, onOpenGames }: Props) {
   const [msg, setMsg] = useState("Привязываем аккаунт Solar…");
   const [error, setError] = useState<string | null>(null);
 
@@ -76,6 +78,8 @@ export function SolarOAuthCallbackPage({ user, onNavigate, onLogin, onOpenGames 
       activeNav="wallet"
       onNavigate={onNavigate}
       onLogin={onLogin}
+      onLogout={onLogout}
+      onUserChange={onUserChange}
       onOpenGames={onOpenGames}
     >
       <h1 className="solar-page-title">Solar SSO</h1>

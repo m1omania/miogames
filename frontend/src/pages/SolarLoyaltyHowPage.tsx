@@ -5,6 +5,8 @@ type Props = {
   user?: AuthUser | null;
   onNavigate: (to: string) => void;
   onLogin?: () => void;
+  onLogout?: () => void;
+  onUserChange?: (user: AuthUser | null) => void;
   onOpenGames?: () => void;
 };
 
@@ -35,13 +37,15 @@ const STEPS = [
   },
 ];
 
-export function SolarLoyaltyHowPage({ user, onNavigate, onLogin, onOpenGames }: Props) {
+export function SolarLoyaltyHowPage({ user, onNavigate, onLogin, onLogout, onUserChange, onOpenGames }: Props) {
   return (
     <SolarShell
       user={user}
       activeNav="promo-investors"
       onNavigate={onNavigate}
       onLogin={onLogin}
+      onLogout={onLogout}
+      onUserChange={onUserChange}
       onOpenGames={onOpenGames}
     >
       <button

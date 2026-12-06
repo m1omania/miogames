@@ -17,6 +17,8 @@ type Props = {
   user?: AuthUser | null;
   onNavigate: (to: string) => void;
   onLogin?: () => void;
+  onLogout?: () => void;
+  onUserChange?: (user: AuthUser | null) => void;
   onOpenGames?: () => void;
 };
 
@@ -45,7 +47,7 @@ function useCountdown(endsAt: number) {
 
 const PROMO_ENDS = Date.UTC(2026, 11, 1, 12, 0, 0);
 
-export function SolarWalletPage({ user, onNavigate, onLogin, onOpenGames }: Props) {
+export function SolarWalletPage({ user, onNavigate, onLogin, onLogout, onUserChange, onOpenGames }: Props) {
   const [wallet, setWallet] = useState<SolarWalletInfo | null>(null);
   const [txs, setTxs] = useState<CreditTransaction[]>([]);
   const [rules, setRules] = useState<SolarPromoRule[]>([]);
@@ -143,6 +145,8 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onOpenGames }: Prop
         activeNav="wallet"
         onNavigate={onNavigate}
         onLogin={onLogin}
+      onLogout={onLogout}
+      onUserChange={onUserChange}
         onOpenGames={onOpenGames}
       >
         <h1 className="solar-page-title">Кошелёк</h1>
@@ -160,6 +164,8 @@ export function SolarWalletPage({ user, onNavigate, onLogin, onOpenGames }: Prop
       activeNav="wallet"
       onNavigate={onNavigate}
       onLogin={onLogin}
+      onLogout={onLogout}
+      onUserChange={onUserChange}
       onOpenGames={onOpenGames}
     >
       <section className="solar-wallet-promo" aria-label="Промо">

@@ -13,6 +13,8 @@ type Props = {
   partnerSlug: string;
   onNavigate: (to: string) => void;
   onLogin?: () => void;
+  onLogout?: () => void;
+  onUserChange?: (user: AuthUser | null) => void;
   onOpenGames?: () => void;
   onBack?: () => void;
 };
@@ -23,7 +25,7 @@ export function SolarQuizPage({
   user,
   partnerSlug,
   onNavigate,
-  onLogin,
+  onLogin, onLogout, onUserChange,
   onOpenGames,
   onBack,
 }: Props) {
@@ -63,7 +65,9 @@ export function SolarQuizPage({
 
   if (!user) {
     return (
-      <SolarShell user={user} activeNav="promo-games" onNavigate={onNavigate} onLogin={onLogin} onOpenGames={onOpenGames}>
+      <SolarShell user={user} activeNav="promo-games" onNavigate={onNavigate} onLogin={onLogin}
+      onLogout={onLogout}
+      onUserChange={onUserChange} onOpenGames={onOpenGames}>
         <h1 className="solar-page-title">Квиз</h1>
         <p className="solar-how-lead">Войдите, чтобы пройти викторину и получить бонусы.</p>
         <button type="button" className="solar-btn solar-btn-yellow" onClick={onLogin}>
@@ -74,7 +78,9 @@ export function SolarQuizPage({
   }
 
   return (
-    <SolarShell user={user} activeNav="promo-games" onNavigate={onNavigate} onLogin={onLogin} onOpenGames={onOpenGames}>
+    <SolarShell user={user} activeNav="promo-games" onNavigate={onNavigate} onLogin={onLogin}
+      onLogout={onLogout}
+      onUserChange={onUserChange} onOpenGames={onOpenGames}>
       <div className="solar-quiz-head">
         <button type="button" className="solar-back-link" onClick={() => (onBack ? onBack() : onNavigate("/promo/games"))}>
           ← К играм

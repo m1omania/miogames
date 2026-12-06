@@ -3368,6 +3368,10 @@ export function MiogamesContestPage({
         partnerSlug={partnerSlug}
         onNavigate={go}
         onLogin={() => requestLogin("Войдите, чтобы пройти квиз")}
+        onLogout={onLogout}
+        onUserChange={(next) => {
+          if (next) onUserChange?.(next);
+        }}
         onBack={onBack}
       />
     );

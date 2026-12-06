@@ -6,6 +6,8 @@ type Props = {
   user?: AuthUser | null;
   onNavigate: (to: string) => void;
   onLogin?: () => void;
+  onLogout?: () => void;
+  onUserChange?: (user: AuthUser | null) => void;
   onOpenGames?: () => void;
 };
 
@@ -137,13 +139,15 @@ function projectLabel(id: "sovelmash" | "airships") {
   return id === "sovelmash" ? "Совэлмаш" : "Дирижабли нового поколения";
 }
 
-export function SolarPromoInvestorsPage({ user, onNavigate, onLogin, onOpenGames }: Props) {
+export function SolarPromoInvestorsPage({ user, onNavigate, onLogin, onLogout, onUserChange, onOpenGames }: Props) {
   return (
     <SolarShell
       user={user}
       activeNav="promo-investors"
       onNavigate={onNavigate}
       onLogin={onLogin}
+      onLogout={onLogout}
+      onUserChange={onUserChange}
       onOpenGames={onOpenGames}
     >
       <h1 className="solar-page-title">Инвесторам</h1>

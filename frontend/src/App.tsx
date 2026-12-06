@@ -379,6 +379,8 @@ export default function App() {
           user={user}
           onNavigate={navigate}
           onLogin={() => navigate("/login")}
+          onLogout={() => void onLogout()}
+          onUserChange={setUser}
           onOpenGames={solarOpenPlay}
         />,
       );
@@ -434,6 +436,8 @@ export default function App() {
         user={user}
         onNavigate={navigate}
         onLogin={() => navigate("/login?next=/wallet")}
+        onLogout={() => void onLogout()}
+        onUserChange={setUser}
         onOpenGames={solarOpenPlay}
       />,
     );
@@ -447,6 +451,8 @@ export default function App() {
         user={user}
         onNavigate={navigate}
         onLogin={() => navigate("/login?next=/wallet")}
+        onLogout={() => void onLogout()}
+        onUserChange={setUser}
         onOpenGames={solarOpenPlay}
       />,
     );
@@ -460,6 +466,8 @@ export default function App() {
         user={user}
         onNavigate={navigate}
         onLogin={() => navigate("/login")}
+        onLogout={() => void onLogout()}
+        onUserChange={setUser}
         onOpenGames={solarOpenPlay}
       />,
     );
@@ -471,6 +479,8 @@ export default function App() {
         user={user}
         onNavigate={navigate}
         onLogin={() => navigate("/login")}
+        onLogout={() => void onLogout()}
+        onUserChange={setUser}
         onOpenGames={solarOpenPlay}
       />,
     );
@@ -485,6 +495,7 @@ export default function App() {
             user={user}
             onNavigate={navigate}
             onLogin={() => navigate("/login")}
+            onLogout={() => void onLogout()}
             onOpenGames={() => navigate("/promo/games")}
             onCreateGame={() => openContestCreate()}
             onUserChange={setUser}
@@ -624,6 +635,7 @@ export default function App() {
               user={user}
               onNavigate={navigate}
               onLogin={() => navigate("/login")}
+              onLogout={() => void onLogout()}
               onOpenGames={() => navigate("/promo/games")}
               onCreateGame={() => openContestCreate()}
               onUserChange={setUser}

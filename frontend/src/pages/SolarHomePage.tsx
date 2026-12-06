@@ -6,6 +6,8 @@ type Props = {
   user?: AuthUser | null;
   onNavigate: (to: string) => void;
   onLogin?: () => void;
+  onLogout?: () => void;
+  onUserChange?: (user: AuthUser | null) => void;
   onOpenGames?: () => void;
 };
 
@@ -40,7 +42,7 @@ const NEWS = [
   },
 ];
 
-export function SolarHomePage({ user, onNavigate, onLogin, onOpenGames }: Props) {
+export function SolarHomePage({ user, onNavigate, onLogin, onLogout, onUserChange, onOpenGames }: Props) {
   const [shares, setShares] = useState(10);
   const welcomeName = user?.display_name || user?.email || "гость";
 
@@ -54,6 +56,8 @@ export function SolarHomePage({ user, onNavigate, onLogin, onOpenGames }: Props)
       activeNav="home"
       onNavigate={onNavigate}
       onLogin={onLogin}
+      onLogout={onLogout}
+      onUserChange={onUserChange}
       onOpenGames={onOpenGames}
     >
       <section className="solar-games-banner" aria-label="Игры">
