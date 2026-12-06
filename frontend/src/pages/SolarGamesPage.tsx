@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { listMiogamesPartners, type MiogamesPartner } from "../api/client";
+import { fetchMe, listMiogamesPartners, type MiogamesPartner } from "../api/client";
 import type { AuthUser } from "../lib/auth";
 import {
   SOLAR_PROMO_GAME_THEMES,
@@ -17,6 +17,7 @@ type Props = {
   onLogin?: () => void;
   onOpenGames?: () => void;
   onCreateGame?: () => void;
+  onUserChange?: (user: AuthUser) => void;
 };
 
 type CatalogCard = {
@@ -50,10 +51,40 @@ const FALLBACK: CatalogCard[] = [
   },
 ];
 
-export function SolarGamesPage({ user, onNavigate, onLogin, onOpenGames, onCreateGame }: Props) {
+export function SolarGamesPage({
+  user,
+  onNavigate,
+  onLogin,
+  onOpenGames,
+  onCreateGame,
+  onUserChange,
+}: Props) {
   const [cards, setCards] = useState<CatalogCard[]>(FALLBACK);
   const [error, setError] = useState<string | null>(null);
-  const canCreate = solarCanCreateGames(user) && Boolean(onCreateGame);
+  const [viewer, setViewer] = useState<AuthUser | null | undefined>(user);
+  const canCreate = Boolean(onCreateGame) && solarCanCreateGames(viewer);
+
+  useEffect(() => {
+    setViewer(user);
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const me = await fetchMe();
+        if (cancelled) return;
+        setViewer(me);
+        onUserChange?.(me);
+      } catch {
+        /* keep cached user */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, onUserChange]);
 
   useEffect(() => {
     let cancelled = false;
@@ -99,12 +130,12 @@ export function SolarGamesPage({ user, onNavigate, onLogin, onOpenGames, onCreat
     if (!card.slug) {
       setError(
         isQuizTheme(card.theme)
-          ? "Квиз ещё не создан. Админ создаёт его как состязание с темой «Квиз»."
+          ? "Квиз ещё не создан. Нажмите «Создать игру» (админ)."
           : "Игра ещё не создана",
       );
       return;
     }
-    if (!user) {
+    if (!viewer) {
       onLogin?.();
       return;
     }
@@ -112,18 +143,12 @@ export function SolarGamesPage({ user, onNavigate, onLogin, onOpenGames, onCreat
   }
 
   return (
-    <SolarShell user={user} activeNav="promo-games" onNavigate={onNavigate} onLogin={onLogin} onOpenGames={onOpenGames}>
+    <SolarShell user={viewer} activeNav="promo-games" onNavigate={onNavigate} onLogin={onLogin} onOpenGames={onOpenGames}>
       <div className="solar-games-title-row">
         <h1 className="solar-page-title">Игры</h1>
         {canCreate ? (
-          <button
-            type="button"
-            className="solar-games-create"
-            onClick={() => onCreateGame?.()}
-            aria-label="Создать игру"
-            title="Создать игру"
-          >
-            <span aria-hidden>+</span>
+          <button type="button" className="solar-btn solar-btn-yellow solar-games-create-btn" onClick={() => onCreateGame?.()}>
+            + Создать игру
           </button>
         ) : null}
       </div>

@@ -235,7 +235,10 @@ export default function App() {
   }
 
   function openContestCreate(_fromSlug?: string | null) {
-    if (isSolarHost() && !solarCanCreateGames(user)) return;
+    if (isSolarHost() && !solarCanCreateGames(user)) {
+      window.alert("Создавать игры может только админ. Войдите как 40alley@gmail.com и обновите страницу.");
+      return;
+    }
     setContestCreateOpen(true);
   }
 
@@ -483,7 +486,8 @@ export default function App() {
             onNavigate={navigate}
             onLogin={() => navigate("/login")}
             onOpenGames={() => navigate("/promo/games")}
-            onCreateGame={solarCanCreateGames(user) ? () => openContestCreate() : undefined}
+            onCreateGame={() => openContestCreate()}
+            onUserChange={setUser}
           />,
         )}
         {renderContestCreateOverlay()}
@@ -621,7 +625,8 @@ export default function App() {
               onNavigate={navigate}
               onLogin={() => navigate("/login")}
               onOpenGames={() => navigate("/promo/games")}
-              onCreateGame={solarCanCreateGames(user) ? () => openContestCreate() : undefined}
+              onCreateGame={() => openContestCreate()}
+              onUserChange={setUser}
             />,
           )}
           {renderContestCreateOverlay()}

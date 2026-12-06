@@ -480,6 +480,7 @@ def get_current_user(
     user = user_from_token(db, credentials.credentials)
     if user is None:
         raise HTTPException(status_code=401, detail="Сессия недействительна или истекла")
+    apply_admin_flags(db, user)
     return user
 
 
@@ -489,7 +490,10 @@ def get_optional_user(
 ) -> User | None:
     if credentials is None or credentials.scheme.lower() != "bearer":
         return None
-    return user_from_token(db, credentials.credentials)
+    user = user_from_token(db, credentials.credentials)
+    if user is not None:
+        apply_admin_flags(db, user)
+    return user
 
 
 def require_admin(user: User = Depends(get_current_user)) -> User:
