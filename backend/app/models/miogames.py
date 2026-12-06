@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import BigInteger, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint, func
+from sqlalchemy import BigInteger, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -191,9 +191,11 @@ class MiogamesPartner(Base):
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     slug: Mapped[str] = mapped_column(String(80), nullable=False, unique=True, index=True)
     description: Mapped[str] = mapped_column(String(1000), nullable=False, default="")
-    # Squeeze creature skin: "frog" | "whale"
+    # Squeeze / Pixi / quiz: "frog" | "whale" | "airship" | "tappy" | "quiz"
     theme: Mapped[str] = mapped_column(String(16), nullable=False, default="frog")
     logo_url: Mapped[Optional[str]] = mapped_column(String(1024), nullable=True)
+    # JSON quiz config when theme=quiz (questions, rewards, attempts).
+    quiz_config: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     pool_size: Mapped[int] = mapped_column(Integer, nullable=False)  # wallet-funded, min 100
     guaranteed_amount: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     # 1 after pot first reaches guaranteed_amount; then pool never falls below it
@@ -293,6 +295,43 @@ class MiogamesPartnerStat(Base):
     paid_out: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     # 1 after player confirmed entry (and paid entry_fee if any)
     entered: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
+class MiogamesQuizAnswer(Base):
+    """One attempt row per user/question (multiple rows if attempts > 1)."""
+
+    __tablename__ = "miogames_quiz_answers"
+    __table_args__ = (
+        UniqueConstraint(
+            "partner_id",
+            "user_id",
+            "question_id",
+            "attempt_no",
+            name="uq_miogames_quiz_answer_attempt",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    partner_id: Mapped[int] = mapped_column(
+        ForeignKey("miogames_partners.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    question_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    attempt_no: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    option_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    correct: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    credits_awarded: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
 
 
 class MiogamesPartnerPresence(Base):

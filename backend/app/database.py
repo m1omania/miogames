@@ -62,6 +62,7 @@ _USER_EXTRA_COLUMNS = {
 _MIOGAMES_PARTNER_EXTRA_COLUMNS = {
     "theme": "VARCHAR(16) DEFAULT 'frog'",
     "logo_url": "VARCHAR(1024)",
+    "quiz_config": "TEXT",
     "guaranteed_amount": "INTEGER DEFAULT 0",
     "guaranteed_unlocked": "INTEGER DEFAULT 1",
     "floor_hit_alerted": "INTEGER DEFAULT 0",

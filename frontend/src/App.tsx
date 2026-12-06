@@ -17,6 +17,7 @@ import { SolarLoyaltyHowPage } from "./pages/SolarLoyaltyHowPage";
 import { SolarWalletPage } from "./pages/SolarWalletPage";
 import { SolarOAuthCallbackPage } from "./pages/SolarOAuthCallbackPage";
 import { SolarAuthPage } from "./pages/SolarAuthPage";
+import { SolarGamesPage } from "./pages/SolarGamesPage";
 import { MIOGAMES_GAME_PATH, MIOGAMES_GAME_SLUG, applyTelegramMiogamesStartParam } from "./lib/miogames";
 import { isSolarHost, SOLAR_GAME_PATH, SOLAR_GAME_SLUG, solarCanCreateGames } from "./lib/solarHost";
 import { resetMobileViewport } from "./lib/mobileViewport";
@@ -472,6 +473,18 @@ export default function App() {
     );
   }
 
+  if (isSolarHost() && path === "/promo/games") {
+    if (authBooting) return renderTelegramBoot();
+    return withAuthGate(
+      <SolarGamesPage
+        user={user}
+        onNavigate={navigate}
+        onLogin={() => navigate("/login")}
+        onOpenGames={() => navigate("/promo/games")}
+      />,
+    );
+  }
+
   // Lab: Skachuha frog squeeze reference (pricewatch @ 48d7c9d).
   if (path === "/lab/skachuha-frog" || path === "/lab/frog") {
     return (
@@ -544,30 +557,25 @@ export default function App() {
     );
   }
 
-  // /{slug} → partner contest
+  // /{slug} → partner contest (Solar: airship + quiz and other active campaigns)
   const miogamesPartnerSlug = parseFrogPartnerRoute(path);
   if (miogamesPartnerSlug) {
-    const playSlug = isSolarHost() ? SOLAR_GAME_SLUG : miogamesPartnerSlug;
+    const playSlug = miogamesPartnerSlug;
     if (isSolarHost() && !user) {
       return withAuthGate(
         <SolarAuthPage
           onAuthenticated={(next) => {
             setUser(next);
-            navigate(SOLAR_GAME_PATH);
+            navigate(`/${playSlug}`);
           }}
         />,
       );
-    }
-    if (isSolarHost() && miogamesPartnerSlug !== SOLAR_GAME_SLUG && typeof window !== "undefined") {
-      const search = window.location.search;
-      const hash = window.location.hash;
-      window.history.replaceState({}, "", `${SOLAR_GAME_PATH}${search}${hash}`);
     }
     return withFrogShell(
       <MiogamesContestPage
         user={user}
         partnerSlug={playSlug}
-        onBack={() => goGamesFromContest(playSlug)}
+        onBack={() => (isSolarHost() ? navigate("/promo/games") : goGamesFromContest(playSlug))}
         onOpenPartners={
           isSolarHost() && !solarCanCreateGames(user)
             ? undefined
@@ -581,7 +589,7 @@ export default function App() {
     );
   }
 
-  // /games → my contests (auth). Solar: skip vitrine → one game.
+  // /games → my contests (auth). Solar: games hub under promo.
   if (path === "/games") {
     if (isSolarHost()) {
       if (!user) {
@@ -589,7 +597,7 @@ export default function App() {
           <SolarAuthPage
             onAuthenticated={(next) => {
               setUser(next);
-              navigate(SOLAR_GAME_PATH);
+              navigate("/promo/games");
             }}
           />,
         );
@@ -597,21 +605,14 @@ export default function App() {
       if (typeof window !== "undefined") {
         const search = window.location.search;
         const hash = window.location.hash;
-        const target = `${SOLAR_GAME_PATH}${search}${hash}`;
-        window.history.replaceState({}, "", target);
+        window.history.replaceState({}, "", `/promo/games${search}${hash}`);
       }
-      return withFrogShell(
-        <MiogamesContestPage
+      return withAuthGate(
+        <SolarGamesPage
           user={user}
-          partnerSlug={SOLAR_GAME_SLUG}
-          onBack={() => goGamesFromContest(SOLAR_GAME_SLUG)}
-          onOpenPartners={
-            solarCanCreateGames(user) ? () => openContestCreate(SOLAR_GAME_SLUG) : undefined
-          }
-          onOpenPartner={(slug) => navigate(`/${slug}`)}
-          onOpenUserProfile={(id) => navigate(`/u/${id}`)}
-          onLogout={user ? () => void onLogout() : undefined}
-          onUserChange={setUser}
+          onNavigate={navigate}
+          onLogin={() => navigate("/login")}
+          onOpenGames={() => navigate("/promo/games")}
         />,
       );
     }

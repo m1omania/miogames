@@ -102,6 +102,7 @@ import {
   miogamesEffectiveGuaranteed,
   isAirshipTheme,
   isPixiPlayTheme,
+  isQuizTheme,
   isTappyTheme,
   isEarlyScoreAccrual,
   parseServerDateMs,
@@ -132,6 +133,7 @@ import {
 } from "../lib/miogames";
 import { MiogamesAirshipBoard } from "../components/MiogamesAirshipBoard";
 import { MiogamesTappyBoard } from "../components/MiogamesTappyBoard";
+import { SolarQuizPage } from "./SolarQuizPage";
 import { preloadMiogamesPixiAssets } from "../lib/miogamesPixiPreload";
 import { isMiogamesWebBrowser, isTelegramClientLikely } from "../lib/telegramAuth";
 import {
@@ -3350,6 +3352,24 @@ export function MiogamesContestPage({
           ) : null}
         </div>
       </div>
+    );
+  }
+
+  if (partnerSlug && partnerMeta && isQuizTheme(partnerMeta.theme)) {
+    const go = (to: string) => {
+      const url = new URL(to, window.location.origin);
+      const full = `${url.pathname}${url.search}${url.hash}`;
+      window.history.pushState({}, "", full);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    };
+    return (
+      <SolarQuizPage
+        user={user}
+        partnerSlug={partnerSlug}
+        onNavigate={go}
+        onLogin={() => requestLogin("Войдите, чтобы пройти квиз")}
+        onBack={onBack}
+      />
     );
   }
 

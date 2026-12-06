@@ -386,6 +386,14 @@ def create_partner(db: Session, user: User, payload: MiogamesPartnerCreateIn) ->
             detail=f"Тема: {', '.join(MIOGAMES_PARTNER_THEMES)}",
         )
 
+    from app.services.quiz_service import validate_and_dump_quiz
+
+    quiz_json = validate_and_dump_quiz(getattr(payload, "quiz", None), theme=theme)
+    if theme == "quiz":
+        # Quiz rewards come from the pool; no entry fee / floor for MVP.
+        entry_fee = 0
+        guaranteed = 0
+
     # Банк состязания списывается с кошелька создателя.
     credits_service.charge_credits(
         db,
@@ -402,6 +410,7 @@ def create_partner(db: Session, user: User, payload: MiogamesPartnerCreateIn) ->
         description=description,
         theme=theme,
         logo_url=_normalize_logo_url(payload.logo_url),
+        quiz_config=quiz_json,
         pool_size=pool_size,
         guaranteed_amount=guaranteed,
         guaranteed_unlocked=1,

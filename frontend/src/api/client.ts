@@ -2558,6 +2558,40 @@ export async function fetchMiogamesPartnerPlayers(slug: string): Promise<Miogame
 }
 
 
+export type MiogamesQuizQuestionInput = {
+  id: string;
+  text: string;
+  options: string[];
+  correct_index: number;
+  hint?: string;
+  reward_credits: number;
+};
+
+export type MiogamesQuizQuestionState = {
+  id: string;
+  text: string;
+  options: string[];
+  hint: string;
+  reward_credits: number;
+  attempts_used: number;
+  attempts_left: number;
+  solved: boolean;
+  locked: boolean;
+  earned_credits: number;
+};
+
+export type MiogamesQuizState = {
+  partner_slug: string;
+  partner_name: string;
+  status: string;
+  attempts_per_question: number;
+  questions: MiogamesQuizQuestionState[];
+  earned_total: number;
+  solved_count: number;
+  questions_count: number;
+  pool_remaining: number;
+};
+
 export async function createMiogamesPartner(payload: {
   name: string;
   description: string;
@@ -2569,6 +2603,10 @@ export async function createMiogamesPartner(payload: {
   duration_minutes?: number;
   logo_url?: string | null;
   ref_code?: string | null;
+  quiz?: {
+    attempts_per_question: number;
+    questions: MiogamesQuizQuestionInput[];
+  } | null;
 }): Promise<MiogamesPartner> {
   const response = await apiFetch("/api/miogames/partners", {
     method: "POST",
@@ -2577,6 +2615,41 @@ export async function createMiogamesPartner(payload: {
   });
   if (!response.ok) {
     throw await parseError(response, "Не удалось создать состязание");
+  }
+  return response.json();
+}
+
+export async function fetchMiogamesQuiz(slug: string): Promise<MiogamesQuizState> {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/quiz`);
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось загрузить квиз");
+  }
+  return response.json();
+}
+
+export async function answerMiogamesQuiz(
+  slug: string,
+  questionId: string,
+  optionIndex: number,
+): Promise<{
+  question_id: string;
+  correct: boolean;
+  credits_awarded: number;
+  attempts_used: number;
+  attempts_left: number;
+  solved: boolean;
+  locked: boolean;
+  balance: number | null;
+  pool_remaining: number;
+  message: string;
+}> {
+  const response = await apiFetch(`/api/miogames/partners/${encodeURIComponent(slug)}/quiz/answer`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question_id: questionId, option_index: optionIndex }),
+  });
+  if (!response.ok) {
+    throw await parseError(response, "Не удалось отправить ответ");
   }
   return response.json();
 }

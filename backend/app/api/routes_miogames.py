@@ -24,10 +24,13 @@ from app.schemas.miogames import (
     MiogamesPartnerPlayersOut,
     MiogamesPartnerUpdateIn,
     MiogamesPulseIn,
+    MiogamesQuizAnswerIn,
+    MiogamesQuizAnswerOut,
+    MiogamesQuizStateOut,
     MiogamesScoreOut,
     MiogamesSyncIn,
 )
-from app.services import miogames_live_service, miogames_notify_service, miogames_partner_service, miogames_service
+from app.services import miogames_live_service, miogames_notify_service, miogames_partner_service, miogames_service, quiz_service
 from app.services.auth_service import get_current_user, get_optional_user
 
 router = APIRouter(tags=["miogames"])
@@ -195,6 +198,27 @@ def update_miogames_partner(
     partner = miogames_partner_service.get_partner_by_slug(db, slug)
     partner = miogames_partner_service.update_partner(db, partner, payload, actor=user)
     return miogames_partner_service.partner_to_out(partner)
+
+
+@router.get("/api/miogames/partners/{slug}/quiz", response_model=MiogamesQuizStateOut)
+def get_miogames_partner_quiz(
+    slug: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> MiogamesQuizStateOut:
+    partner = miogames_partner_service.get_partner_by_slug(db, slug)
+    return quiz_service.get_quiz_state(db, partner, user)
+
+
+@router.post("/api/miogames/partners/{slug}/quiz/answer", response_model=MiogamesQuizAnswerOut)
+def post_miogames_partner_quiz_answer(
+    slug: str,
+    payload: MiogamesQuizAnswerIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> MiogamesQuizAnswerOut:
+    partner = miogames_partner_service.get_partner_by_slug(db, slug)
+    return quiz_service.submit_answer(db, partner, user, payload)
 
 
 @router.get("/api/miogames/partners/{slug}/live", response_model=MiogamesPartnerLiveOut)

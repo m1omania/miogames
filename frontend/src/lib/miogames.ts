@@ -16,8 +16,8 @@ export function miogamesEffectiveGuaranteed(
   return Math.max(0, Math.floor(Number(raw) || 0));
 }
 
-/** Partner game themes — squeeze frames or Pixi boards. */
-export type PartnerTheme = "frog" | "whale" | "airship" | "tappy";
+/** Partner game themes — squeeze frames, Pixi boards, or quiz hunt. */
+export type PartnerTheme = "frog" | "whale" | "airship" | "tappy" | "quiz";
 /** Squeeze creature skins — frame-pack mechanic. */
 export type SqueezeTheme = "frog" | "whale";
 
@@ -51,7 +51,16 @@ export const MIOGAMES_PARTNER_THEMES: ReadonlyArray<{
     preview: "/tappy/theme-preview.svg",
     hint: "Тап — взлёт",
   },
+  {
+    id: "quiz",
+    title: "Квиз",
+    preview: "/solar/nav/promo.svg",
+    hint: "Ищи ответы на сайте",
+  },
 ];
+
+/** Games shown in Solar «Промоакции → Игры». */
+export const SOLAR_PROMO_GAME_THEMES: ReadonlyArray<PartnerTheme> = ["airship", "quiz"];
 
 /** @deprecated use MIOGAMES_PARTNER_THEMES — kept for squeeze-only UIs */
 export const MIOGAMES_SQUEEZE_THEMES: ReadonlyArray<{
@@ -101,8 +110,12 @@ export const MIOGAMES_SQUEEZE_THEME_PACKS: Record<SqueezeTheme, SqueezeThemePack
 };
 
 export function normalizePartnerTheme(raw: string | null | undefined): PartnerTheme {
-  if (raw === "whale" || raw === "airship" || raw === "tappy") return raw;
+  if (raw === "whale" || raw === "airship" || raw === "tappy" || raw === "quiz") return raw;
   return "frog";
+}
+
+export function isQuizTheme(raw: string | null | undefined): boolean {
+  return normalizePartnerTheme(raw) === "quiz";
 }
 
 /** Hero art for entry/info curtain (protrudes above the sheet). */
@@ -112,6 +125,8 @@ export function partnerThemeHeroUrl(theme: PartnerTheme): string {
       return "/airship/airship.png?v=3";
     case "tappy":
       return "/tappy/theme-preview.svg";
+    case "quiz":
+      return "/solar/nav/promo.svg";
     case "whale":
       return "/whale/frame-001.webp";
     default:
@@ -126,6 +141,8 @@ export function partnerThemeBlurb(theme: PartnerTheme): string {
       return "Удерживай дирижабль в потоке, чтобы получить вознаграждение";
     case "tappy":
       return "Тапай и держись в воздухе, чтобы получить вознаграждение";
+    case "quiz":
+      return "Найди ответы в материалах сайта и получи бонусы";
     case "whale":
       return "Жми и держи, чтобы получить вознаграждение";
     default:

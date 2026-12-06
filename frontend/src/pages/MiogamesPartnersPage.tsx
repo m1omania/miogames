@@ -63,15 +63,12 @@ const ALL_STEPS = [
   { id: "name", title: "Название" },
   { id: "description", title: "Описание" },
   { id: "logo", title: "Логотип" },
+  { id: "questions", title: "Вопросы" },
   { id: "pool", title: "Сумма пула" },
   { id: "guaranteed", title: "Несгораемая" },
   { id: "entry", title: "Вход" },
   { id: "duration", title: "Срок" },
 ] as const;
-
-const STEPS = ALL_STEPS.filter(
-  (s) => MIOGAMES_GUARANTEED_FLOOR_ENABLED || s.id !== "guaranteed",
-);
 
 type StepId = (typeof ALL_STEPS)[number]["id"];
 
@@ -80,7 +77,28 @@ const THEME_LABEL: Record<PartnerTheme, string> = {
   whale: "Кит",
   airship: "Дирижабль",
   tappy: "Тапалка",
+  quiz: "Квиз",
 };
+
+type QuizDraftQuestion = {
+  id: string;
+  text: string;
+  options: [string, string, string, string];
+  correct_index: number;
+  hint: string;
+  reward_credits: number;
+};
+
+function emptyQuizQuestion(n: number): QuizDraftQuestion {
+  return {
+    id: `q${n}`,
+    text: "",
+    options: ["", "", "", ""],
+    correct_index: 0,
+    hint: "",
+    reward_credits: 50,
+  };
+}
 
 export function MiogamesPartnersPage({
   user,
@@ -109,14 +127,29 @@ export function MiogamesPartnersPage({
   const [entryFee, setEntryFee] = useState(0);
   const [durationHours, setDurationHours] = useState(DEFAULT_DURATION_HOURS);
   const [simPressers, setSimPressers] = useState(5);
+  const [quizQuestions, setQuizQuestions] = useState<QuizDraftQuestion[]>([
+    emptyQuizQuestion(1),
+    emptyQuizQuestion(2),
+    emptyQuizQuestion(3),
+    emptyQuizQuestion(4),
+    emptyQuizQuestion(5),
+  ]);
+  const [quizAttempts, setQuizAttempts] = useState(1);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [slugAvailable, setSlugAvailable] = useState<boolean | null>(null);
   const [slugChecking, setSlugChecking] = useState(false);
 
-  const step = STEPS[stepIndex];
-  const progressPct = ((stepIndex + 1) / STEPS.length) * 100;
+  const isQuiz = theme === "quiz";
+  const STEPS = ALL_STEPS.filter((s) => {
+    if (!MIOGAMES_GUARANTEED_FLOOR_ENABLED && s.id === "guaranteed") return false;
+    if (isQuiz && (s.id === "entry" || s.id === "guaranteed")) return false;
+    if (!isQuiz && s.id === "questions") return false;
+    return true;
+  });
+  const step = STEPS[Math.min(stepIndex, STEPS.length - 1)];
+  const progressPct = ((Math.min(stepIndex, STEPS.length - 1) + 1) / STEPS.length) * 100;
   const slugPreview = useMemo(() => slugifyContestName(name), [name]);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const poolStepIndex = STEPS.findIndex((s) => s.id === "pool");
@@ -218,14 +251,29 @@ export function MiogamesPartnersPage({
     };
   }, [name]);
 
+  function quizValid(): boolean {
+    if (quizQuestions.length < 1 || quizQuestions.length > 20) return false;
+    return quizQuestions.every((q) => {
+      const opts = q.options.map((o) => o.trim()).filter(Boolean);
+      return q.text.trim().length >= 3 && opts.length >= 2 && q.correct_index >= 0 && q.correct_index < 4;
+    });
+  }
+
   function canProceed(id: StepId): boolean {
     if (id === "theme")
-      return theme === "frog" || theme === "whale" || theme === "airship" || theme === "tappy";
+      return (
+        theme === "frog" ||
+        theme === "whale" ||
+        theme === "airship" ||
+        theme === "tappy" ||
+        theme === "quiz"
+      );
     if (id === "name") {
       if (name.trim().length < 2) return false;
       if (slugAvailable === false) return false;
       return true;
     }
+    if (id === "questions") return quizValid();
     if (id === "pool") {
       const pool = Math.floor(poolSize) || 0;
       return pool >= MIN_POOL && pool <= MAX_POOL;
@@ -265,6 +313,7 @@ export function MiogamesPartnersPage({
         else setError("Укажите название от 2 символов");
       }
       if (step.id === "pool") setError(`Сумма от ${MIN_POOL} до ${MAX_POOL} кр.`);
+      if (step.id === "questions") setError("Заполните текст, варианты и верный ответ у каждого вопроса");
       return;
     }
     if (step.id === "pool" && walletBalance != null && poolSize > walletBalance) {
@@ -308,10 +357,23 @@ export function MiogamesPartnersPage({
         description: description.replace(/\r\n/g, "\n").trim(),
         theme,
         pool_size: pool,
-        guaranteed_amount: effectiveGuaranteed,
-        entry_fee: Math.max(0, Math.min(100_000, Math.floor(entryFee) || 0)),
+        guaranteed_amount: isQuiz ? 0 : effectiveGuaranteed,
+        entry_fee: isQuiz ? 0 : Math.max(0, Math.min(100_000, Math.floor(entryFee) || 0)),
         duration_minutes: clampDurationHours(durationHours) * 60,
         ref_code: readMiogamesRef(),
+        quiz: isQuiz
+          ? {
+              attempts_per_question: Math.max(1, Math.min(5, quizAttempts)),
+              questions: quizQuestions.map((q, i) => ({
+                id: q.id || `q${i + 1}`,
+                text: q.text.trim(),
+                options: q.options.map((o) => o.trim()).filter(Boolean),
+                correct_index: q.correct_index,
+                hint: q.hint.trim(),
+                reward_credits: Math.max(1, Math.floor(q.reward_credits) || 50),
+              })),
+            }
+          : null,
       });
       if (logoFile) {
         created = await uploadMiogamesPartnerLogo(created.slug, logoFile);
@@ -427,7 +489,10 @@ export function MiogamesPartnersPage({
                       role="radio"
                       aria-checked={theme === opt.id}
                       className={`miogames-contest-theme-card${theme === opt.id ? " is-active" : ""}`}
-                      onClick={() => setTheme(opt.id)}
+                      onClick={() => {
+                        setTheme(opt.id);
+                        setStepIndex(0);
+                      }}
                     >
                       <img src={opt.preview} alt="" draggable={false} />
                       <span>{opt.title}</span>
@@ -526,6 +591,131 @@ export function MiogamesPartnersPage({
                 <p className="miogames-contest-hint">
                   Необязательно — можно пропустить. До 2 МБ (JPEG, PNG, WebP, GIF).
                 </p>
+              </>
+            ) : null}
+
+            {step.id === "questions" ? (
+              <>
+                <p className="miogames-contest-lead">Вопросы квиза (ответы ищут на сайте)</p>
+                <label>
+                  Попыток на вопрос
+                  <input
+                    type="number"
+                    min={1}
+                    max={5}
+                    value={quizAttempts}
+                    onChange={(e) => setQuizAttempts(Math.max(1, Math.min(5, Number(e.target.value) || 1)))}
+                  />
+                </label>
+                <div className="miogames-quiz-draft-list">
+                  {quizQuestions.map((q, qi) => (
+                    <div key={q.id} className="miogames-quiz-draft-card">
+                      <strong>Вопрос {qi + 1}</strong>
+                      <label>
+                        Текст
+                        <textarea
+                          value={q.text}
+                          rows={2}
+                          maxLength={500}
+                          onChange={(e) =>
+                            setQuizQuestions((list) =>
+                              list.map((item, i) => (i === qi ? { ...item, text: e.target.value } : item)),
+                            )
+                          }
+                        />
+                      </label>
+                      {q.options.map((opt, oi) => (
+                        <label key={`${q.id}-opt-${oi}`}>
+                          Вариант {String.fromCharCode(65 + oi)}
+                          <input
+                            value={opt}
+                            maxLength={200}
+                            onChange={(e) =>
+                              setQuizQuestions((list) =>
+                                list.map((item, i) => {
+                                  if (i !== qi) return item;
+                                  const options = [...item.options] as QuizDraftQuestion["options"];
+                                  options[oi] = e.target.value;
+                                  return { ...item, options };
+                                }),
+                              )
+                            }
+                          />
+                        </label>
+                      ))}
+                      <label>
+                        Верный вариант
+                        <select
+                          value={q.correct_index}
+                          onChange={(e) =>
+                            setQuizQuestions((list) =>
+                              list.map((item, i) =>
+                                i === qi ? { ...item, correct_index: Number(e.target.value) || 0 } : item,
+                              ),
+                            )
+                          }
+                        >
+                          <option value={0}>A</option>
+                          <option value={1}>B</option>
+                          <option value={2}>C</option>
+                          <option value={3}>D</option>
+                        </select>
+                      </label>
+                      <label>
+                        Где искать (без спойлера)
+                        <input
+                          value={q.hint}
+                          maxLength={240}
+                          placeholder="Раздел Новости → карточка NOVA-2"
+                          onChange={(e) =>
+                            setQuizQuestions((list) =>
+                              list.map((item, i) => (i === qi ? { ...item, hint: e.target.value } : item)),
+                            )
+                          }
+                        />
+                      </label>
+                      <label>
+                        Бонус за верный ответ
+                        <input
+                          type="number"
+                          min={1}
+                          max={100000}
+                          value={q.reward_credits}
+                          onChange={(e) =>
+                            setQuizQuestions((list) =>
+                              list.map((item, i) =>
+                                i === qi
+                                  ? { ...item, reward_credits: Math.max(1, Number(e.target.value) || 50) }
+                                  : item,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
+                  ))}
+                </div>
+                <div className="miogames-quiz-draft-actions">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={quizQuestions.length >= 10}
+                    onClick={() =>
+                      setQuizQuestions((list) => [...list, emptyQuizQuestion(list.length + 1)].slice(0, 10))
+                    }
+                  >
+                    + Вопрос
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={quizQuestions.length <= 1}
+                    onClick={() => setQuizQuestions((list) => list.slice(0, -1))}
+                  >
+                    − Убрать последний
+                  </button>
+                </div>
+                <p className="miogames-contest-hint">Пул на шаге дальше — банк бонусов за верные ответы.</p>
               </>
             ) : null}
 

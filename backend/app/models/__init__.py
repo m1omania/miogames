@@ -13,6 +13,7 @@ from app.models.miogames import (
     MiogamesPartnerPresence,
     MiogamesPartnerStat,
     MiogamesPresence,
+    MiogamesQuizAnswer,
     MiogamesScore,
     MiogamesWeekStat,
 )
@@ -35,6 +36,7 @@ __all__ = [
     "MiogamesPartner",
     "MiogamesPartnerNotifySub",
     "MiogamesPartnerStat",
+    "MiogamesQuizAnswer",
     "MiogamesPartnerPresence",
     "MiogamesPartnerChatMessage",
     "MiogamesPartnerChatLike",

@@ -12,6 +12,7 @@ export type SolarNavId =
   | "promo"
   | "promo-investors"
   | "promo-partners"
+  | "promo-games"
   | "shares"
   | "support"
   | "faq";
@@ -171,6 +172,14 @@ export function SolarShell({ user, activeNav, children, onNavigate, onLogin, onO
                     onClick={() => setNavOpen(false)}
                   >
                     <span>Партнёрам</span>
+                    <span className="solar-badge solar-badge-blue">2</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`solar-nav-subitem${activeNav === "promo-games" ? " is-active" : ""}`}
+                    onClick={() => go("/promo/games")}
+                  >
+                    <span>Игры</span>
                     <span className="solar-badge solar-badge-blue">2</span>
                   </button>
                 </div>

@@ -163,7 +163,21 @@ class MiogamesPartnerSlugCheckOut(BaseModel):
     available: bool
 
 
-MIOGAMES_PARTNER_THEMES = ("frog", "whale", "airship", "tappy")
+MIOGAMES_PARTNER_THEMES = ("frog", "whale", "airship", "tappy", "quiz")
+
+
+class MiogamesQuizQuestionIn(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    text: str = Field(min_length=3, max_length=500)
+    options: list[str] = Field(min_length=2, max_length=6)
+    correct_index: int = Field(ge=0, le=5)
+    hint: str = Field(default="", max_length=240)
+    reward_credits: int = Field(default=50, ge=1, le=100_000)
+
+
+class MiogamesQuizConfigIn(BaseModel):
+    attempts_per_question: int = Field(default=1, ge=1, le=5)
+    questions: list[MiogamesQuizQuestionIn] = Field(min_length=1, max_length=20)
 
 
 class MiogamesPartnerCreateIn(BaseModel):
@@ -179,6 +193,50 @@ class MiogamesPartnerCreateIn(BaseModel):
     duration_minutes: int | None = Field(default=None, ge=1, le=90 * 24 * 60)
     logo_url: str | None = Field(default=None, max_length=1024)
     ref_code: str | None = Field(default=None, max_length=32)
+    quiz: MiogamesQuizConfigIn | None = None
+
+
+class MiogamesQuizQuestionPublicOut(BaseModel):
+    id: str
+    text: str
+    options: list[str]
+    hint: str = ""
+    reward_credits: int = 0
+    attempts_used: int = 0
+    attempts_left: int = 0
+    solved: bool = False
+    locked: bool = False
+    earned_credits: int = 0
+
+
+class MiogamesQuizStateOut(BaseModel):
+    partner_slug: str
+    partner_name: str
+    status: str
+    attempts_per_question: int
+    questions: list[MiogamesQuizQuestionPublicOut]
+    earned_total: int = 0
+    solved_count: int = 0
+    questions_count: int = 0
+    pool_remaining: int = 0
+
+
+class MiogamesQuizAnswerIn(BaseModel):
+    question_id: str = Field(min_length=1, max_length=64)
+    option_index: int = Field(ge=0, le=5)
+
+
+class MiogamesQuizAnswerOut(BaseModel):
+    question_id: str
+    correct: bool
+    credits_awarded: int = 0
+    attempts_used: int = 0
+    attempts_left: int = 0
+    solved: bool = False
+    locked: bool = False
+    balance: int | None = None
+    pool_remaining: int = 0
+    message: str = ""
 
 
 class MiogamesPartnerUpdateIn(BaseModel):

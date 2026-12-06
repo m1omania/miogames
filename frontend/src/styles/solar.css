@@ -2139,3 +2139,79 @@
     margin-left: 0;
   }
 }
+
+/* Quiz + games hub */
+.solar-games-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.solar-quiz-head {
+  margin-bottom: 20px;
+}
+.solar-quiz-meta {
+  margin: 8px 0 0;
+  color: #667085;
+  font-size: 14px;
+}
+.solar-quiz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+.solar-quiz-card {
+  border: 1px solid var(--sg-border);
+  border-radius: 12px;
+  padding: 18px 18px 14px;
+  background: #fff;
+}
+.solar-quiz-card.is-solved {
+  border-color: #12b76a;
+}
+.solar-quiz-card.is-locked:not(.is-solved) {
+  opacity: 0.78;
+}
+.solar-quiz-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.solar-quiz-reward {
+  font-weight: 600;
+  color: #175cd3;
+}
+.solar-quiz-text {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.solar-quiz-hint {
+  margin: 0 0 12px;
+  color: #667085;
+  font-size: 13px;
+}
+.solar-quiz-options {
+  display: grid;
+  gap: 8px;
+}
+.solar-quiz-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  justify-content: flex-start;
+}
+.solar-quiz-option strong {
+  min-width: 1.2em;
+}
+.solar-quiz-status {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #475467;
+}
+@media (max-width: 720px) {
+  .solar-games-grid {
+    grid-template-columns: 1fr;
+  }
+}

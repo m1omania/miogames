@@ -52,6 +52,7 @@ REASON_LABELS_RU: dict[str, str] = {
     "account_merge": "Объединение аккаунтов",
     "solar_bonus_withdraw": "Вывод на бонусный счёт",
     "solar_promo_grant": "Промокод Solar",
+    "quiz_correct": "Квиз: верный ответ",
 }
 
 # Game credits → Solar bonus USD. 100 credits = $1.00

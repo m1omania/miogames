@@ -1,0 +1,138 @@
+import { useEffect, useState } from "react";
+import { listMiogamesPartners, type MiogamesPartner } from "../api/client";
+import type { AuthUser } from "../lib/auth";
+import {
+  SOLAR_PROMO_GAME_THEMES,
+  isQuizTheme,
+  normalizePartnerTheme,
+  partnerThemeBlurb,
+  partnerThemeHeroUrl,
+} from "../lib/miogames";
+import { SOLAR_GAME_SLUG } from "../lib/solarHost";
+import { SolarShell } from "../components/SolarShell";
+
+type Props = {
+  user?: AuthUser | null;
+  onNavigate: (to: string) => void;
+  onLogin?: () => void;
+  onOpenGames?: () => void;
+};
+
+type CatalogCard = {
+  key: string;
+  title: string;
+  detail: string;
+  theme: string;
+  slug: string | null;
+  status: "active" | "missing" | "settled";
+  img: string;
+};
+
+const FALLBACK: CatalogCard[] = [
+  {
+    key: "airship",
+    title: "Дирижабль вверх",
+    detail: "Удерживай дирижабль в потоке и получай вознаграждение",
+    theme: "airship",
+    slug: SOLAR_GAME_SLUG,
+    status: "missing",
+    img: partnerThemeHeroUrl("airship"),
+  },
+  {
+    key: "quiz",
+    title: "Квиз по сайту",
+    detail: "Ищи ответы в статьях и материалах — за верные ответы бонусы",
+    theme: "quiz",
+    slug: null,
+    status: "missing",
+    img: partnerThemeHeroUrl("quiz"),
+  },
+];
+
+export function SolarGamesPage({ user, onNavigate, onLogin, onOpenGames }: Props) {
+  const [cards, setCards] = useState<CatalogCard[]>(FALLBACK);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const rows = await listMiogamesPartners();
+        if (cancelled) return;
+        const byTheme = new Map<string, MiogamesPartner>();
+        for (const p of rows) {
+          const theme = normalizePartnerTheme(p.theme);
+          if (!SOLAR_PROMO_GAME_THEMES.includes(theme)) continue;
+          const prev = byTheme.get(theme);
+          if (!prev || (p.status === "active" && prev.status !== "active")) {
+            byTheme.set(theme, p);
+          }
+        }
+        setCards(
+          FALLBACK.map((fb) => {
+            const live = byTheme.get(fb.theme);
+            if (!live) return fb;
+            return {
+              ...fb,
+              title: live.name,
+              detail: (live.description || "").trim() || partnerThemeBlurb(normalizePartnerTheme(live.theme)),
+              slug: live.slug,
+              status: live.status === "active" ? "active" : "settled",
+              img: live.logo_url || partnerThemeHeroUrl(normalizePartnerTheme(live.theme)),
+            };
+          }),
+        );
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Не удалось загрузить игры");
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  function openCard(card: CatalogCard) {
+    if (!card.slug) {
+      setError(
+        isQuizTheme(card.theme)
+          ? "Квиз ещё не создан. Админ создаёт его как состязание с темой «Квиз»."
+          : "Игра ещё не создана",
+      );
+      return;
+    }
+    if (!user) {
+      onLogin?.();
+      return;
+    }
+    onNavigate(`/${card.slug}`);
+  }
+
+  return (
+    <SolarShell user={user} activeNav="promo-games" onNavigate={onNavigate} onLogin={onLogin} onOpenGames={onOpenGames}>
+      <h1 className="solar-page-title">Игры</h1>
+      <p className="solar-how-lead">Две механики промо: полёт дирижабля и квиз-охота по материалам сайта.</p>
+      {error ? <p className="solar-wallet-msg is-error">{error}</p> : null}
+      <div className="solar-promo-grid solar-games-grid">
+        {cards.map((card) => (
+          <article key={card.key} className="solar-promo-card">
+            <div className="solar-promo-card-media">
+              <img src={card.img} alt="" />
+            </div>
+            <div className="solar-promo-card-body">
+              <span className="solar-wallet-card-tag">
+                {card.status === "active" ? "Активна" : card.status === "settled" ? "Завершена" : "Скоро"}
+              </span>
+              <h2>{card.title}</h2>
+              <p>{card.detail}</p>
+              <button type="button" className="solar-btn solar-btn-yellow" onClick={() => openCard(card)}>
+                {card.status === "missing" ? "Пока недоступно" : "Перейти к игре"}
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </SolarShell>
+  );
+}
