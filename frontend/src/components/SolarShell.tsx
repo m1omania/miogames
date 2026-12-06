@@ -255,7 +255,6 @@ export function SolarShell({
                     onClick={() => go("/promo/games")}
                   >
                     <span>Игры</span>
-                    <span className="solar-badge solar-badge-blue">2</span>
                   </button>
                 </div>
               )}
