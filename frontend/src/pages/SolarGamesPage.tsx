@@ -135,7 +135,6 @@ export function SolarGamesPage({
           </button>
         ) : null}
       </div>
-      <p className="solar-how-lead">Промо-игры Solar: дирижабль, тапалка и квиз. Здесь только созданные кампании.</p>
       {error ? <p className="solar-wallet-msg is-error">{error}</p> : null}
       {loading ? <p className="solar-how-lead">Загрузка…</p> : null}
       {empty ? (
