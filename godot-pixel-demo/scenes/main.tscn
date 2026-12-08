@@ -1,0 +1,196 @@
+[gd_scene load_steps=14 format=3 uid="uid://main_level_mio"]
+
+[ext_resource type="PackedScene" uid="uid://player_demo_mio" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/hazard.gd" id="2_hazard"]
+[ext_resource type="Script" path="res://scripts/goal.gd" id="3_goal"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="4_hud"]
+
+[sub_resource type="RectangleShape2D" id="Shape_ground_left"]
+size = Vector2(168, 16)
+
+[sub_resource type="PlaceholderTexture2D" id="Tex_ground_left"]
+size = Vector2(168, 16)
+
+[sub_resource type="RectangleShape2D" id="Shape_ground_right"]
+size = Vector2(88, 16)
+
+[sub_resource type="PlaceholderTexture2D" id="Tex_ground_right"]
+size = Vector2(88, 16)
+
+[sub_resource type="RectangleShape2D" id="Shape_plat"]
+size = Vector2(48, 10)
+
+[sub_resource type="PlaceholderTexture2D" id="Tex_plat"]
+size = Vector2(48, 10)
+
+[sub_resource type="RectangleShape2D" id="Shape_hazard"]
+size = Vector2(48, 10)
+
+[sub_resource type="PlaceholderTexture2D" id="Tex_hazard"]
+size = Vector2(48, 10)
+
+[sub_resource type="RectangleShape2D" id="Shape_goal"]
+size = Vector2(14, 22)
+
+[sub_resource type="PlaceholderTexture2D" id="Tex_goal"]
+size = Vector2(14, 22)
+
+[node name="Main" type="Node2D"]
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 320.0
+offset_bottom = 180.0
+mouse_filter = 2
+color = Color(0.15, 0.18, 0.28, 1)
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="GroundLeft" type="StaticBody2D" parent="World"]
+position = Vector2(84, 172)
+
+[node name="Sprite" type="Sprite2D" parent="World/GroundLeft"]
+modulate = Color(0.29, 0.62, 0.36, 1)
+texture = SubResource("Tex_ground_left")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/GroundLeft"]
+shape = SubResource("Shape_ground_left")
+
+[node name="GroundRight" type="StaticBody2D" parent="World"]
+position = Vector2(276, 172)
+
+[node name="Sprite" type="Sprite2D" parent="World/GroundRight"]
+modulate = Color(0.29, 0.62, 0.36, 1)
+texture = SubResource("Tex_ground_right")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/GroundRight"]
+shape = SubResource("Shape_ground_right")
+
+[node name="Platform1" type="StaticBody2D" parent="World"]
+position = Vector2(72, 132)
+
+[node name="Sprite" type="Sprite2D" parent="World/Platform1"]
+modulate = Color(0.45, 0.55, 0.4, 1)
+texture = SubResource("Tex_plat")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform1"]
+shape = SubResource("Shape_plat")
+
+[node name="Platform2" type="StaticBody2D" parent="World"]
+position = Vector2(140, 104)
+
+[node name="Sprite" type="Sprite2D" parent="World/Platform2"]
+modulate = Color(0.45, 0.55, 0.4, 1)
+texture = SubResource("Tex_plat")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform2"]
+shape = SubResource("Shape_plat")
+
+[node name="Platform3" type="StaticBody2D" parent="World"]
+position = Vector2(220, 76)
+
+[node name="Sprite" type="Sprite2D" parent="World/Platform3"]
+modulate = Color(0.45, 0.55, 0.4, 1)
+texture = SubResource("Tex_plat")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform3"]
+shape = SubResource("Shape_plat")
+
+[node name="Platform4" type="StaticBody2D" parent="World"]
+position = Vector2(280, 52)
+
+[node name="Sprite" type="Sprite2D" parent="World/Platform4"]
+modulate = Color(0.45, 0.55, 0.4, 1)
+texture = SubResource("Tex_plat")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platform4"]
+shape = SubResource("Shape_plat")
+
+[node name="Hazard" type="Area2D" parent="World"]
+position = Vector2(192, 174)
+collision_layer = 4
+collision_mask = 2
+monitoring = true
+monitorable = false
+script = ExtResource("2_hazard")
+
+[node name="Sprite" type="Sprite2D" parent="World/Hazard"]
+modulate = Color(0.9, 0.25, 0.28, 1)
+texture = SubResource("Tex_hazard")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Hazard"]
+shape = SubResource("Shape_hazard")
+
+[node name="Label" type="Label" parent="World/Hazard"]
+offset_left = -20.0
+offset_top = -16.0
+offset_right = 28.0
+offset_bottom = -4.0
+theme_override_colors/font_color = Color(1, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 8
+text = "SPIKES"
+horizontal_alignment = 1
+
+[node name="Goal" type="Area2D" parent="World"]
+position = Vector2(280, 32)
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = false
+script = ExtResource("3_goal")
+
+[node name="Sprite" type="Sprite2D" parent="World/Goal"]
+modulate = Color(0.35, 0.9, 0.45, 1)
+texture = SubResource("Tex_goal")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Goal"]
+shape = SubResource("Shape_goal")
+
+[node name="Label" type="Label" parent="World/Goal"]
+offset_left = -14.0
+offset_top = -20.0
+offset_right = 28.0
+offset_bottom = -6.0
+theme_override_colors/font_color = Color(0.7, 1, 0.75, 1)
+theme_override_font_sizes/font_size = 8
+text = "EXIT"
+horizontal_alignment = 1
+
+[node name="Player" parent="World" instance=ExtResource("1_player")]
+position = Vector2(28, 150)
+
+[node name="Camera2D" type="Camera2D" parent="World/Player"]
+limit_left = 0
+limit_top = 0
+limit_right = 320
+limit_bottom = 180
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")
+
+[node name="HintLabel" type="Label" parent="HUD"]
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 316.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
+theme_override_font_sizes/font_size = 8
+text = "controls"
+autowrap_mode = 2
+
+[node name="MessageLabel" type="Label" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = -14.0
+offset_right = 90.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.55, 1)
+theme_override_font_sizes/font_size = 14
+text = "Победа!"
+horizontal_alignment = 1
+vertical_alignment = 1
